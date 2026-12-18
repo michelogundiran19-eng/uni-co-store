@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const base = supabaseUrl.replace(/\\/$/, '');
+    const base = supabaseUrl.replace(/\/$/, '');
     const headers = { apikey: anonKey, Authorization: 'Bearer ' + anonKey };
     const requestRows = async (table, params, label) => {
       const url = new URL(base + '/rest/v1/' + table);

@@ -21,7 +21,7 @@
     <div class="header-actions">
       <button class="icon-btn search-toggle" aria-label="Focus search">⌕</button>
       <button class="icon-btn" id="accountBtn" aria-label="Account">♙</button>
-      <button class="cart-btn" id="cartBtn">Bag <span id="cartCount">0</span></button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Shopping cart">Cart</button>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
   </header>
@@ -57,23 +57,18 @@
     </section>
 
     <section class="section products-section" id="products">
-      <div class="section-heading product-heading"><div><div class="eyebrow">A FEW GOOD FINDS</div><h2>Discover the marketplace</h2><p class="muted">A preview of what you can find across UNI-CO.</p></div><div class="product-tools"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
-      <div class="product-grid" id="productGrid">
-        <article class="product-card" data-name="Everyday sneakers" data-category="Fashion" data-price="28500"><div class="product-image image-sneaker"><span class="product-tag">FEATURED</span><div class="product-visual sneaker-visual">👟</div><button class="quick-add" aria-label="Add Everyday sneakers to bag">+</button></div><div class="product-info"><div class="store-name">THE DAILY PAIR</div><h3>Everyday sneakers</h3><div class="product-bottom"><b>₦28,500</b><span>Fashion</span></div></div></article>
-        <article class="product-card" data-name="Studio headphones" data-category="Technology" data-price="42000"><div class="product-image image-headphones"><span class="product-tag">POPULAR</span><div class="product-visual">🎧</div><button class="quick-add" aria-label="Add Studio headphones to bag">+</button></div><div class="product-info"><div class="store-name">SOUND THEORY</div><h3>Studio headphones</h3><div class="product-bottom"><b>₦42,000</b><span>Technology</span></div></div></article>
-        <article class="product-card" data-name="Minimal wristwatch" data-category="Accessories" data-price="19500"><div class="product-image image-watch"><div class="product-visual">⌚</div><button class="quick-add" aria-label="Add Minimal wristwatch to bag">+</button></div><div class="product-info"><div class="store-name">OBJECTS & CO.</div><h3>Minimal wristwatch</h3><div class="product-bottom"><b>₦19,500</b><span>Accessories</span></div></div></article>
-        <article class="product-card" data-name="Ceramic home set" data-category="Home" data-price="16000"><div class="product-image image-home"><div class="product-visual">🏺</div><button class="quick-add" aria-label="Add Ceramic home set to bag">+</button></div><div class="product-info"><div class="store-name">SUNDAY HOME</div><h3>Ceramic home set</h3><div class="product-bottom"><b>₦16,000</b><span>Home</span></div></div></article>
-      </div>
-      <p class="empty-state" id="emptyState" hidden>No matching products yet. Try another search.</p>
-      <p class="demo-note">Demo products and prices are illustrative, not live seller listings.</p>
+      <div class="section-heading product-heading"><div><div class="eyebrow">A FEW GOOD FINDS</div><h2>Discover the marketplace</h2><p class="muted">Live listings published by independent stores across UNI-CO.</p></div><div class="product-tools"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <p class="empty-state" id="emptyState">Loading verified seller listings…</p>
+      <p class="demo-note" id="catalogueStatus">Only products published by real connected sellers will appear here.</p>
     </section>
 
     <section class="store-banner" id="stores"><div><div class="eyebrow">INDEPENDENT STORES. ONE PLACE.</div><h2>Good things come<br>from <em>everywhere.</em></h2><p>Explore different sellers and discover the people behind the products.</p><a class="outline-btn" href="#products">Meet the marketplace <span>→</span></a></div><div class="store-banner-art"><div class="banner-ring"></div><div class="banner-tile tile-a">U<span>✦</span></div><div class="banner-tile tile-b">YOUR<br>STORE.</div><div class="banner-tile tile-c">DISCOVER<br>MORE ↗</div></div></section>
 
-    <section class="section seller-section" id="sell"><div class="seller-card"><div class="seller-icon">✦</div><div class="eyebrow">YOUR IDEAS. YOUR STORE.</div><h2>Bring your store<br><em>to everyone.</em></h2><p>Start with a free basic store. Build your brand and reach shoppers across the UNI-CO marketplace.</p><a class="primary-btn" href="#sell" id="sellerStart">Open your free seller form <span>↗</span></a><small>Seller listings created in this preview are saved on this device only.</small></div></section>
+    <section class="section seller-section" id="sell"><div class="seller-card"><div class="seller-icon">✦</div><div class="eyebrow">YOUR IDEAS. YOUR STORE.</div><h2>Bring your store<br><em>to everyone.</em></h2><p>Start with a free basic store. Build your brand and reach shoppers across the UNI-CO marketplace.</p><a class="primary-btn" href="#sell" id="sellerStart">Open your free seller form <span>↗</span></a><small>Seller publishing will open when secure account and store services are connected. No local-only listings are accepted.</small></div></section>
   </main>
 
-  <footer><a class="brand" href="#"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><p>One marketplace. Many possibilities.</p><span class="footer-copy">© 2026 UNI-CO STORE · Prototype</span></footer>
+  <footer><a class="brand" href="#"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><p>One marketplace. Many possibilities.</p><span class="footer-copy">© 2026 UNI-CO STORE</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>

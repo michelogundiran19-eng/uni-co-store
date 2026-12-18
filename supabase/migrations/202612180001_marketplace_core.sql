@@ -47,6 +47,24 @@ create table public.store_members (
   primary key (store_id, user_id)
 );
 
+-- Every newly created store must have its creator assigned as its first owner.
+create or replace function public.assign_store_creator_as_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.store_members (store_id, user_id, role)
+  values (new.id, new.created_by, 'owner');
+  return new;
+end;
+$;
+
+create trigger stores_assign_creator_as_owner
+after insert on public.stores
+for each row execute function public.assign_store_creator_as_owner();
+
 create table public.products (
   id uuid primary key default gen_random_uuid(),
   seller_store_id uuid not null references public.stores(id) on delete restrict,
@@ -215,12 +233,14 @@ using (user_id = (select auth.uid()) or public.has_store_role(store_id, array['o
 
 create policy "products_read_active" on public.products for select to anon, authenticated
 using (
-  (status = 'active' and exists (select 1 from public.stores s where s.id = seller_store_id and s.is_published))
+  (status = 'active' and stock_quantity > 0 and exists (select 1 from public.stores s where s.id = seller_store_id and s.is_published))
   or public.has_store_role(seller_store_id, array['owner','manager','catalog_manager','support']::public.store_member_role[])
-  or exists (
-    select 1 from public.product_shares ps
-    join public.stores ds on ds.id = ps.displaying_store_id
-    where ps.product_id = products.id and ds.is_published
+  or (
+    status = 'active' and stock_quantity > 0 and exists (
+      select 1 from public.product_shares ps
+      join public.stores ds on ds.id = ps.displaying_store_id
+      where ps.product_id = products.id and ds.is_published
+    )
   )
 );
 create policy "products_insert_catalog_managers" on public.products for insert to authenticated

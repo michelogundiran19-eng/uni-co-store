@@ -42,3 +42,7 @@ Do not collect real payment information in this preview. Accounts, live orders, 
 - Basic stores are free; premium plans are optional and clearly priced.
 - Original sellers retain product ownership, authoritative price and inventory.
 - Shared delivery is proposed as 50/50 by default, but the parties must both accept the final split.
+
+
+## Current preview limitations
+The seller product form currently saves listings in the current browser only. It is useful for testing the listing experience, but it does not publish products to a shared marketplace. Accounts, cross-device data, order processing, payment collection, delivery tracking, and a live AI assistant require a configured backend and provider integrations. Never enter real payment details into this preview.

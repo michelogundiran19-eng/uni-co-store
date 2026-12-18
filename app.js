@@ -70,7 +70,14 @@ function makeProductCard(product) {
   const category = document.createElement('span');
   category.textContent = product.category || 'Other';
   bottom.append(price, category);
-  info.append(store, name, bottom);
+  info.append(store, name);
+  if (product.is_shared_listing) {
+    const shared = document.createElement('small');
+    shared.className = 'seller-stock-note';
+    shared.textContent = 'Shared listing · Original seller keeps ownership';
+    info.appendChild(shared);
+  }
+  info.appendChild(bottom);
 
   if (product.stock_quantity > 0) {
     const stock = document.createElement('small');

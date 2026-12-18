@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Discover independent stores and shop across UNI-CO STORE.">
+  <title>UNI-CO STORE — Discover More</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">A world of stores, together. <span>Welcome to UNI-CO.</span></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="UNI-CO STORE home"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="active" href="#discover">Discover</a><a href="#stores">Stores</a><a href="#sell">Sell on UNI-CO</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn search-toggle" aria-label="Focus search">⌕</button>
+      <button class="icon-btn" id="accountBtn" aria-label="Account">♙</button>
+      <button class="cart-btn" id="cartBtn">Bag <span id="cartCount">0</span></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="discover">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> THE MARKETPLACE WITHOUT BORDERS</div>
+        <h1>Discover more.<br><em>Shop differently.</em></h1>
+        <p>One destination. Independent stores. Endless things to discover. Find something you love from sellers around you and beyond.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#products">Explore marketplace <span>↗</span></a><a class="text-link" href="#sell">Start selling <span>→</span></a></div>
+        <div class="hero-proof"><div class="proof-avatars"><b>U</b><b>✦</b><b>+</b></div><span>A new way to discover independent stores</span></div>
+      </div>
+      <div class="hero-art" aria-label="Decorative marketplace showcase">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-glass glass-main"><span class="mini-label">THE UNI-CO EDIT</span><div class="hero-spark">✳</div><div class="hero-art-title">Find your<br>next favourite.</div><span class="art-bottom">DISCOVER SOMETHING DIFFERENT <b>↗</b></span></div>
+        <div class="float-card float-top"><span>✦</span><div><b>Many stores</b><small>One marketplace</small></div></div>
+        <div class="float-card float-bottom"><div class="tiny-gold">◎</div><div><b>Made for discovery</b><small>Shop your way</small></div></div>
+      </div>
+    </section>
+
+    <section class="trust-strip"><div><b>01</b><span>Discover independent stores</span></div><div><b>02</b><span>Shop across the marketplace</span></div><div><b>03</b><span>Grow your own store</span></div></section>
+
+    <section class="section categories-section">
+      <div class="section-heading"><div><div class="eyebrow">BROWSE YOUR WAY</div><h2>Explore categories</h2></div><a class="text-link" href="#products">View all <span>→</span></a></div>
+      <div class="category-grid">
+        <button class="category-card selected" data-category="All"><span class="category-icon">✧</span><b>Everything</b><small>Explore it all</small></button>
+        <button class="category-card" data-category="Fashion"><span class="category-icon">◇</span><b>Fashion</b><small>Wear your story</small></button>
+        <button class="category-card" data-category="Technology"><span class="category-icon">⌘</span><b>Technology</b><small>Smart discoveries</small></button>
+        <button class="category-card" data-category="Home"><span class="category-icon">⌂</span><b>Home & living</b><small>Make it yours</small></button>
+        <button class="category-card" data-category="Accessories"><span class="category-icon">✳</span><b>Accessories</b><small>Little details</small></button>
+      </div>
+    </section>
+
+    <section class="section products-section" id="products">
+      <div class="section-heading product-heading"><div><div class="eyebrow">A FEW GOOD FINDS</div><h2>Discover the marketplace</h2><p class="muted">A preview of what you can find across UNI-CO.</p></div><div class="product-tools"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
+      <div class="product-grid" id="productGrid">
+        <article class="product-card" data-name="Everyday sneakers" data-category="Fashion" data-price="28500"><div class="product-image image-sneaker"><span class="product-tag">FEATURED</span><div class="product-visual sneaker-visual">👟</div><button class="quick-add" aria-label="Add Everyday sneakers to bag">+</button></div><div class="product-info"><div class="store-name">THE DAILY PAIR</div><h3>Everyday sneakers</h3><div class="product-bottom"><b>₦28,500</b><span>Fashion</span></div></div></article>
+        <article class="product-card" data-name="Studio headphones" data-category="Technology" data-price="42000"><div class="product-image image-headphones"><span class="product-tag">POPULAR</span><div class="product-visual">🎧</div><button class="quick-add" aria-label="Add Studio headphones to bag">+</button></div><div class="product-info"><div class="store-name">SOUND THEORY</div><h3>Studio headphones</h3><div class="product-bottom"><b>₦42,000</b><span>Technology</span></div></div></article>
+        <article class="product-card" data-name="Minimal wristwatch" data-category="Accessories" data-price="19500"><div class="product-image image-watch"><div class="product-visual">⌚</div><button class="quick-add" aria-label="Add Minimal wristwatch to bag">+</button></div><div class="product-info"><div class="store-name">OBJECTS & CO.</div><h3>Minimal wristwatch</h3><div class="product-bottom"><b>₦19,500</b><span>Accessories</span></div></div></article>
+        <article class="product-card" data-name="Ceramic home set" data-category="Home" data-price="16000"><div class="product-image image-home"><div class="product-visual">🏺</div><button class="quick-add" aria-label="Add Ceramic home set to bag">+</button></div><div class="product-info"><div class="store-name">SUNDAY HOME</div><h3>Ceramic home set</h3><div class="product-bottom"><b>₦16,000</b><span>Home</span></div></div></article>
+      </div>
+      <p class="empty-state" id="emptyState" hidden>No matching products yet. Try another search.</p>
+      <p class="demo-note">Demo products and prices are illustrative, not live seller listings.</p>
+    </section>
+
+    <section class="store-banner" id="stores"><div><div class="eyebrow">INDEPENDENT STORES. ONE PLACE.</div><h2>Good things come<br>from <em>everywhere.</em></h2><p>Explore different sellers and discover the people behind the products.</p><a class="outline-btn" href="#products">Meet the marketplace <span>→</span></a></div><div class="store-banner-art"><div class="banner-ring"></div><div class="banner-tile tile-a">U<span>✦</span></div><div class="banner-tile tile-b">YOUR<br>STORE.</div><div class="banner-tile tile-c">DISCOVER<br>MORE ↗</div></div></section>
+
+    <section class="section seller-section" id="sell"><div class="seller-card"><div class="seller-icon">✦</div><div class="eyebrow">YOUR IDEAS. YOUR STORE.</div><h2>Bring your store<br><em>to everyone.</em></h2><p>Start with a free basic store. Build your brand and reach shoppers across the UNI-CO marketplace.</p><a class="primary-btn" href="mailto:hello@uni-co.store?subject=I%20want%20to%20sell%20on%20UNI-CO">I'm interested in selling <span>↗</span></a><small>Seller registration is not connected in this prototype.</small></div></section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><p>One marketplace. Many possibilities.</p><span class="footer-copy">© 2026 UNI-CO STORE · Prototype</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

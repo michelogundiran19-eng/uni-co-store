@@ -203,3 +203,46 @@ updateSavedButton();
 refreshSaveButtons();
 
 renderProducts();
+
+// Seller listing preview. Data is deliberately device-local until Supabase is configured.
+const sellerOverlay=document.createElement('div');
+sellerOverlay.className='seller-overlay';
+sellerOverlay.hidden=true;
+sellerOverlay.innerHTML='<section class="seller-form-panel" role="dialog" aria-modal="true"><button class="seller-form-close" type="button" aria-label="Close">×</button><div class="eyebrow">START SELLING</div><h2>List a product</h2><p class="seller-form-intro">Create a product listing for this device preview.</p><form id="sellerProductForm"><label>Product name<input name="name" required minlength="2" maxlength="100"></label><label>Store name<input name="store" required minlength="2" maxlength="70"></label><label>Category<select name="category"><option>Fashion</option><option>Technology</option><option>Home</option><option>Accessories</option><option>Other</option></select></label><label>Price in naira<input name="price" type="number" min="1" step="1" required></label><label>Available quantity<input name="stock" type="number" min="1" step="1" required></label><label>Image URL (optional)<input name="image" type="url" placeholder="https://..."></label><label>Description<textarea name="description" rows="3" maxlength="700"></textarea></label><p class="seller-form-warning">This listing is saved only in this browser. It is not visible to other customers yet.</p><button class="primary-btn seller-submit" type="submit">Add product</button></form></section>';
+document.body.appendChild(sellerOverlay);
+const sellerForm=sellerOverlay.querySelector('#sellerProductForm');
+function openSellerForm(){sellerOverlay.hidden=false;sellerForm.elements.name.focus();}
+function closeSellerForm(){sellerOverlay.hidden=true;}
+document.getElementById('sellerStart')?.addEventListener('click',e=>{e.preventDefault();openSellerForm();});
+sellerOverlay.querySelector('.seller-form-close').addEventListener('click',closeSellerForm);
+sellerOverlay.addEventListener('click',e=>{if(e.target===sellerOverlay)closeSellerForm();});
+function readLocalListings(){try{const v=JSON.parse(localStorage.getItem('unico-local-listings')||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
+function buildSellerCard(p){
+ const card=document.createElement('article');card.className='product-card';card.dataset.name=p.name;card.dataset.category=p.category;card.dataset.price=String(p.price);
+ const image=document.createElement('div');image.className='product-image image-home';
+ const tag=document.createElement('span');tag.className='product-tag';tag.textContent='COMMUNITY LISTING';image.append(tag);
+ if(p.image&&/^https:\/\//i.test(p.image)){image.style.backgroundImage='linear-gradient(180deg,transparent,rgba(0,0,0,.25)),url("'+p.image.replace(/["\\]/g,'')+'")';image.style.backgroundSize='cover';image.style.backgroundPosition='center';}
+ else{const visual=document.createElement('div');visual.className='product-visual';visual.textContent='✦';image.append(visual);}
+ const add=document.createElement('button');add.className='quick-add';add.type='button';add.textContent='+';add.setAttribute('aria-label','Add '+p.name+' to bag');add.addEventListener('click',()=>addToCart(card));
+ const details=document.createElement('button');details.className='details-trigger';details.type='button';details.textContent='View details';details.addEventListener('click',()=>openDetails(card));
+ const save=document.createElement('button');save.className='save-product';save.type='button';save.textContent=isSaved(p.name)?'♥':'♡';save.addEventListener('click',()=>toggleSaved(card));
+ image.append(add,details,save);
+ const info=document.createElement('div');info.className='product-info';
+ const store=document.createElement('div');store.className='store-name';store.textContent=p.store;
+ const name=document.createElement('h3');name.textContent=p.name;
+ const bottom=document.createElement('div');bottom.className='product-bottom';
+ const price=document.createElement('b');price.textContent=formatNaira(p.price);
+ const category=document.createElement('span');category.textContent=p.category;
+ const stock=document.createElement('small');stock.className='seller-stock-note';stock.textContent=p.stock+' available';
+ bottom.append(price,category);info.append(store,name,bottom,stock);card.append(image,info);return card;
+}
+function loadLocalListings(){readLocalListings().forEach(p=>{const card=buildSellerCard(p);products.push(card);grid.append(card);});renderProducts();refreshSaveButtons();}
+sellerForm.addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(sellerForm);
+ const p={name:String(f.get('name')).trim(),store:String(f.get('store')).trim(),category:String(f.get('category')),price:Number(f.get('price')),stock:Number(f.get('stock')),image:String(f.get('image')||'').trim(),description:String(f.get('description')||'').trim()};
+ if(!p.name||!p.store||!Number.isFinite(p.price)||p.price<=0||!Number.isInteger(p.stock)||p.stock<1){showToast('Check the product details and try again.');return;}
+ const all=readLocalListings();all.push(p);
+ try{localStorage.setItem('unico-local-listings',JSON.stringify(all));}catch{showToast('This device could not save the listing.');return;}
+ const card=buildSellerCard(p);products.push(card);renderProducts();closeSellerForm();sellerForm.reset();document.getElementById('products').scrollIntoView({behavior:'smooth'});showToast('Product added to your local preview.');
+});
+loadLocalListings();

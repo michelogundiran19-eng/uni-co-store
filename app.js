@@ -94,4 +94,82 @@ function showToast(message){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>toast.classList.remove('show'),2300);
 }
+
+/* Product details and saved-items prototype */
+let savedProducts=[];
+try { savedProducts=JSON.parse(localStorage.getItem('unico-saved-products')||'[]'); if(!Array.isArray(savedProducts)) savedProducts=[]; } catch { savedProducts=[]; }
+const headerActions=document.querySelector('.header-actions');
+const savedButton=document.createElement('button');
+savedButton.className='saved-btn';
+savedButton.type='button';
+savedButton.setAttribute('aria-label','View saved products');
+savedButton.innerHTML='♡ <span>0</span>';
+headerActions.insertBefore(savedButton,document.getElementById('cartBtn'));
+const detailOverlay=document.createElement('div');
+detailOverlay.className='detail-overlay';
+detailOverlay.hidden=true;
+detailOverlay.innerHTML='<section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow" id="detailEyebrow">PRODUCT DETAILS</div><h2 id="detailTitle"></h2><p class="detail-store"></p><p class="detail-description"></p><div class="detail-price"></div><div class="detail-actions"><button class="detail-save" type="button">♡ Save item</button><button class="detail-add" type="button">Add to bag</button></div><p class="detail-disclaimer">Demo listing — seller stock, delivery and checkout are not connected.</p></section>';
+document.body.appendChild(detailOverlay);
+let selectedProduct=null;
+function persistSaved(){try{localStorage.setItem('unico-saved-products',JSON.stringify(savedProducts));}catch{}}
+function updateSavedButton(){
+  savedButton.querySelector('span').textContent=savedProducts.length;
+  savedButton.setAttribute('aria-label','View '+savedProducts.length+' saved products');
+  savedButton.classList.toggle('has-saved',savedProducts.length>0);
+}
+function isSaved(name){return savedProducts.some(item=>item.name===name);}
+function toggleSaved(card){
+  const name=card.dataset.name;
+  if(isSaved(name)) savedProducts=savedProducts.filter(item=>item.name!==name);
+  else savedProducts.push({name,price:Number(card.dataset.price),store:card.querySelector('.store-name').textContent,category:card.dataset.category});
+  persistSaved();updateSavedButton();refreshSaveButtons();
+  if(selectedProduct===card) updateDetailSave();
+  showToast(isSaved(name)?'Saved to your list':'Removed from saved items');
+}
+function refreshSaveButtons(){
+  products.forEach(card=>{
+    const button=card.querySelector('.save-product');
+    if(button){button.textContent=isSaved(card.dataset.name)?'♥':'♡';button.classList.toggle('is-saved',isSaved(card.dataset.name));button.setAttribute('aria-label',(isSaved(card.dataset.name)?'Remove ':'Save ')+card.dataset.name);}
+  });
+}
+function updateDetailSave(){
+  const button=detailOverlay.querySelector('.detail-save');
+  if(selectedProduct){button.textContent=isSaved(selectedProduct.dataset.name)?'♥ Saved':'♡ Save item';}
+}
+function openDetails(card){
+  selectedProduct=card;
+  detailOverlay.querySelector('#detailTitle').textContent=card.dataset.name;
+  detailOverlay.querySelector('.detail-store').textContent=card.querySelector('.store-name').textContent+' · '+card.dataset.category;
+  detailOverlay.querySelector('.detail-description').textContent='Discover this item from an independent marketplace store. Contact, stock confirmation and delivery details will be available when seller services are connected.';
+  detailOverlay.querySelector('.detail-price').textContent=formatNaira(Number(card.dataset.price));
+  updateDetailSave();
+  detailOverlay.hidden=false;
+  detailOverlay.querySelector('.detail-close').focus();
+}
+function closeDetails(){detailOverlay.hidden=true;selectedProduct=null;}
+products.forEach(card=>{
+  const image=card.querySelector('.product-image');
+  const details=document.createElement('button');
+  details.className='details-trigger';
+  details.type='button';
+  details.textContent='View details';
+  details.addEventListener('click',()=>openDetails(card));
+  const save=document.createElement('button');
+  save.className='save-product';
+  save.type='button';
+  save.addEventListener('click',()=>toggleSaved(card));
+  image.append(details,save);
+});
+savedButton.addEventListener('click',()=>{
+  const list=savedProducts.length?savedProducts.map(item=>item.name+' — '+formatNaira(item.price)).join(' · '):'You have not saved any products yet.';
+  showToast(list.length>115?list.slice(0,112)+'…':list);
+});
+detailOverlay.querySelector('.detail-close').addEventListener('click',closeDetails);
+detailOverlay.addEventListener('click',event=>{if(event.target===detailOverlay)closeDetails();});
+detailOverlay.querySelector('.detail-save').addEventListener('click',()=>{if(selectedProduct)toggleSaved(selectedProduct);});
+detailOverlay.querySelector('.detail-add').addEventListener('click',()=>{if(selectedProduct){addToCart(selectedProduct);closeDetails();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDetails();});
+updateSavedButton();
+refreshSaveButtons();
+
 renderProducts();

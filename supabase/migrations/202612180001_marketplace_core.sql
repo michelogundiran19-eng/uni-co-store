@@ -220,7 +220,7 @@ using (
   or exists (
     select 1 from public.product_shares ps
     join public.stores ds on ds.id = ps.displaying_store_id
-    where ps.product_id = id and ds.is_published
+    where ps.product_id = products.id and ds.is_published
   )
 );
 create policy "products_insert_catalog_managers" on public.products for insert to authenticated

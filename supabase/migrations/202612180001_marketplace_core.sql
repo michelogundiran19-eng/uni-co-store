@@ -61,7 +61,9 @@ begin
 end;
 $;
 
-revoke all on function public.assign_store_creator_as_owner() from public, anon, authenticated;\n\ncreate trigger stores_assign_creator_as_owner
+revoke all on function public.assign_store_creator_as_owner() from public, anon, authenticated; 
+ 
+create trigger stores_assign_creator_as_owner
 after insert on public.stores
 for each row execute function public.assign_store_creator_as_owner();
 

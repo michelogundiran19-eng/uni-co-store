@@ -160,15 +160,45 @@ products.forEach(card=>{
   save.addEventListener('click',()=>toggleSaved(card));
   image.append(details,save);
 });
-savedButton.addEventListener('click',()=>{
-  const list=savedProducts.length?savedProducts.map(item=>item.name+' — '+formatNaira(item.price)).join(' · '):'You have not saved any products yet.';
-  showToast(list.length>115?list.slice(0,112)+'…':list);
-});
+const savedOverlay=document.createElement('div');
+savedOverlay.className='saved-overlay';
+savedOverlay.hidden=true;
+savedOverlay.innerHTML='<section class="saved-panel" role="dialog" aria-modal="true" aria-labelledby="savedTitle"><div class="saved-head"><div><div class="eyebrow">YOUR SHORTLIST</div><h2 id="savedTitle">Saved items</h2></div><button class="saved-close" type="button" aria-label="Close saved items">×</button></div><div class="saved-list"></div></section>';
+document.body.appendChild(savedOverlay);
+function renderSavedList(){
+ const list=savedOverlay.querySelector('.saved-list');
+ list.innerHTML='';
+ if(!savedProducts.length){const empty=document.createElement('p');empty.className='saved-empty';empty.textContent='No saved items yet. Tap the heart on a product to keep it here.';list.appendChild(empty);return;}
+ savedProducts.forEach(item=>{
+  const row=document.createElement('div');row.className='saved-row';
+  const info=document.createElement('div');
+  const name=document.createElement('b');name.textContent=item.name;
+  const meta=document.createElement('small');meta.textContent=item.store+' · '+formatNaira(item.price);
+  info.append(name,meta);
+  const actions=document.createElement('div');actions.className='saved-row-actions';
+  const view=document.createElement('button');view.type='button';view.textContent='View';
+  view.addEventListener('click',()=>{
+   const card=products.find(product=>product.dataset.name===item.name);
+   if(card){closeSavedList();openDetails(card);}
+  });
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+  remove.addEventListener('click',()=>{
+   savedProducts=savedProducts.filter(saved=>saved.name!==item.name);
+   persistSaved();updateSavedButton();refreshSaveButtons();renderSavedList();
+  });
+  actions.append(view,remove);row.append(info,actions);list.appendChild(row);
+ });
+}
+function openSavedList(){renderSavedList();savedOverlay.hidden=false;savedOverlay.querySelector('.saved-close').focus();}
+function closeSavedList(){savedOverlay.hidden=true;savedButton.focus();}
+savedButton.addEventListener('click',openSavedList);
+savedOverlay.querySelector('.saved-close').addEventListener('click',closeSavedList);
+savedOverlay.addEventListener('click',event=>{if(event.target===savedOverlay)closeSavedList();});
 detailOverlay.querySelector('.detail-close').addEventListener('click',closeDetails);
 detailOverlay.addEventListener('click',event=>{if(event.target===detailOverlay)closeDetails();});
 detailOverlay.querySelector('.detail-save').addEventListener('click',()=>{if(selectedProduct)toggleSaved(selectedProduct);});
 detailOverlay.querySelector('.detail-add').addEventListener('click',()=>{if(selectedProduct){addToCart(selectedProduct);closeDetails();}});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDetails();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDetails();if(!savedOverlay.hidden)closeSavedList();}});
 updateSavedButton();
 refreshSaveButtons();
 

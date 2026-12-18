@@ -1,19 +1,44 @@
 # UNI-CO STORE
 
-A responsive multi-vendor marketplace prototype.
+A lightweight, responsive 2D marketplace frontend and staged platform foundation.
 
-## Current prototype
+## Current verified frontend
 - Premium black-and-gold glass-inspired interface
-- Mobile-first responsive layout
-- Product discovery, search and category filters
-- Demo cart interactions
-- Seller/store discovery sections
+- Responsive navigation
+- Demo product discovery, search, category filters and sorting
+- Demo shopping bag
+- Product detail panels
+- Saved-item list stored locally in the browser
+
+All current products and prices are illustrative. The frontend is not yet connected to a live backend.
+
+## Repository structure
+- `index.html` — static storefront
+- `styles.css` — responsive visual system
+- `app.js` — browser-side demo interactions
+- `supabase/migrations/` — database foundation (requires a Supabase project and review before applying)
+- `SECURITY.md` — production security release gates
+- `ROADMAP.md` — staged implementation plan
 
 ## Run locally
-Open `index.html` in a browser, or deploy this static site with GitHub Pages / Vercel.
+Open `index.html` in a browser.
+
+## Deploy preview
+The GitHub Actions workflow in `.github/workflows/deploy.yml` deploys the repository root to GitHub Pages on pushes to `main`. Enable GitHub Pages with GitHub Actions as the source in repository settings if it is not already enabled.
+
+## Backend setup
+1. Create a Supabase project in an eligible region.
+2. Review and apply migrations in timestamp order.
+3. Configure authentication providers and allowed redirect URLs in Supabase.
+4. Add a server-side API (never place service-role credentials in browser code).
+5. Implement trusted order creation, payment webhooks, delivery agreement acceptance, membership administration, audit logs and rate limits.
+6. Add automated RLS and integration tests before connecting the frontend.
 
 ## Important
-This is a frontend prototype. Accounts, real orders, messaging, wallets, payment processing, delivery integrations and AI assistant actions are not connected yet. Never enter real payment details into this demo.
+Do not collect real payment information in this preview. Accounts, live orders, payments, seller payouts, messaging, delivery tracking, refunds and AI actions are not production-connected. Never label them as live until implemented and tested.
 
-## Product direction
-Basic stores are free. Optional premium seller plans may offer advanced layouts and tools. Marketplace checkout should not charge a commission by default. Delivery costs are shared by buyer and seller by default, with a configurable split (50/50 starting point).
+## Product principles
+- No compulsory marketplace commission.
+- Basic stores are free; premium plans are optional and clearly priced.
+- Original sellers retain product ownership, authoritative price and inventory.
+- Shared delivery is proposed as 50/50 by default, but the parties must both accept the final split.

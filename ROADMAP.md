@@ -3,7 +3,7 @@
 ## Current verified baseline
 The repository is a lightweight static HTML/CSS/JavaScript site. There is no package manifest, application server, database schema, API layer, authentication provider, payment integration, or delivery integration in the inspected main-branch files.
 
-Working browser-side prototype interactions include product search/category filtering/sorting, a demo shopping bag, product detail panels, saved items using local browser storage, and responsive navigation. Product data and prices are illustrative.
+Working browser-side preview interactions include product search/category filtering/sorting, a demo shopping bag, product detail panels, saved items using local browser storage, responsive navigation, and a local seller listing form. Seller listings are stored only in the current browser and are not shared with other users. Product data and prices remain illustrative.
 
 ## Delivery stages
 
@@ -14,6 +14,9 @@ Working browser-side prototype interactions include product search/category filt
 - Do not collect sensitive user information.
 
 ### Stage 1 — Production foundation
+
+Current blocker: no Supabase project URL or public anon key is configured in this repository, and no live backend is connected. Until that is configured, accounts, cross-device product publishing, real orders, payments, messaging, and AI actions cannot be production features.
+
 - Select and configure a supported backend/database/auth provider.
 - Define migrations, environment configuration, logging, backups, and CI.
 - Implement verified email/social authentication and role-based authorization.

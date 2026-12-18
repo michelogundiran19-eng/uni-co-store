@@ -1,53 +1,64 @@
 # UNI-CO STORE implementation roadmap
 
-## Current verified baseline
-The repository is a lightweight static HTML/CSS/JavaScript site. There is no package manifest, application server, database schema, API layer, authentication provider, payment integration, or delivery integration in the inspected main-branch files.
+## Verified baseline
 
-Working browser-side preview interactions include product search/category filtering/sorting, a demo shopping bag, product detail panels, saved items using local browser storage, responsive navigation, and a local seller listing form. Seller listings are stored only in the current browser and are not shared with other users. Product data and prices remain illustrative.
+The repository contains a lightweight static HTML/CSS/JavaScript storefront and a same-origin serverless catalogue endpoint. The latest Vercel production deployment is marked READY.
+
+Implemented frontend capabilities:
+- Responsive black-and-gold storefront.
+- Category filtering, search and price sorting.
+- Live-catalogue client that does not invent demo products.
+- Read-only `/api/products` endpoint that queries Supabase when configured.
+- Catalogue transformation for authorized cross-store placements, preserving the original product ID, seller, price and inventory.
+- Initial SQL schema and row-level security for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
+- Store creator is assigned the owner role automatically by the migration.
+
+## Current blockers
+
+No Supabase project is present in the connected account, and the Vercel project currently has no environment variables. The catalogue therefore cannot load real products yet. Database provisioning and migration application are the immediate prerequisites.
+
+The current frontend is not a production marketplace. Accounts, seller publishing, cart/checkout, payment collection, wallets, payouts, messaging, delivery tracking, refunds and live AI actions are not yet connected.
 
 ## Delivery stages
 
-### Stage 0 — Publish a clearly labelled preview
-- Keep the existing lightweight 2D design.
-- Deploy the static preview with GitHub Pages.
-- Keep demo-data and no-real-payment disclosures visible.
-- Do not collect sensitive user information.
-
-### Stage 1 — Production foundation
-
-Current blocker: no Supabase project URL or public anon key is configured in this repository, and no live backend is connected. Until that is configured, accounts, cross-device product publishing, real orders, payments, messaging, and AI actions cannot be production features.
-
-- Select and configure a supported backend/database/auth provider.
-- Define migrations, environment configuration, logging, backups, and CI.
-- Implement verified email/social authentication and role-based authorization.
-- Add automated tests and a secure deployment pipeline.
+### Stage 1 — Database and authentication
+- Provision Supabase in the user's chosen organization and region.
+- Apply and review migrations.
+- Configure authentication providers and redirect URLs.
+- Add the project URL and public anon/publishable key to Vercel.
+- Add automated RLS and integration tests.
+- Implement secure account recovery and role-based authorization.
 
 ### Stage 2 — Marketplace core
-- Seller/store ownership model.
-- Product catalogue and inventory.
+- Seller/store ownership and store management.
+- Shared product catalogue and inventory.
 - Explicit cross-store listing grants referencing the original product.
-- Search, filters, product detail pages, and seller profiles.
+- Product images, search, filters, product detail pages and seller profiles.
 - Cart grouped by original seller and package.
+- Seller publishing through authenticated server-side operations.
 
-### Stage 3 — Orders, payments, and delivery
+### Stage 3 — Orders, payments and delivery
 - Server-authoritative checkout and order splitting.
-- Country-by-country provider support verification.
-- Signed webhooks, idempotency, reconciliation, refunds.
-- Delivery quotes, agreed buyer/seller cost split, tracking, and dispute workflows.
-- Do not simulate real balances or payouts.
+- Verify payment-provider availability country by country.
+- Signed webhooks, idempotency, reconciliation and refunds.
+- Delivery quotes, tracking, dispute workflows and buyer/seller cost agreement.
+- Shared delivery cost proposal defaults to 50/50; both parties must accept before confirmation.
+- No simulated real balances or payouts.
 
 ### Stage 4 — Connect and UNI-CO AI
 - Private buyer/seller messaging with access controls.
 - AI search grounded in live marketplace data.
 - Permission-scoped tools and explicit confirmation for consequential actions.
-- Audit trail, abuse controls, and prompt-injection protections.
+- Audit trail, abuse controls and prompt-injection protections.
 
 ### Stage 5 — International readiness
-- Localisation, supported currencies, tax/shipping rules, accessibility, privacy/legal review, load/security testing, monitoring, and incident response.
+- Localisation, supported currencies, tax/shipping rules, accessibility, privacy/legal review, load/security testing, monitoring and incident response.
 
 ## Business rules to preserve
+
 - No compulsory marketplace commission.
 - Basic stores remain free; premium features are optional and clearly priced.
 - Original sellers retain ownership and control of products.
+- A product may appear in another store only with explicit authorization from its original seller.
 - Shared delivery costs are negotiated and accepted by both parties; 50/50 is the default proposal, not an imposed charge.
-- Never label unverified payment, delivery, rating, review, inventory, or AI capability as live.
+- Never label unverified payment, delivery, rating, review, inventory or AI capability as live.

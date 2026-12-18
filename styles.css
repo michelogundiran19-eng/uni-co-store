@@ -74,3 +74,18 @@ body.bag-open{overflow:hidden}
 .saved-row-actions{display:flex;gap:8px}
 .saved-row-actions button{border:1px solid var(--line);background:transparent;color:var(--gold2);border-radius:5px;padding:7px 9px;font-size:9px;cursor:pointer}
 @media(max-width:600px){.saved-panel{padding:22px 18px}}
+
+
+/* Seller listing form */
+.seller-overlay{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.seller-overlay[hidden]{display:none}
+.seller-form-panel{position:relative;width:min(100%,560px);max-height:92vh;overflow:auto;padding:28px;border:1px solid rgba(214,173,83,.4);border-radius:22px;background:linear-gradient(145deg,#211d14,#090909);box-shadow:0 24px 90px #0009}
+.seller-form-panel h2{font-family:Manrope,sans-serif;font-size:30px;margin:8px 0}
+.seller-form-intro,.seller-form-warning{color:#aaa;font-size:13px;line-height:1.6}
+.seller-form-close{position:absolute;right:18px;top:12px;border:0;background:transparent;color:#e8d5a6;font-size:30px}
+#sellerProductForm{display:grid;gap:12px;margin-top:18px}
+#sellerProductForm label{display:grid;gap:6px;color:#d7c18e;font-size:12px;font-weight:700}
+#sellerProductForm input,#sellerProductForm select,#sellerProductForm textarea{width:100%;padding:12px;border:1px solid #c9a45c55;border-radius:10px;background:#111;color:#f5f1e8;font:inherit;font-size:14px}
+.seller-submit{width:100%;justify-content:center;cursor:pointer;border:0}
+.seller-stock-note{display:block;color:#aaa;margin-top:7px;font-size:11px}
+@media(max-width:520px){.seller-form-panel{padding:22px 17px}.seller-overlay{align-items:flex-start}}

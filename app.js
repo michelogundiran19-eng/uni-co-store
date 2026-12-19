@@ -82,7 +82,9 @@ function makeProductCard(product) {
   const category = document.createElement('span');
   category.textContent = product.category || 'Other';
   bottom.append(price, category);
-  info.append(name);\n  if (description.textContent) info.appendChild(description);\n  info.append(store, seller);
+  info.append(name);
+  if (description.textContent) info.appendChild(description);
+  info.append(store, seller);
   if (product.is_shared_listing) {
     const shared = document.createElement('small');
     shared.className = 'seller-stock-note';

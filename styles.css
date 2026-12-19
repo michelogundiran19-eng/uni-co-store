@@ -147,3 +147,6 @@ body.bag-open{overflow:hidden}
 .storefront-product-row b{font-size:12px}
 .storefront-product-row span{color:var(--gold2);white-space:nowrap}
 @media(max-width:600px){.store-open-btn{padding:9px 12px}.storefront-panel{max-height:90vh}}
+
+/* Worldwide store directory controls */
+.store-directory-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.store-directory-tools .search-box{min-width:min(100%,320px);flex:1}.store-count{white-space:nowrap}.seller-form-hint{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:-5px}.seller-inline-form .seller-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.store-directory-tools{align-items:stretch}.store-directory-tools .search-box{width:100%;min-width:0}.store-count{white-space:normal}.seller-inline-form .seller-form-row{grid-template-columns:1fr 1fr}}

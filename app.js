@@ -7,16 +7,9 @@ const empty = document.getElementById('emptyState');
 const status = document.getElementById('catalogueStatus');
 const search = document.getElementById('productSearch');
 const sort = document.getElementById('sortSelect');
-const categories = [...document.querySelectorAll('.category-card')];
-const storesGrid = document.getElementById('storesGrid');
-const storesEmpty = document.getElementById('storesEmpty');
-const storeCount = document.getElementById('storeCount');
-const storeSearch = document.getElementById('storeSearch');
 const menuButton = document.getElementById('menuBtn');
 const nav = document.querySelector('.desktop-nav');
 let products = [];
-let allStores = [];
-let activeCategory = 'All';
 let cartItems = [];
 try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
 
@@ -70,11 +63,9 @@ function openCart() {
     const details = document.createElement('div');
     const name = document.createElement('b');
     name.textContent = item.name;
-    const seller = document.createElement('small');
-    seller.textContent = 'Seller: ' + item.storeName;
     const price = document.createElement('span');
     price.textContent = formatPrice(item.price, item.currency) + ' × ' + item.quantity;
-    details.append(name, seller);
+    details.append(name);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'seller-secondary';
@@ -141,17 +132,6 @@ function makeProductCard(product) {
   const description = document.createElement('p');
   description.className = 'product-description';
   description.textContent = String(product.description || '').trim();
-  const store = document.createElement('div');
-  store.className = 'store-name';
-  store.textContent = 'Available in ' + (product.store?.name || 'this store');
-  const seller = document.createElement('small');
-  seller.className = 'seller-stock-note';
-  const originalCompany = product.original_seller_store?.name || product.store?.name || 'Independent seller';
-  seller.textContent = product.is_external_partner
-    ? 'Partner catalogue · ' + originalCompany
-    : product.is_shared_listing
-      ? 'Original seller: ' + originalCompany
-      : 'Sold by: ' + originalCompany;
   const bottom = document.createElement('div');
   bottom.className = 'product-bottom';
   const price = document.createElement('b');
@@ -161,19 +141,6 @@ function makeProductCard(product) {
   bottom.append(price, category);
   info.append(name);
   if (description.textContent) info.appendChild(description);
-  info.append(store, seller);
-  if (product.is_external_partner) {
-    const partnerNote = document.createElement('small');
-    partnerNote.className = 'seller-stock-note';
-    partnerNote.textContent = 'Partner listing · order integration pending';
-    info.appendChild(partnerNote);
-  }
-  if (product.is_shared_listing) {
-    const shared = document.createElement('small');
-    shared.className = 'seller-stock-note';
-    shared.textContent = 'Shared listing · Original seller keeps ownership';
-    info.appendChild(shared);
-  }
   info.appendChild(bottom);
 
   if (product.stock_quantity > 0) {
@@ -198,11 +165,9 @@ function makeProductCard(product) {
 function renderProducts() {
   const term = search.value.trim().toLocaleLowerCase();
   let visible = products.filter(product => {
-    const categoryMatch = activeCategory === 'All' ||
-      String(product.category || '').toLocaleLowerCase() === activeCategory.toLocaleLowerCase();
-    const searchText = [product.name, product.description, product.category, product.store?.name]
+    const searchText = [product.name, product.description, product.category]
       .filter(Boolean).join(' ').toLocaleLowerCase();
-    return categoryMatch && searchText.includes(term);
+    return searchText.includes(term);
   });
 
   if (sort.value === 'low') visible.sort((a, b) => Number(a.price) - Number(b.price));
@@ -210,6 +175,7 @@ function renderProducts() {
 
   grid.replaceChildren(...visible.map(makeProductCard));
   empty.hidden = visible.length > 0;
+  status.textContent = products.length ? products.length + (products.length === 1 ? ' product' : ' products') : '';
   if (visible.length === 0 && products.length > 0) {
     empty.textContent = 'No verified listings match that search. Try another term or category.';
   } else if (products.length === 0) {
@@ -217,11 +183,6 @@ function renderProducts() {
   }
 }
 
-categories.forEach(button => button.addEventListener('click', () => {
-  activeCategory = button.dataset.category || 'All';
-  categories.forEach(item => item.classList.toggle('selected', item === button));
-  renderProducts();
-}));
 search.addEventListener('input', renderProducts);
 sort.addEventListener('change', renderProducts);
 
@@ -238,132 +199,9 @@ saveCart();
 menuButton.addEventListener('click', () => {
   const open = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', String(!open));
-  nav.classList.toggle('mobile-open', !open);
   menuButton.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
 });
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  nav.classList.remove('mobile-open');
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.setAttribute('aria-label', 'Open menu');
-}));
 
-function makeStoreCard(store) {
-  const card = document.createElement('article');
-  card.className = 'store-card';
-  const mark = document.createElement('div');
-  mark.className = 'store-card-mark';
-  mark.textContent = (store.name || 'S').trim().charAt(0).toUpperCase();
-  const details = document.createElement('div');
-  details.className = 'store-card-details';
-  const name = document.createElement('h3');
-  name.textContent = store.name || 'Independent store';
-  const description = document.createElement('p');
-  description.textContent = store.description || 'Independent seller on UNI-CO STORE.';
-  const meta = document.createElement('small');
-  meta.textContent = (store.country_code ? store.country_code.trim().toUpperCase() : 'Worldwide') + ' · ' + (store.default_currency || 'NGN').trim();
-  details.append(name, description, meta);
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'store-open-btn';
-  open.textContent = 'Visit store →';
-  open.addEventListener('click', () => openStorefront(store));
-  details.appendChild(open);
-  card.append(mark, details);
-  return card;
-}
-
-function openStorefront(store) {
-  let overlay = document.getElementById('storefrontOverlay');
-  if (!overlay) {
-    overlay = document.createElement('section');
-    overlay.id = 'storefrontOverlay';
-    overlay.className = 'detail-overlay storefront-overlay';
-    overlay.hidden = true;
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Storefront');
-    overlay.innerHTML = '<div class="detail-panel storefront-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">UNI-CO STORE</div><div class="storefront-content"></div></div>';
-    document.body.appendChild(overlay);
-    overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
-    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
-  }
-  const host = overlay.querySelector('.storefront-content');
-  host.replaceChildren();
-  const heading = document.createElement('h2');
-  heading.textContent = store.name || 'Independent store';
-  const description = document.createElement('p');
-  description.className = 'detail-description';
-  description.textContent = store.description || 'Discover products from this independent UNI-CO seller.';
-  const meta = document.createElement('p');
-  meta.className = 'detail-store';
-  meta.textContent = (store.country_code || 'Worldwide') + ' · ' + (store.default_currency || 'NGN');
-  const productsHeading = document.createElement('h3');
-  productsHeading.textContent = 'Products in this store';
-  productsHeading.style.marginTop = '24px';
-  const storeProducts = products.filter(product => product.store && product.store.id === store.id);
-  const list = document.createElement('div');
-  list.className = 'storefront-products';
-  if (!storeProducts.length) {
-    const note = document.createElement('p');
-    note.className = 'detail-description';
-    note.textContent = 'This store has not published any available products yet.';
-    list.appendChild(note);
-  } else {
-    storeProducts.forEach(product => {
-      const row = document.createElement('div');
-      row.className = 'storefront-product-row';
-      const name = document.createElement('b');
-      name.textContent = product.name || 'Untitled product';
-      const price = document.createElement('span');
-      price.textContent = formatPrice(product.price, product.currency);
-      row.append(name, price);
-      list.appendChild(row);
-    });
-  }
-  host.append(heading, description, meta, productsHeading, list);
-  overlay.hidden = false;
-}
-
-function renderStores() {
-  const term = (storeSearch?.value || '').trim().toLocaleLowerCase();
-  const visible = allStores.filter(store => [store.name, store.description, store.country_code, store.default_currency]
-    .filter(Boolean).join(' ').toLocaleLowerCase().includes(term));
-  storesGrid.replaceChildren(...visible.map(makeStoreCard));
-  storeCount.textContent = allStores.length + (allStores.length === 1 ? ' published store worldwide' : ' published stores worldwide');
-  storesEmpty.hidden = visible.length > 0;
-  if (visible.length) { storesEmpty.textContent = ''; return; }
-  if (allStores.length) {
-    storesEmpty.textContent = 'No published stores match that search. Try another store name or country.';
-    return;
-  }
-  storesEmpty.textContent = 'No stores have been published yet. Create the first store to make it appear here.';
-  const create = document.createElement('button');
-  create.type = 'button';
-  create.className = 'primary-btn empty-create-store';
-  create.textContent = 'Create the first store →';
-  create.addEventListener('click', () => document.getElementById('sellerStart')?.click());
-  storesEmpty.appendChild(create);
-}
-
-storeSearch?.addEventListener('input', renderStores);
-
-async function loadStores() {
-  storesEmpty.hidden = false;
-  storesEmpty.textContent = 'Loading published stores worldwide…';
-  try {
-    const response = await fetch('/api/stores', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Store directory unavailable.');
-    allStores = Array.isArray(payload.stores) ? payload.stores : [];
-    renderStores();
-  } catch (error) {
-    allStores = [];
-    storesGrid.replaceChildren();
-    storesEmpty.hidden = false;
-    storesEmpty.textContent = 'The live store directory could not be loaded. ' + (error.message || '');
-    storeCount.textContent = 'Stores unavailable';
-  }
-}
 
 async function loadCatalogue() {
   empty.hidden = false;
@@ -387,30 +225,30 @@ async function loadCatalogue() {
     partnerProducts = Array.isArray(partnerInfo.products) ? partnerInfo.products : [];
   }
   products = [...ownProducts, ...partnerProducts];
+  for (let i = products.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [products[i], products[j]] = [products[j], products[i]];
+  }
   renderProducts();
   const connected = Number(partnerInfo?.configured_partners || 0);
-  const partnerCount = partnerProducts.length;
   if (!ownReady && !partnerInfo) {
-    status.textContent = 'Catalogue connection unavailable. No sample or invented products are displayed.';
-    empty.textContent = 'The live product catalogue could not be reached. Please try again later.';
+    status.textContent = '';
+    empty.textContent = 'Products could not be loaded right now. Please try again later.';
   } else if (products.length) {
-    status.textContent = ownProducts.length + ' UNI-CO seller products · ' +
-      partnerCount + ' partner products from ' + connected + ' configured partner feeds.';
+    status.textContent = products.length + (products.length === 1 ? ' product available' : ' products available');
   } else if (connected === 0) {
-    status.textContent = 'UNI-CO seller catalogue is connected. External partner feeds still need authorization and configuration.';
-    empty.textContent = 'No sellers have published products yet, and no external partner feeds are connected. Products will appear here as soon as authorized sellers or partners publish their catalogues.';
+    status.textContent = '';
+    empty.textContent = 'No products are published yet. Products will appear here when listings become available.';
   } else {
-    status.textContent = 'Partner feeds are configured, but no available products were returned.';
-    empty.textContent = 'No in-stock products were found in the connected catalogues.';
+    status.textContent = '';
+    empty.textContent = 'No available products were returned.';
   }
 }
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
-    nav.classList.remove('mobile-open');
     menuButton.setAttribute('aria-expanded', 'false');
   }
 });
 
-loadStores();
 loadCatalogue();

@@ -86,7 +86,7 @@ begin
 
     insert into public.product_share_requests(product_id,destination_store_id,requested_by)
     values(target_product_id,destination_id,(select auth.uid()))
-    on conflict(product_id,destination_store_id) do nothing;
+    on conflict on constraint product_share_requests_product_id_destination_store_id_key do nothing;
 
     select r.status into existing_status from public.product_share_requests r
     where r.product_id=target_product_id and r.destination_store_id=destination_id;

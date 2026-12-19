@@ -134,3 +134,16 @@ body.bag-open{overflow:hidden}
 @media(max-width:520px){.seller-form-row{grid-template-columns:1fr 1fr}.seller-request-row{align-items:flex-start;flex-direction:column}.seller-form-panel{max-height:94vh}}
 
 .product-description{font-size:10px;line-height:1.55;color:var(--muted);margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+
+/* Store directory actions and individual storefront view */
+.store-open-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:8px 11px;border:1px solid rgba(215,181,109,.45);border-radius:7px;background:rgba(215,181,109,.08);color:var(--gold2);font:700 10px var(--font);cursor:pointer}
+.store-open-btn:hover,.store-open-btn:focus-visible{background:rgba(215,181,109,.18);outline:1px solid var(--gold)}
+.empty-create-store{display:flex;margin:16px auto 0;border:0;cursor:pointer}
+.storefront-panel{max-height:85vh;overflow:auto}
+.storefront-panel h2{margin-top:14px}
+.storefront-products{display:grid;gap:8px;margin-top:12px}
+.storefront-product-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025);font-size:11px}
+.storefront-product-row b{font-size:12px}
+.storefront-product-row span{color:var(--gold2);white-space:nowrap}
+@media(max-width:600px){.store-open-btn{padding:9px 12px}.storefront-panel{max-height:90vh}}

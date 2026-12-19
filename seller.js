@@ -59,7 +59,17 @@
   function renderOwnedStores(){
     const host=$('sellerOwnedStores');host.replaceChildren();
     if(!ownedStores.length){const p=document.createElement('p');p.className='seller-form-warning';p.textContent='You do not own a store yet. Create your first store below.';host.append(p);}
-    ownedStores.forEach(s=>{const row=document.createElement('div');row.className='seller-owned-row';const label=document.createElement('span');label.textContent=s.name+' · '+(s.is_published?'Published':'Not published');row.append(label);host.append(row);});
+    ownedStores.forEach(s=>{
+      const row=document.createElement('div');row.className='seller-owned-row';
+      const label=document.createElement('span');label.textContent=s.name+' · '+(s.is_published?'Published':'Private');
+      row.append(label);
+      if(!s.is_published){
+        const publish=document.createElement('button');publish.type='button';publish.className='seller-secondary';publish.textContent='Publish store';
+        publish.addEventListener('click',async()=>{publish.disabled=true;try{await api('/api/publish-store',{method:'POST',body:JSON.stringify({storeId:s.id})});await refreshDashboard();showToast('Your store is now published.');}catch(err){showToast(err.message);publish.disabled=false;}});
+        row.append(publish);
+      }
+      host.append(row);
+    });
     const select=$('sellerSourceStore');select.replaceChildren();
     ownedStores.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;select.append(o);});
     $('sellerProductForm').querySelector('button[type=submit]').disabled=!ownedStores.length;

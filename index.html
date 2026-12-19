@@ -62,6 +62,18 @@
       <p class="empty-state" id="storesEmpty">Loading published stores…</p>
     </section>
 
+
+
+    <section class="section global-stores-directory" id="global-marketplaces">
+      <div class="section-heading">
+        <div><div class="eyebrow">SHOPPING PLATFORMS AROUND THE WORLD</div><h2>Global marketplaces</h2><p class="muted">Discover established shopping platforms by region. Open each official website to shop there.</p></div>
+        <div class="store-directory-tools"><label class="search-box"><span>⌕</span><input id="globalStoreSearch" type="search" placeholder="Search marketplaces or regions..." aria-label="Search global marketplaces"></label><span class="store-count" id="globalStoreCount">Loading directory…</span></div>
+      </div>
+      <div class="global-stores-grid" id="globalStoresGrid" aria-live="polite"></div>
+      <p class="empty-state" id="globalStoresEmpty" hidden>No marketplaces match your search.</p>
+      <p class="global-store-note">These are independent external websites. Their products, accounts, payments and delivery are managed by each platform; they are not yet connected to UNI-CO checkout.</p>
+    </section>
+
     <section class="section products-section" id="products">
       <div class="section-heading product-heading"><div><div class="eyebrow">LIVE SELLER CATALOGUE</div><h2>Discover the marketplace</h2><p class="muted">Live listings published by independent stores across UNI-CO.</p></div><div class="product-tools"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
       <div class="product-grid" id="productGrid" aria-live="polite"></div>
@@ -135,5 +147,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
   <script src="seller.js"></script>
+  <script src="global-stores.js"></script>
 </body>
 </html>

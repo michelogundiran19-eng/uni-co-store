@@ -171,8 +171,66 @@ function makeStoreCard(store) {
   const meta = document.createElement('small');
   meta.textContent = (store.country_code ? store.country_code.trim().toUpperCase() : 'Worldwide') + ' · ' + (store.default_currency || 'NGN').trim();
   details.append(name, description, meta);
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'store-open-btn';
+  open.textContent = 'Visit store →';
+  open.addEventListener('click', () => openStorefront(store));
+  details.appendChild(open);
   card.append(mark, details);
   return card;
+}
+
+function openStorefront(store) {
+  let overlay = document.getElementById('storefrontOverlay');
+  if (!overlay) {
+    overlay = document.createElement('section');
+    overlay.id = 'storefrontOverlay';
+    overlay.className = 'detail-overlay storefront-overlay';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Storefront');
+    overlay.innerHTML = '<div class="detail-panel storefront-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">UNI-CO STORE</div><div class="storefront-content"></div></div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
+  }
+  const host = overlay.querySelector('.storefront-content');
+  host.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = store.name || 'Independent store';
+  const description = document.createElement('p');
+  description.className = 'detail-description';
+  description.textContent = store.description || 'Discover products from this independent UNI-CO seller.';
+  const meta = document.createElement('p');
+  meta.className = 'detail-store';
+  meta.textContent = (store.country_code || 'Worldwide') + ' · ' + (store.default_currency || 'NGN');
+  const productsHeading = document.createElement('h3');
+  productsHeading.textContent = 'Products in this store';
+  productsHeading.style.marginTop = '24px';
+  const storeProducts = products.filter(product => product.store && product.store.id === store.id);
+  const list = document.createElement('div');
+  list.className = 'storefront-products';
+  if (!storeProducts.length) {
+    const note = document.createElement('p');
+    note.className = 'detail-description';
+    note.textContent = 'This store has not published any available products yet.';
+    list.appendChild(note);
+  } else {
+    storeProducts.forEach(product => {
+      const row = document.createElement('div');
+      row.className = 'storefront-product-row';
+      const name = document.createElement('b');
+      name.textContent = product.name || 'Untitled product';
+      const price = document.createElement('span');
+      price.textContent = formatPrice(product.price, product.currency);
+      row.append(name, price);
+      list.appendChild(row);
+    });
+  }
+  host.append(heading, description, meta, productsHeading, list);
+  overlay.hidden = false;
 }
 
 async function loadStores() {
@@ -186,7 +244,17 @@ async function loadStores() {
     storesGrid.replaceChildren(...stores.map(makeStoreCard));
     storeCount.textContent = stores.length + (stores.length === 1 ? ' published store' : ' published stores');
     storesEmpty.hidden = stores.length > 0;
-    storesEmpty.textContent = 'No stores have published on UNI-CO yet. This directory only shows real seller stores after their owners create and publish them.';
+    storesEmpty.textContent = stores.length
+      ? ''
+      : 'No stores have been published yet. Create the first store to make it appear here.';
+    if (stores.length === 0) {
+      const create = document.createElement('button');
+      create.type = 'button';
+      create.className = 'primary-btn empty-create-store';
+      create.textContent = 'Create the first store →';
+      create.addEventListener('click', () => document.getElementById('sellerStart')?.click());
+      storesEmpty.appendChild(create);
+    }
   } catch (error) {
     storesGrid.replaceChildren();
     storesEmpty.hidden = false;

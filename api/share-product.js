@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     const identity = await fetch(base + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + token } });
     if (!identity.ok) return res.status(401).json({ error: 'Your sign-in session is invalid or expired. Sign in again.' });
 
-    const response = await fetch(base + '/rest/v1/rpc/share_product_to_stores', {
+    const response = await fetch(base + '/rest/v1/rpc/request_product_distribution', {
       method: 'POST',
       headers,
       body: JSON.stringify({ target_product_id: productId, target_store_ids: storeIds })
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       console.error('Product distribution RPC failed:', response.status, JSON.stringify(payload).slice(0, 500));
       return res.status(403).json({ error: payload.message || 'Could not publish to those stores. Check that you manage the product and every selected destination store.' });
     }
-    return res.status(200).json({ success: true, placements: payload, message: 'Product distribution saved for the selected stores.' });
+    return res.status(200).json({ success: true, placements: payload, message: 'Requests sent to the selected stores. Their owners must approve before the listing appears.' });
   } catch (error) {
     console.error('Product distribution API:', error);
     return res.status(502).json({ error: 'Product distribution could not be completed. Please try again.' });

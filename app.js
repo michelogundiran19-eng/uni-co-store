@@ -177,7 +177,7 @@ function renderProducts() {
   if (visible.length === 0 && products.length > 0) {
     empty.textContent = 'No verified listings match that search. Try another term or category.';
   } else if (products.length === 0) {
-    empty.textContent = 'There are no published seller products yet. Once real stores publish products, they will appear here.';
+    empty.textContent = 'No products are available yet. New listings will appear here automatically.';
   }
 }
 
@@ -188,9 +188,6 @@ document.querySelector('.search-toggle').addEventListener('click', () => {
   search.focus();
   document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 });
-document.getElementById('accountBtn').addEventListener('click', () => {
-  document.getElementById('sellerStart')?.click();
-});
 document.getElementById('cartBtn').addEventListener('click', openCart);
 saveCart();
 
@@ -198,8 +195,8 @@ saveCart();
 
 async function loadCatalogue() {
   empty.hidden = false;
-  empty.textContent = 'Loading products from UNI-CO sellers and connected partner stores…';
-  status.textContent = 'Connecting to authorized product catalogues.';
+  empty.textContent = 'Loading products…';
+  status.textContent = '';
   const [ownResult, partnerResult] = await Promise.allSettled([
     fetch('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
     fetch('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' })

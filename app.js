@@ -61,11 +61,14 @@ function makeProductCard(product) {
 
   const info = document.createElement('div');
   info.className = 'product-info';
+  const name = document.createElement('h3');
+  name.textContent = product.name || 'Untitled product';
+  const description = document.createElement('p');
+  description.className = 'product-description';
+  description.textContent = String(product.description || '').trim();
   const store = document.createElement('div');
   store.className = 'store-name';
   store.textContent = 'Available in ' + (product.store?.name || 'this store');
-  const name = document.createElement('h3');
-  name.textContent = product.name || 'Untitled product';
   const seller = document.createElement('small');
   seller.className = 'seller-stock-note';
   const originalCompany = product.original_seller_store?.name || product.store?.name || 'Independent seller';
@@ -79,7 +82,7 @@ function makeProductCard(product) {
   const category = document.createElement('span');
   category.textContent = product.category || 'Other';
   bottom.append(price, category);
-  info.append(store, name, seller);
+  info.append(name);\n  if (description.textContent) info.appendChild(description);\n  info.append(store, seller);
   if (product.is_shared_listing) {
     const shared = document.createElement('small');
     shared.className = 'seller-stock-note';

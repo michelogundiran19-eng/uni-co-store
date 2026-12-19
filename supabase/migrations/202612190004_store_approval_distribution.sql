@@ -158,7 +158,7 @@ create or replace function public.has_public_shared_product_from_store(target_st
 returns boolean
 language sql stable security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.products p
@@ -167,7 +167,7 @@ as $
     where p.seller_store_id = target_store and destination.is_published
       and p.status = 'active' and p.stock_quantity > 0
   );
-$;
+$$;
 revoke all on function public.has_public_shared_product_from_store(uuid) from public, anon, authenticated;
 grant execute on function public.has_public_shared_product_from_store(uuid) to anon, authenticated;
 

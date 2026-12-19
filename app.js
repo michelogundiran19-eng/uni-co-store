@@ -34,7 +34,8 @@ function addToCart(product) {
     id: product.id, name: product.name || 'Product',
     price: Number(product.price), currency: product.currency || 'NGN',
     quantity: 1, stock: Number(product.stock_quantity) || 1,
-    storeName: product.original_seller_store?.name || product.store?.name || 'UNI-CO seller'
+    storeName: product.original_seller_store?.name || product.store?.name || 'UNI-CO seller',
+    isExternalPartner: product.is_external_partner === true
   });
   saveCart();
   showToast('Added to your UNI-CO cart.');
@@ -50,7 +51,7 @@ function openCart() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Your UNI-CO shopping cart');
-    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><p class="cart-checkout-note">Your cart is ready for the upcoming unified checkout. Payments are not enabled yet.</p></div>';
+    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><p class="cart-checkout-note">Your cart saves items from UNI-CO sellers and approved partner catalogues. Partner checkout and payments are not enabled until each partner authorizes order processing.</p></div>';
     document.body.appendChild(overlay);
     overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
     overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
@@ -146,9 +147,11 @@ function makeProductCard(product) {
   const seller = document.createElement('small');
   seller.className = 'seller-stock-note';
   const originalCompany = product.original_seller_store?.name || product.store?.name || 'Independent seller';
-  seller.textContent = product.is_shared_listing
-    ? 'Original seller: ' + originalCompany
-    : 'Sold by: ' + originalCompany;
+  seller.textContent = product.is_external_partner
+    ? 'Partner catalogue · ' + originalCompany
+    : product.is_shared_listing
+      ? 'Original seller: ' + originalCompany
+      : 'Sold by: ' + originalCompany;
   const bottom = document.createElement('div');
   bottom.className = 'product-bottom';
   const price = document.createElement('b');
@@ -159,6 +162,12 @@ function makeProductCard(product) {
   info.append(name);
   if (description.textContent) info.appendChild(description);
   info.append(store, seller);
+  if (product.is_external_partner) {
+    const partnerNote = document.createElement('small');
+    partnerNote.className = 'seller-stock-note';
+    partnerNote.textContent = 'Partner listing · order integration pending';
+    info.appendChild(partnerNote);
+  }
   if (product.is_shared_listing) {
     const shared = document.createElement('small');
     shared.className = 'seller-stock-note';
@@ -358,28 +367,41 @@ async function loadStores() {
 
 async function loadCatalogue() {
   empty.hidden = false;
-  empty.textContent = 'Loading verified seller listings…';
-  status.textContent = 'Connecting to the live seller catalogue.';
-  try {
-    const response = await fetch('/api/products', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store'
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(payload.error || 'The live catalogue is not configured yet.');
-    }
-    products = Array.isArray(payload.products) ? payload.products : [];
-    status.textContent = payload.source === 'supabase'
-      ? 'Live catalogue · Published products from connected independent stores.'
-      : 'Catalogue source unavailable.';
-    renderProducts();
-  } catch (error) {
-    products = [];
-    grid.replaceChildren();
-    empty.hidden = false;
-    empty.textContent = 'The live product catalogue is not connected yet. No sample or invented products are being shown.';
-    status.textContent = error.message || 'Catalogue temporarily unavailable.';
+  empty.textContent = 'Loading products from UNI-CO sellers and connected partner stores…';
+  status.textContent = 'Connecting to authorized product catalogues.';
+  const [ownResult, partnerResult] = await Promise.allSettled([
+    fetch('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
+    fetch('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+  ]);
+  let ownProducts = [];
+  let partnerProducts = [];
+  let ownReady = false;
+  let partnerInfo = null;
+  if (ownResult.status === 'fulfilled' && ownResult.value.ok) {
+    const payload = await ownResult.value.json().catch(() => ({}));
+    ownProducts = Array.isArray(payload.products) ? payload.products : [];
+    ownReady = true;
+  }
+  if (partnerResult.status === 'fulfilled' && partnerResult.value.ok) {
+    partnerInfo = await partnerResult.value.json().catch(() => ({}));
+    partnerProducts = Array.isArray(partnerInfo.products) ? partnerInfo.products : [];
+  }
+  products = [...ownProducts, ...partnerProducts];
+  renderProducts();
+  const connected = Number(partnerInfo?.configured_partners || 0);
+  const partnerCount = partnerProducts.length;
+  if (!ownReady && !partnerInfo) {
+    status.textContent = 'Catalogue connection unavailable. No sample or invented products are displayed.';
+    empty.textContent = 'The live product catalogue could not be reached. Please try again later.';
+  } else if (products.length) {
+    status.textContent = ownProducts.length + ' UNI-CO seller products · ' +
+      partnerCount + ' partner products from ' + connected + ' configured partner feeds.';
+  } else if (connected === 0) {
+    status.textContent = 'UNI-CO seller catalogue is connected. External partner feeds still need authorization and configuration.';
+    empty.textContent = 'No sellers have published products yet, and no external partner feeds are connected. Products will appear here as soon as authorized sellers or partners publish their catalogues.';
+  } else {
+    status.textContent = 'Partner feeds are configured, but no available products were returned.';
+    empty.textContent = 'No in-stock products were found in the connected catalogues.';
   }
 }
 

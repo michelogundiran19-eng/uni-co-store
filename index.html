@@ -57,7 +57,7 @@
     </section>
 
     <section class="section stores-directory" id="stores">
-      <div class="section-heading"><div><div class="eyebrow">REAL SELLER STORES</div><h2>Stores on UNI-CO</h2><p class="muted">Browse independent stores that have actually joined and published on the marketplace.</p></div><span class="store-count" id="storeCount">Loading stores…</span></div>
+      <div class="section-heading"><div><div class="eyebrow">REAL SELLER STORES</div><h2>Stores on UNI-CO</h2><p class="muted">Browse independent stores that have actually joined and published on the marketplace.</p></div><div class="store-directory-tools"><label class="search-box"><span>⌕</span><input id="storeSearch" type="search" placeholder="Search stores or countries worldwide..." aria-label="Search stores by name or country"></label><span class="store-count" id="storeCount">Loading stores…</span></div></div>
       <div class="stores-grid" id="storesGrid" aria-live="polite"></div>
       <p class="empty-state" id="storesEmpty">Loading published stores…</p>
     </section>
@@ -101,6 +101,8 @@
             <label>Store name<input id="newStoreName" maxlength="80" required placeholder="Your company or shop name"></label>
             <label>Store web address<input id="newStoreSlug" maxlength="50" required placeholder="your-store-name"></label>
             <label>Short description<textarea id="newStoreDescription" maxlength="1000" rows="2"></textarea></label>
+            <div class="seller-form-row"><label>Country code<input id="newStoreCountry" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" autocomplete="country" value="NG" required placeholder="NG, GH, GB, US"></label><label>Store currency<input id="newStoreCurrency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" value="NGN" required placeholder="NGN, GHS, GBP, USD"></label></div>
+            <small class="seller-form-hint">Use the two-letter country code and three-letter currency code for your store.</small>
             <button class="seller-secondary" type="submit">Create store</button>
           </form>
         </section>

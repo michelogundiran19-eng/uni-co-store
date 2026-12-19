@@ -8,6 +8,9 @@ const status = document.getElementById('catalogueStatus');
 const search = document.getElementById('productSearch');
 const sort = document.getElementById('sortSelect');
 const categories = [...document.querySelectorAll('.category-card')];
+const storesGrid = document.getElementById('storesGrid');
+const storesEmpty = document.getElementById('storesEmpty');
+const storeCount = document.getElementById('storeCount');
 const menuButton = document.getElementById('menuBtn');
 const nav = document.querySelector('.desktop-nav');
 let products = [];
@@ -152,6 +155,45 @@ nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
   menuButton.setAttribute('aria-label', 'Open menu');
 }));
 
+function makeStoreCard(store) {
+  const card = document.createElement('article');
+  card.className = 'store-card';
+  const mark = document.createElement('div');
+  mark.className = 'store-card-mark';
+  mark.textContent = (store.name || 'S').trim().charAt(0).toUpperCase();
+  const details = document.createElement('div');
+  details.className = 'store-card-details';
+  const name = document.createElement('h3');
+  name.textContent = store.name || 'Independent store';
+  const description = document.createElement('p');
+  description.textContent = store.description || 'Independent seller on UNI-CO STORE.';
+  const meta = document.createElement('small');
+  meta.textContent = (store.country_code ? store.country_code.trim().toUpperCase() : 'Worldwide') + ' · ' + (store.default_currency || 'NGN').trim();
+  details.append(name, description, meta);
+  card.append(mark, details);
+  return card;
+}
+
+async function loadStores() {
+  storesEmpty.hidden = false;
+  storesEmpty.textContent = 'Loading published stores…';
+  try {
+    const response = await fetch('/api/stores', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Store directory unavailable.');
+    const stores = Array.isArray(payload.stores) ? payload.stores : [];
+    storesGrid.replaceChildren(...stores.map(makeStoreCard));
+    storeCount.textContent = stores.length + (stores.length === 1 ? ' published store' : ' published stores');
+    storesEmpty.hidden = stores.length > 0;
+    storesEmpty.textContent = 'No stores have published on UNI-CO yet. This directory only shows real seller stores after their owners create and publish them.';
+  } catch (error) {
+    storesGrid.replaceChildren();
+    storesEmpty.hidden = false;
+    storesEmpty.textContent = 'The live store directory could not be loaded. ' + (error.message || '');
+    storeCount.textContent = 'Stores unavailable';
+  }
+}
+
 async function loadCatalogue() {
   empty.hidden = false;
   empty.textContent = 'Loading verified seller listings…';
@@ -186,4 +228,5 @@ document.addEventListener('keydown', event => {
   }
 });
 
+loadStores();
 loadCatalogue();

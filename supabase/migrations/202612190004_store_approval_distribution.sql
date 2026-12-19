@@ -86,10 +86,7 @@ begin
 
     insert into public.product_share_requests(product_id,destination_store_id,requested_by)
     values(target_product_id,destination_id,(select auth.uid()))
-    on conflict(product_id,destination_store_id) do update
-      set requested_by=excluded.requested_by,
-          status=case when public.product_share_requests.status='rejected' then 'pending'::public.product_share_request_status else public.product_share_requests.status end,
-          reviewed_at=case when public.product_share_requests.status='rejected' then null else public.product_share_requests.reviewed_at end;
+    on conflict(product_id,destination_store_id) do nothing;
 
     select r.status into existing_status from public.product_share_requests r
     where r.product_id=target_product_id and r.destination_store_id=destination_id;

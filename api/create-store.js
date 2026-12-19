@@ -4,9 +4,9 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
-  const base = (process.env.SUPABASE_URL || '').replace(/\\/$/, '');
+  const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const key = process.env.SUPABASE_ANON_KEY;
-  const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const body = req.body || {};
   if (!base || !key) return res.status(503).json({ error: 'Supabase is not connected.' });
   if (!token || token === key) return res.status(401).json({ error: 'Sign in first.' });

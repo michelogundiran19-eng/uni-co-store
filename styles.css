@@ -150,3 +150,19 @@ body.bag-open{overflow:hidden}
 
 /* Worldwide store directory controls */
 .store-directory-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.store-directory-tools .search-box{min-width:min(100%,320px);flex:1}.store-count{white-space:nowrap}.seller-form-hint{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:-5px}.seller-inline-form .seller-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.store-directory-tools{align-items:stretch}.store-directory-tools .search-box{width:100%;min-width:0}.store-count{white-space:normal}.seller-inline-form .seller-form-row{grid-template-columns:1fr 1fr}}
+
+
+/* Curated global marketplace directory */
+.global-stores-directory{padding-top:44px;padding-bottom:55px}
+.global-stores-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.global-store-card{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(31,28,22,.9),rgba(15,15,14,.96))}
+.global-store-mark{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid rgba(215,181,109,.5);border-radius:12px;background:linear-gradient(145deg,#4a3920,#171510);color:var(--gold2);font:800 22px var(--display)}
+.global-store-details{min-width:0}
+.global-store-details h3{font:700 14px var(--display);margin:0 0 5px}
+.global-store-details p{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 5px}
+.global-store-details small{font-size:9px;color:var(--gold)}
+.global-store-link{display:inline-block;margin-top:10px;color:var(--gold2);font-size:10px;font-weight:700;text-decoration:none}
+.global-store-link:hover{text-decoration:underline}
+.global-store-note{margin-top:18px;color:var(--muted);font-size:10px;line-height:1.7}
+@media(max-width:760px){.global-stores-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.global-stores-grid{grid-template-columns:1fr}.global-store-card{padding:15px}}

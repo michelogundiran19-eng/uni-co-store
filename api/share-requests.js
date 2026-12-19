@@ -7,7 +7,7 @@ export default async function handler(req,res){
  if(!token||token===key)return res.status(401).json({error:'Sign in first.'});
  try{
   const url=new URL(base+'/rest/v1/product_share_requests');
-  url.search=new URLSearchParams({select:'id,product_id,destination_store_id,status,created_at,products(name,description,price,currency,images,stores:seller_store_id(name))',status:'eq.pending',order:'created_at.desc',limit:'100'}).toString();
+  url.search=new URLSearchParams({select:'id,product_id,destination_store_id,status,created_at,products(name)',status:'eq.pending',order:'created_at.desc',limit:'100'}).toString();
   const r=await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+token}});
   if(!r.ok)throw new Error('Request query failed');
   return res.status(200).json({requests:await r.json()});

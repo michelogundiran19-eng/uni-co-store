@@ -8,8 +8,11 @@ export default async function handler(req, res) {
   if(!token||token===key) return res.status(401).json({error:'Sign in first.'});
   const headers={apikey:key,Authorization:'Bearer '+token};
   try{
+    const identity=await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token}});
+    if(!identity.ok)return res.status(401).json({error:'Your sign-in session is invalid or expired.'});
+    const user=await identity.json();
     const membershipUrl=new URL(base+'/rest/v1/store_members');
-    membershipUrl.search=new URLSearchParams({select:'store_id,role,stores(id,name,slug,is_published,default_currency)',user_id:'eq.'+(await (await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token}})).json()).id}).toString();
+    membershipUrl.search=new URLSearchParams({select:'store_id,role,stores(id,name,slug,is_published,default_currency)',user_id:'eq.'+user.id}).toString();
     const mr=await fetch(membershipUrl,{headers});
     if(!mr.ok) throw new Error('Could not load your store memberships');
     const memberships=await mr.json();

@@ -71,11 +71,65 @@
 
     <section class="store-banner" id="store-story"><div><div class="eyebrow">INDEPENDENT STORES. ONE PLACE.</div><h2>Good things come<br>from <em>everywhere.</em></h2><p>Explore different sellers and discover the people behind the products.</p><a class="outline-btn" href="#products">Meet the marketplace <span>→</span></a></div><div class="store-banner-art"><div class="banner-ring"></div><div class="banner-tile tile-a">U<span>✦</span></div><div class="banner-tile tile-b">YOUR<br>STORE.</div><div class="banner-tile tile-c">DISCOVER<br>MORE ↗</div></div></section>
 
-    <section class="section seller-section" id="sell"><div class="seller-card"><div class="seller-icon">✦</div><div class="eyebrow">YOUR IDEAS. YOUR STORE.</div><h2>Bring your store<br><em>to everyone.</em></h2><p>Start with a free basic store. Build your brand and reach shoppers across the UNI-CO marketplace.</p><a class="primary-btn" href="#sell" id="sellerStart">Seller registration coming soon <span>→</span></a><small>Seller publishing will open when secure account and store services are connected. No local-only listings are accepted.</small></div></section>
+    <section class="section seller-section" id="sell"><div class="seller-card"><div class="seller-icon">✦</div><div class="eyebrow">YOUR IDEAS. YOUR STORE.</div><h2>Bring your store<br><em>to everyone.</em></h2><p>Start with a free basic store. Build your brand and reach shoppers across the UNI-CO marketplace.</p><button class="primary-btn seller-open-btn" type="button" id="sellerStart">Open seller workspace <span>→</span></button><small>Create your store, publish products and request placement in other stores. Destination owners approve requests before products appear there.</small></div></section>
   </main>
 
   <footer><a class="brand" href="#"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><p>One marketplace. Many possibilities.</p><span class="footer-copy">© 2026 UNI-CO STORE</span></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+
+  <section class="seller-overlay" id="sellerOverlay" hidden aria-label="Seller workspace">
+    <div class="seller-form-panel">
+      <button class="seller-form-close" id="sellerClose" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">UNI-CO SELLER WORKSPACE</div>
+      <h2>Manage your stores</h2>
+      <p class="seller-form-intro">Sign in to create a store, publish products and request placement in other participating stores.</p>
+      <div id="sellerAuth">
+        <div class="seller-auth-tabs"><button type="button" class="seller-tab active" data-auth="login">Sign in</button><button type="button" class="seller-tab" data-auth="signup">Create account</button></div>
+        <form id="sellerAuthForm">
+          <label>Email<input id="sellerEmail" type="email" autocomplete="email" required></label>
+          <label>Password<input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Sign in</button>
+        </form>
+        <p class="seller-form-warning" id="sellerAuthMessage" role="status">Your account is secured by Supabase Auth. Never share your password or verification codes.</p>
+      </div>
+      <div id="sellerDashboard" hidden>
+        <div class="seller-dashboard-head"><span id="sellerSignedIn"></span><button type="button" id="sellerSignOut" class="seller-secondary">Sign out</button></div>
+        <section class="seller-work-section">
+          <h3>Your stores</h3>
+          <div id="sellerOwnedStores" class="seller-owned-stores"></div>
+          <form id="createStoreForm" class="seller-inline-form">
+            <h4>Create a store</h4>
+            <label>Store name<input id="newStoreName" maxlength="80" required placeholder="Your company or shop name"></label>
+            <label>Store web address<input id="newStoreSlug" maxlength="50" required placeholder="your-store-name"></label>
+            <label>Short description<textarea id="newStoreDescription" maxlength="1000" rows="2"></textarea></label>
+            <button class="seller-secondary" type="submit">Create store</button>
+          </form>
+        </section>
+        <section class="seller-work-section">
+          <h3>Publish a product</h3>
+          <form id="sellerProductForm">
+            <label>Publish from your store<select id="sellerSourceStore" required></select></label>
+            <label>Product name<input id="sellerProductName" maxlength="180" required></label>
+            <label>Description<textarea id="sellerProductDescription" rows="3" maxlength="5000"></textarea></label>
+            <div class="seller-form-row"><label>Category<input id="sellerProductCategory" maxlength="80" placeholder="Fashion, technology..."></label><label>Condition<select id="sellerProductCondition"><option value="new">New</option><option value="used">Used</option><option value="refurbished">Refurbished</option></select></label></div>
+            <div class="seller-form-row"><label>Price<input id="sellerProductPrice" type="number" min="0" step="0.01" required></label><label>Currency<select id="sellerProductCurrency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option></select></label><label>Stock<input id="sellerProductStock" type="number" min="1" step="1" value="1" required></label></div>
+            <label>Product image URL (optional, HTTPS)<input id="sellerProductImage" type="url" placeholder="https://..."></label>
+            <div class="seller-destinations"><h4>Choose other stores to request placement in</h4><p>Each selected store receives a request. Its owner must approve before your product appears there. Your original product, price and stock stay under your control.</p><input id="sellerStoreSearch" type="search" placeholder="Find a store..."><div id="sellerDestinationList" class="seller-destination-list"></div></div>
+            <button class="primary-btn seller-submit" type="submit" id="sellerPublishButton">Publish product & send requests</button>
+          </form>
+          <p id="sellerProductMessage" class="seller-form-warning" role="status"></p>
+        </section>
+        <section class="seller-work-section">
+          <h3>Requests sent to your stores</h3>
+          <div id="sellerProductsList" class="seller-owned-stores"></div>
+        </section>
+        <section class="seller-work-section">
+          <h3>Requests from other sellers</h3>
+          <div id="sellerIncomingRequests" class="seller-owned-stores"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+\n  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>\n  <script src="seller.js"></script>
 </body>
 </html>

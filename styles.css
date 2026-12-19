@@ -89,3 +89,15 @@ body.bag-open{overflow:hidden}
 .seller-submit{width:100%;justify-content:center;cursor:pointer;border:0}
 .seller-stock-note{display:block;color:#aaa;margin-top:7px;font-size:11px}
 @media(max-width:520px){.seller-form-panel{padding:22px 17px}.seller-overlay{align-items:flex-start}}
+
+/* Live independent-store directory */
+.stores-directory{padding-top:35px;padding-bottom:48px}
+.store-count{font-size:10px;color:var(--gold2);border:1px solid var(--line);border-radius:30px;padding:9px 13px;white-space:nowrap}
+.stores-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.store-card{display:flex;align-items:center;gap:15px;min-width:0;padding:19px;background:linear-gradient(145deg,rgba(31,28,22,.88),rgba(15,15,14,.95));border:1px solid var(--line);border-radius:12px}
+.store-card-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(215,181,109,.48);border-radius:13px;background:linear-gradient(145deg,#4a3920,#171510);color:var(--gold2);font:800 23px var(--display)}
+.store-card-details{min-width:0}
+.store-card h3{font:700 13px var(--display);margin:0 0 5px}
+.store-card p{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 7px}
+.store-card small{font-size:8px;letter-spacing:.1em;color:var(--gold)}
+@media(max-width:700px){.stores-grid{grid-template-columns:1fr}.stores-directory .section-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}.store-card{padding:15px}}

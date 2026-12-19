@@ -139,3 +139,18 @@ revoke all on function public.request_product_distribution(uuid,uuid[]) from pub
 revoke all on function public.review_product_share_request(uuid,boolean) from public,anon;
 grant execute on function public.request_product_distribution(uuid,uuid[]) to authenticated;
 grant execute on function public.review_product_share_request(uuid,boolean) to authenticated;
+
+-- The destination team may create the accepted placement only through the
+-- review RPC after the request is confirmed; the RPC still runs as caller.
+create policy "shares_insert_after_destination_approval"
+on public.product_shares for insert to authenticated
+with check (
+  granted_by = (select auth.uid())
+  and public.has_store_role(displaying_store_id, array['owner','manager','catalog_manager']::public.store_member_role[])
+  and exists (
+    select 1 from public.product_share_requests r
+    where r.product_id = product_shares.product_id
+      and r.destination_store_id = product_shares.displaying_store_id
+      and r.status = 'pending'
+  )
+);

@@ -15,8 +15,11 @@ export default async function handler(req,res){
   }
   const headers={apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'};
   try{
+    const identity=await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token}});
+    if(!identity.ok)return res.status(401).json({error:'Your sign-in session is invalid or expired.'});
+    const user=await identity.json();
     const response=await fetch(base+'/rest/v1/products',{method:'POST',headers,body:JSON.stringify({
-      seller_store_id:b.storeId,created_by:(await (await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token}})).json()).id,
+      seller_store_id:b.storeId,created_by:user.id,
       name:b.name.trim(),description:b.description.trim(),category:String(b.category||'Other').slice(0,80),
       condition:b.condition,price:b.price,currency:b.currency,stock_quantity:b.stock,status:'active',images:b.images
     })});

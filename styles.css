@@ -182,3 +182,27 @@ body.bag-open{overflow:hidden}
 .cart-line .seller-secondary{padding:7px 9px;font-size:10px}
 .cart-checkout-note{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;line-height:1.6}
 @media(max-width:520px){.cart-line{grid-template-columns:minmax(0,1fr) auto;gap:9px}.cart-line>span{grid-column:1}.cart-line .seller-secondary{grid-column:2;grid-row:1/3}}
+
+
+/* UNI-CO AI shopping companion */
+.unico-ai-launch{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid rgba(230,194,112,.65);border-radius:999px;background:linear-gradient(135deg,rgba(48,39,22,.97),rgba(13,13,12,.97));color:#f2d99b;font:700 12px var(--font);letter-spacing:.04em;box-shadow:0 10px 35px #0009,0 0 24px #d7b56d22;cursor:pointer}
+.ai-orbit{font-size:19px;color:var(--gold2);text-shadow:0 0 12px var(--gold)}
+.unico-ai-panel{position:fixed;right:20px;bottom:78px;z-index:61;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 110px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(215,181,109,.35);border-radius:18px;background:linear-gradient(155deg,rgba(30,27,20,.98),rgba(10,10,10,.99) 55%);box-shadow:0 25px 80px #000c, inset 0 1px #ffffff12;backdrop-filter:blur(22px)}
+.unico-ai-panel[hidden]{display:none}
+.unico-ai-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.unico-ai-head h2{font-size:25px;margin:7px 0 3px}.unico-ai-head p{margin:0;color:var(--muted);font-size:11px}
+.unico-ai-head>button{border:1px solid var(--line);background:#171613;color:var(--gold2);border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
+.unico-ai-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:11px}
+.unico-ai-message{max-width:92%;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.unico-ai-message.assistant{align-self:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);color:#e8e1d3}
+.unico-ai-message.user{align-self:flex-end;background:linear-gradient(120deg,#d9bb78,#a98342);color:#17120a}
+.unico-ai-result{margin-top:7px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#171613}
+.unico-ai-result b,.unico-ai-result span{display:block}.unico-ai-result b{color:var(--gold2);font-size:12px}.unico-ai-result span{color:#d5cdbd;font-size:11px;margin-top:3px}
+.unico-ai-suggestions{display:flex;gap:7px;overflow-x:auto;padding:9px 12px;border-top:1px solid rgba(255,255,255,.05)}
+.unico-ai-suggestions button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:#171613;color:#d9c18d;padding:7px 10px;font-size:10px;cursor:pointer}
+.unico-ai-form{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line)}
+.unico-ai-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#0d0d0c;color:var(--text);padding:12px;font:inherit;font-size:12px;outline:none}
+.unico-ai-form input:focus{border-color:var(--gold)}
+.unico-ai-form button{width:42px;border:0;border-radius:9px;background:linear-gradient(120deg,#e5c982,#bd9650);color:#17120a;font-size:18px;cursor:pointer}
+.unico-ai-footnote{margin:0;padding:0 13px 11px;color:#827b70;font-size:9px;line-height:1.5}
+@media(max-width:520px){.unico-ai-launch{right:12px;bottom:13px;padding:10px 13px}.unico-ai-panel{right:8px;bottom:66px;width:calc(100vw - 16px);height:min(600px,calc(100dvh - 82px))}}

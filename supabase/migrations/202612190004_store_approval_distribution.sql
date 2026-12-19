@@ -154,15 +154,23 @@ with check (
 
 -- Show the original seller's public store identity when its product is approved
 -- for placement in another published store, without exposing private store data.
-create policy "stores_read_origin_for_public_shared_products"
-on public.stores for select to anon, authenticated
-using (
-  exists (
+create or replace function public.has_public_shared_product_from_store(target_store uuid)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $
+  select exists (
     select 1
     from public.products p
     join public.product_shares ps on ps.product_id = p.id
     join public.stores destination on destination.id = ps.displaying_store_id
-    where p.seller_store_id = stores.id and destination.is_published
+    where p.seller_store_id = target_store and destination.is_published
       and p.status = 'active' and p.stock_quantity > 0
-  )
-);
+  );
+$;
+revoke all on function public.has_public_shared_product_from_store(uuid) from public, anon, authenticated;
+grant execute on function public.has_public_shared_product_from_store(uuid) to anon, authenticated;
+
+create policy "stores_read_origin_for_public_shared_products"
+on public.stores for select to anon, authenticated
+using (public.has_public_shared_product_from_store(id));

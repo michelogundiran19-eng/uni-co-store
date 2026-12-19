@@ -17,6 +17,78 @@ const nav = document.querySelector('.desktop-nav');
 let products = [];
 let allStores = [];
 let activeCategory = 'All';
+let cartItems = [];
+try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
+
+function saveCart() {
+  try { localStorage.setItem('unico-cart', JSON.stringify(cartItems)); } catch {}
+  const button = document.getElementById('cartBtn');
+  if (button) button.innerHTML = 'Cart <span>' + cartItems.reduce((n, item) => n + item.quantity, 0) + '</span>';
+}
+
+function addToCart(product) {
+  if (!product || !product.id) return showToast('This product cannot be added right now.');
+  const existing = cartItems.find(item => item.id === product.id);
+  if (existing) existing.quantity = Math.min(existing.quantity + 1, Number(product.stock_quantity) || 1);
+  else cartItems.push({
+    id: product.id, name: product.name || 'Product',
+    price: Number(product.price), currency: product.currency || 'NGN',
+    quantity: 1, stock: Number(product.stock_quantity) || 1,
+    storeName: product.original_seller_store?.name || product.store?.name || 'UNI-CO seller'
+  });
+  saveCart();
+  showToast('Added to your UNI-CO cart.');
+}
+
+function openCart() {
+  let overlay = document.getElementById('cartOverlay');
+  if (!overlay) {
+    overlay = document.createElement('section');
+    overlay.id = 'cartOverlay';
+    overlay.className = 'detail-overlay';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Your UNI-CO shopping cart');
+    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><p class="cart-checkout-note">Your cart is ready for the upcoming unified checkout. Payments are not enabled yet.</p></div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
+  }
+  const host = overlay.querySelector('.cart-items');
+  host.replaceChildren();
+  if (!cartItems.length) {
+    const emptyCart = document.createElement('p');
+    emptyCart.className = 'detail-description';
+    emptyCart.textContent = 'Your cart is empty. Explore products and add something you like.';
+    host.append(emptyCart);
+  }
+  cartItems.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'cart-line';
+    const details = document.createElement('div');
+    const name = document.createElement('b');
+    name.textContent = item.name;
+    const seller = document.createElement('small');
+    seller.textContent = 'Seller: ' + item.storeName;
+    const price = document.createElement('span');
+    price.textContent = formatPrice(item.price, item.currency) + ' × ' + item.quantity;
+    details.append(name, seller);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'seller-secondary';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', () => {
+      cartItems = cartItems.filter(entry => entry.id !== item.id);
+      saveCart();
+      openCart();
+    });
+    row.append(details, price, remove);
+    host.append(row);
+  });
+  overlay.hidden = false;
+}
+
 
 function showToast(message) {
   const toast = document.getElementById('toast');
@@ -101,6 +173,15 @@ function makeProductCard(product) {
     stock.textContent = 'In stock';
     info.appendChild(stock);
   }
+
+  const addButton = document.createElement('button');
+  addButton.type = 'button';
+  addButton.className = 'product-add-btn';
+  addButton.textContent = 'Add to UNI-CO cart +';
+  addButton.disabled = !(Number(product.stock_quantity) > 0);
+  addButton.addEventListener('click', () => addToCart(product));
+  info.appendChild(addButton);
+
   card.append(image, info);
   return card;
 }
@@ -142,9 +223,8 @@ document.querySelector('.search-toggle').addEventListener('click', () => {
 document.getElementById('accountBtn').addEventListener('click', () => {
   document.getElementById('sellerStart')?.click();
 });
-document.getElementById('cartBtn').addEventListener('click', () => {
-  showToast('Cart and secure checkout are not available until payment services are connected.');
-});
+document.getElementById('cartBtn').addEventListener('click', openCart);
+saveCart();
 
 menuButton.addEventListener('click', () => {
   const open = menuButton.getAttribute('aria-expanded') === 'true';

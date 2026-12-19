@@ -7,8 +7,6 @@ const empty = document.getElementById('emptyState');
 const status = document.getElementById('catalogueStatus');
 const search = document.getElementById('productSearch');
 const sort = document.getElementById('sortSelect');
-const menuButton = document.getElementById('menuBtn');
-const nav = document.querySelector('.desktop-nav');
 let products = [];
 let cartItems = [];
 try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
@@ -196,11 +194,6 @@ document.getElementById('accountBtn').addEventListener('click', () => {
 document.getElementById('cartBtn').addEventListener('click', openCart);
 saveCart();
 
-menuButton.addEventListener('click', () => {
-  const open = menuButton.getAttribute('aria-expanded') === 'true';
-  menuButton.setAttribute('aria-expanded', String(!open));
-  menuButton.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
-});
 
 
 async function loadCatalogue() {
@@ -245,10 +238,5 @@ async function loadCatalogue() {
   }
 }
 
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    menuButton.setAttribute('aria-expanded', 'false');
-  }
-});
 
 loadCatalogue();

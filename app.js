@@ -11,9 +11,11 @@ const categories = [...document.querySelectorAll('.category-card')];
 const storesGrid = document.getElementById('storesGrid');
 const storesEmpty = document.getElementById('storesEmpty');
 const storeCount = document.getElementById('storeCount');
+const storeSearch = document.getElementById('storeSearch');
 const menuButton = document.getElementById('menuBtn');
 const nav = document.querySelector('.desktop-nav');
 let products = [];
+let allStores = [];
 let activeCategory = 'All';
 
 function showToast(message) {
@@ -233,29 +235,40 @@ function openStorefront(store) {
   overlay.hidden = false;
 }
 
+function renderStores() {
+  const term = (storeSearch?.value || '').trim().toLocaleLowerCase();
+  const visible = allStores.filter(store => [store.name, store.description, store.country_code, store.default_currency]
+    .filter(Boolean).join(' ').toLocaleLowerCase().includes(term));
+  storesGrid.replaceChildren(...visible.map(makeStoreCard));
+  storeCount.textContent = allStores.length + (allStores.length === 1 ? ' published store worldwide' : ' published stores worldwide');
+  storesEmpty.hidden = visible.length > 0;
+  if (visible.length) { storesEmpty.textContent = ''; return; }
+  if (allStores.length) {
+    storesEmpty.textContent = 'No published stores match that search. Try another store name or country.';
+    return;
+  }
+  storesEmpty.textContent = 'No stores have been published yet. Create the first store to make it appear here.';
+  const create = document.createElement('button');
+  create.type = 'button';
+  create.className = 'primary-btn empty-create-store';
+  create.textContent = 'Create the first store →';
+  create.addEventListener('click', () => document.getElementById('sellerStart')?.click());
+  storesEmpty.appendChild(create);
+}
+
+storeSearch?.addEventListener('input', renderStores);
+
 async function loadStores() {
   storesEmpty.hidden = false;
-  storesEmpty.textContent = 'Loading published stores…';
+  storesEmpty.textContent = 'Loading published stores worldwide…';
   try {
     const response = await fetch('/api/stores', { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || 'Store directory unavailable.');
-    const stores = Array.isArray(payload.stores) ? payload.stores : [];
-    storesGrid.replaceChildren(...stores.map(makeStoreCard));
-    storeCount.textContent = stores.length + (stores.length === 1 ? ' published store' : ' published stores');
-    storesEmpty.hidden = stores.length > 0;
-    storesEmpty.textContent = stores.length
-      ? ''
-      : 'No stores have been published yet. Create the first store to make it appear here.';
-    if (stores.length === 0) {
-      const create = document.createElement('button');
-      create.type = 'button';
-      create.className = 'primary-btn empty-create-store';
-      create.textContent = 'Create the first store →';
-      create.addEventListener('click', () => document.getElementById('sellerStart')?.click());
-      storesEmpty.appendChild(create);
-    }
+    allStores = Array.isArray(payload.stores) ? payload.stores : [];
+    renderStores();
   } catch (error) {
+    allStores = [];
     storesGrid.replaceChildren();
     storesEmpty.hidden = false;
     storesEmpty.textContent = 'The live store directory could not be loaded. ' + (error.message || '');

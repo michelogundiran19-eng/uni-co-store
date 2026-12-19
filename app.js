@@ -138,14 +138,10 @@ document.querySelector('.search-toggle').addEventListener('click', () => {
   document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 });
 document.getElementById('accountBtn').addEventListener('click', () => {
-  showToast('Secure account registration is not connected yet.');
+  document.getElementById('sellerStart')?.click();
 });
 document.getElementById('cartBtn').addEventListener('click', () => {
   showToast('Cart and secure checkout are not available until payment services are connected.');
-});
-document.getElementById('sellerStart')?.addEventListener('click', event => {
-  event.preventDefault();
-  showToast('Seller registration will open after secure accounts and store ownership are configured.');
 });
 
 menuButton.addEventListener('click', () => {

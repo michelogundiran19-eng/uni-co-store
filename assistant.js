@@ -72,13 +72,24 @@
   };
   const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\\s]*$/i.test(String(q || '').trim());
   const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\\s]*$/i.test(String(q || '').trim());
+  const needsWebSearch = q => /\\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\\b/i.test(q);
+  const askAI = async (query, context) => {
+    const response = await fetch('/api/ai-answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query, context })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'UNI-CO AI could not prepare an answer.');
+    return String(data.answer || '').trim();
+  };
   const handle = async q => {
     if (isGreeting(q)) {
-      addMessage('Hi! 👋 I’m UNI-CO AI. I can help you find products, compare prices, and search the internet. What do you need?', 'assistant');
+      addMessage('Hi! I’m UNI-CO AI. I can answer questions, help you find products and search for current information. What would you like to know?', 'assistant');
       return;
     }
     if (isThanks(q)) {
-      addMessage('You’re welcome! 😊 Let me know if you need anything else.', 'assistant');
+      addMessage('You’re welcome! Let me know if you need anything else.', 'assistant');
       return;
     }
     const query = norm(q);
@@ -86,49 +97,48 @@
     const matching = catalogue.map(p => ({ p, s: score(p, words) }))
       .filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.p);
     const budget = parseBudget(q);
-    const compare = /\b(compare|comparison|cheapest|lowest price|prices)\b/.test(query);
-    const recommend = /\b(recommend|suggest|best|good|buy|choose|budget)\b/.test(query) || budget !== null;
-    const all = /\b(all products|available products|what products|show products|find products)\b/.test(query);
-
+    const compare = /\\b(compare|comparison|cheapest|lowest price|prices)\\b/.test(query);
+    const recommend = /\\b(recommend|suggest|best|good|buy|choose|budget)\\b/.test(query) || budget !== null;
+    const all = /\\b(all products|available products|what products|show products|find products)\\b/.test(query);
     let localItems = [];
-    let localIntro = '';
     if (compare) {
       localItems = (matching.length ? matching : catalogue).slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'Here are matching UNI-CO products, starting with the lowest price. Check the details before you buy.';
     } else if (recommend) {
       let list = matching.length ? matching : catalogue.slice();
       if (budget !== null) list = list.filter(p => Number(p.price) <= budget);
       localItems = list.slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'Here are the closest matches I found, starting with the lowest price.';
-      else if (catalogue.length) localIntro = 'Sorry, I couldn’t find a matching product within that budget.';
     } else if (all) {
       localItems = catalogue.slice(0, 5);
-      if (localItems.length) localIntro = 'Here are some products listed on UNI-CO STORE.';
     } else if (matching.length) {
       localItems = matching.slice(0, 3);
-      const p = localItems[0];
-      localIntro = 'I found a product that may match. ' + [p.description, p.category ? 'Category: ' + p.category : '', p.condition ? 'Condition: ' + p.condition : '', Number(p.stock_quantity) > 0 ? 'Listed in stock' : 'Availability not confirmed'].filter(Boolean).join(' ') + ' Details are limited to what the seller listing provides.';
-    } else if (!catalogue.length) {
-      localIntro = 'I can’t load UNI-CO products right now, but I’ll still check the internet.';
-    } else {
-      localIntro = 'I couldn’t find that product on UNI-CO STORE, so I’m checking the internet too.';
     }
 
+    let web = null;
     try {
-      const web = await searchWeb(q);
-      const parts = [];
-      if (localIntro) parts.push(localIntro);
-      if (web.answer) parts.push('Here’s what I found: ' + web.answer);
-      else if (web.results?.length) parts.push('I found some useful websites. You can open the links below to read more.');
-      if (!web.results?.length && !web.answer) parts.push('I couldn’t find useful websites for that search. Try asking in a different way.');
-      addMessage(parts.join('\n\n'), 'assistant', localItems, web.results || []);
+      if (needsWebSearch(q)) web = await searchWeb(q);
+      const productContext = localItems.map(p => ({
+        name: p.name, price: money(p), category: p.category || '',
+        description: String(p.description || '').slice(0, 240),
+        availability: Number(p.stock_quantity) > 0 ? 'listed in stock' : 'not confirmed'
+      }));
+      const webContext = web ? {
+        answer: web.answer || '',
+        sources: (web.results || []).slice(0, 6).map(s => ({
+          title: s.title, url: s.url, summary: s.content
+        }))
+      } : null;
+      const answer = await askAI(q, { products: productContext, web: webContext });
+      addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
     } catch (error) {
-      const message = error.message || 'Internet search is temporarily unavailable.';
-      const parts = [];
-      if (localIntro) parts.push(localIntro);
-      parts.push(message);
-      if (localItems.length) parts.push('Here are the UNI-CO marketplace results I could retrieve.');
-      addMessage(parts.join('\n\n'), 'assistant', localItems);
+      const detail = error.message || 'UNI-CO AI is temporarily unavailable.';
+      if (/AI answer service is not configured/i.test(detail)) {
+        addMessage('UNI-CO AI’s answer engine still needs its secure AI provider key connected. Product search and internet search can still work, but full question answering is not ready yet.', 'assistant', localItems, web?.results || []);
+      } else if (web?.answer || localItems.length) {
+        const fallback = [web?.answer || '', localItems.length ? 'I’ve also included matching UNI-CO listings below.' : ''].filter(Boolean).join('\\n\\n');
+        addMessage(fallback || detail, 'assistant', localItems, web?.results || []);
+      } else {
+        addMessage(detail, 'assistant');
+      }
     }
   };
   const submit = q => {

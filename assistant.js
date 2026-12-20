@@ -141,7 +141,7 @@
         const note = /not connected to an AI provider|provider key|not configured/i.test(detail)
           ? 'My full conversational engine is not connected yet, so I’m using public-web research and verified UNI-CO listings as a fallback.'
           : '';
-        const fallback = [note, fallbackWeb?.answer || '', localItems.length ? 'Matching UNI-CO listings are included below.' : ''].filter(Boolean).join('\\n\\n');
+        const fallback = [note, fallbackWeb?.answer || '', localItems.length ? 'Matching UNI-CO listings are included below.' : ''].filter(Boolean).join('\n\n');
         addMessage(fallback || 'I found useful results. Please check the linked sources for the latest details.', 'assistant', localItems, fallbackWeb?.results || []);
       } else {
         addMessage('UNI-CO AI could not reach its answer or research service just now. Please try again shortly.', 'assistant');

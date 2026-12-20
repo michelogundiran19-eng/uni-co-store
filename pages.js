@@ -14,7 +14,7 @@
   nav.setAttribute('aria-label', 'Main navigation');
   nav.innerHTML = [
     ['Home', '#/home'], ['Discover', '#/discover'], ['Companies', '#/companies'],
-    ['Connect a store', '#/connect'], ['Seller dashboard', '#/seller'],
+    ['Connect a store', '#/connect'], ['Cart', '#/cart'], ['Seller dashboard', '#/seller'],
     ['My account', '#/account'], ['UNI-CO AI', '#/ai']
   ].map(([label, href]) => '<a href="' + href + '">' + label + '</a>').join('');
   header.insertAdjacentElement('afterend', nav);
@@ -37,6 +37,11 @@
     document.getElementById('connectSellerButton')?.addEventListener('click', () => document.getElementById('sellerStart')?.click());
   };
 
+  const cart = () => {
+    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR SHOPPING BAG</span><h1>Global cart</h1><p>Keep track of items you have added from the UNI-CO catalogue.</p></section><section class="market-empty"><div class="market-empty-icon">◇</div><h2>Your cart is ready</h2><p>Open your cart to review or remove items. Checkout and payment collection are not enabled yet.</p><button class="primary-btn" id="openGlobalCart" type="button">View cart <span>→</span></button></section>';
+    document.getElementById('openGlobalCart')?.addEventListener('click', () => document.getElementById('cartBtn')?.click());
+  };
+
   const account = () => {
     routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR UNI-CO PROFILE</span><h1>Your account</h1><p>Account access and marketplace services are being brought into one customer workspace.</p></section><section class="market-empty"><div class="market-empty-icon">◉</div><h2>Customer account centre is not live yet</h2><p>The current sign-in workspace is for sellers. Customer profiles, saved addresses, order history and account settings still need to be implemented before this page can manage them.</p><a class="outline-btn" href="#/discover">Continue shopping <span>→</span></a></section>';
   };
@@ -51,7 +56,7 @@
     document.getElementById('openMarketAI')?.addEventListener('click', () => document.getElementById('unicoAiLaunch')?.click());
   };
 
-  const routes = { home, discover, companies, connect, account, seller, ai };
+  const routes = { home, discover, companies, connect, cart, account, seller, ai };
   function render() {
     const path = location.hash.replace(/^#\/?/, '').split('/')[0] || 'home';
     const route = routes[path] || home;
@@ -65,6 +70,7 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
   window.addEventListener('hashchange', render);
+  document.querySelector('.search-toggle')?.addEventListener('click', () => { location.hash = '#/discover'; });
   document.querySelector('.brand')?.setAttribute('href', '#/home');
   document.querySelector('footer .brand')?.setAttribute('href', '#/home');
   render();

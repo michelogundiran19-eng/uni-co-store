@@ -1,12 +1,17 @@
 // Public worldwide directory of all published UNI-CO stores.
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
   }
   const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const key = process.env.SUPABASE_ANON_KEY;
+  if (req.query?.config === '1') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!base || !key) return res.status(503).json({ configured: false, error: 'Supabase connection is not configured.' });
+    return res.status(200).json({ configured: true, url: base, anonKey: key });
+  }
+  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
   if (!base || !key) return res.status(503).json({ error: 'Store directory is not connected to Supabase yet.' });
   try {
     const stores = [];

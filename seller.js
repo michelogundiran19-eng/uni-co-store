@@ -11,7 +11,7 @@
   const authHeaders=()=>({Authorization:'Bearer '+accessToken,Accept:'application/json'});
   async function getConfig(){
     if(config)return config;
-    const r=await fetch('/api/public-config',{cache:'no-store'});
+    const r=await fetch('/api/stores?config=1',{cache:'no-store'});
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||'Supabase connection is not configured.');
     config=data;return config;

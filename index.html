@@ -1,121 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Discover products from around the world in one marketplace.">
-  <title>UNI-CO STORE — Products</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="UNI-CO STORE home"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a>
-    <div class="header-actions">
-      <button class="icon-btn search-toggle" aria-label="Focus search">⌕</button>
-      <button class="header-open-store" id="sellerStart" type="button">Open a store</button>
-      <button class="cart-btn" id="cartBtn" type="button" aria-label="Shopping cart">Cart</button>
-    </div>
-  </header>
-
-<main>
-    <section class="section products-section" id="products">
-      <div class="section-heading product-heading">
-        <div><div class="eyebrow">THE UNI-CO CATALOGUE</div><h1>Discover products</h1><p class="muted">A mixed collection of products, all in one place.</p></div>
-        <div class="product-tools">
-          <label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label>
-          <select id="sortSelect" aria-label="Sort products"><option value="featured">Random mix</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
-        </div>
-      </div>
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
-      <p class="empty-state" id="emptyState">Loading products…</p>
-      <p class="demo-note" id="catalogueStatus" aria-live="polite"></p>
-    </section>
-  </main>
-
-  <footer><a class="brand" href="#"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><span class="footer-copy">© 2026 UNI-CO STORE</span></footer>
-
-  <section class="seller-overlay" id="sellerOverlay" hidden aria-label="Seller workspace">
-    <div class="seller-form-panel">
-      <button class="seller-form-close" id="sellerClose" type="button" aria-label="Close">×</button>
-      <div class="eyebrow">UNI-CO SELLER WORKSPACE</div>
-      <h2>Manage your stores</h2>
-      <p class="seller-form-intro">Sign in to create a store, publish products and request placement in other participating stores.</p>
-      <div id="sellerAuth" class="seller-auth-card">
-        <div class="seller-auth-brand"><span class="brand-mark">U</span><span>Welcome to UNI-CO STORE</span></div>
-        <h3 id="sellerAuthTitle">Sign in</h3>
-        <p class="seller-auth-subtitle" id="sellerAuthSubtitle">Enter your details to access your seller account.</p>
-        <form id="sellerAuthForm" class="seller-auth-form">
-          <button type="button" id="sellerGoogleSignIn" class="seller-auth-provider"><span aria-hidden="true">G</span> Continue with Google</button>
-          <div class="seller-auth-divider"><span>or use email</span></div>
-          <label>Email address<input id="sellerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-          <label>Password
-            <span class="seller-password-wrap"><input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required><button type="button" id="sellerPasswordToggle" class="seller-password-toggle" aria-label="Show password">Show</button></span>
-          </label>
-          <button type="button" id="sellerForgotPassword" class="seller-text-link">Forgot password?</button>
-          <button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Sign in</button>
-          <button type="button" id="sellerMagicLink" class="seller-magic-link">Email me a sign-in link</button>
-          <button type="button" id="sellerResendConfirmation" class="seller-text-link">Resend confirmation email</button>
-        </form>
-        <p class="seller-auth-switch" id="sellerAuthSwitch">New to UNI-CO? <button type="button" data-auth="signup">Create an account</button></p>
-        <p class="seller-form-warning" id="sellerAuthMessage" role="status" aria-live="polite">Your account is protected. Never share your password or verification codes.</p>
-      </div>
-      <div id="sellerDashboard" hidden>
-        <div class="seller-dashboard-head"><span id="sellerSignedIn"></span><button type="button" id="sellerSignOut" class="seller-secondary">Sign out</button></div>
-        <section class="seller-work-section">
-          <h3>Your stores</h3>
-          <div id="sellerOwnedStores" class="seller-owned-stores"></div>
-          <form id="createStoreForm" class="seller-inline-form">
-            <h4>Create a store</h4>
-            <label>Store name<input id="newStoreName" maxlength="80" required placeholder="Your company or shop name"></label>
-            <label>Store web address<input id="newStoreSlug" maxlength="50" required placeholder="your-store-name"></label>
-            <label>Short description<textarea id="newStoreDescription" maxlength="1000" rows="2"></textarea></label>
-            <div class="seller-form-row"><label>Country code<input id="newStoreCountry" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" autocomplete="country" value="NG" required placeholder="NG, GH, GB, US"></label><label>Store currency<input id="newStoreCurrency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" value="NGN" required placeholder="NGN, GHS, GBP, USD"></label></div>
-            <small class="seller-form-hint">Use the two-letter country code and three-letter currency code for your store.</small>
-            <button class="seller-secondary" type="submit">Create store</button>
-          </form>
-        </section>
-        <section class="seller-work-section">
-          <h3>Publish a product</h3>
-          <form id="sellerProductForm">
-            <label>Publish from your store<select id="sellerSourceStore" required></select></label>
-            <label>Product name<input id="sellerProductName" maxlength="180" required></label>
-            <label>Description<textarea id="sellerProductDescription" rows="3" maxlength="5000"></textarea></label>
-            <div class="seller-form-row"><label>Category<input id="sellerProductCategory" maxlength="80" placeholder="Fashion, technology..."></label><label>Condition<select id="sellerProductCondition"><option value="new">New</option><option value="used">Used</option><option value="refurbished">Refurbished</option></select></label></div>
-            <div class="seller-form-row"><label>Price<input id="sellerProductPrice" type="number" min="0" step="0.01" required></label><label>Currency<select id="sellerProductCurrency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option></select></label><label>Stock<input id="sellerProductStock" type="number" min="1" step="1" value="1" required></label></div>
-            <label>Product image URL (optional, HTTPS)<input id="sellerProductImage" type="url" placeholder="https://..."></label>
-            <div class="seller-destinations"><h4>Choose other stores to request placement in</h4><p>Each selected store receives a request. Its owner must approve before your product appears there. Your original product, price and stock stay under your control.</p><input id="sellerStoreSearch" type="search" placeholder="Find a store..."><div id="sellerDestinationList" class="seller-destination-list"></div></div>
-            <button class="primary-btn seller-submit" type="submit" id="sellerPublishButton">Publish product & send requests</button>
-          </form>
-          <p id="sellerProductMessage" class="seller-form-warning" role="status"></p>
-        </section>
-        <section class="seller-work-section">
-          <h3>Requests sent to your stores</h3>
-          <div id="sellerProductsList" class="seller-owned-stores"></div>
-        </section>
-        <section class="seller-work-section">
-          <h3>Requests from other sellers</h3>
-          <div id="sellerIncomingRequests" class="seller-owned-stores"></div>
-        </section>
-      </div>
-    </div>
-  </section>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <button class="unico-ai-launch" id="unicoAiLaunch" type="button" aria-label="Open UNI-CO AI shopping assistant"><span class="ai-orbit">✦</span><span>UNI-CO AI</span></button>
-  <section class="unico-ai-panel" id="unicoAiPanel" hidden role="dialog" aria-modal="false" aria-label="UNI-CO AI shopping assistant">
-    <header class="unico-ai-head"><div><span class="eyebrow">YOUR SHOPPING COMPANION</span><h2>UNI-CO <em>AI</em></h2><p>Search UNI-CO STORE and the public internet.</p></div><button id="unicoAiClose" type="button" aria-label="Close assistant">×</button></header>
-    <div class="unico-ai-messages" id="unicoAiMessages" aria-live="polite"><div class="unico-ai-message assistant">Hi! Tell me what you’re looking for, your budget, or which products you want to compare.</div></div>
-    <div class="unico-ai-suggestions"><button type="button" data-ai-prompt="Recommend something good under ₦50,000">Recommend for my budget</button><button type="button" data-ai-prompt="Compare the available products">Compare prices</button><button type="button" data-ai-prompt="What products are available?">Find products</button></div>
-    <form id="unicoAiForm" class="unico-ai-form"><input id="unicoAiInput" type="text" maxlength="500" placeholder="Ask UNI-CO AI..." autocomplete="off" required><button type="submit" aria-label="Send message">➤</button></form>
-    <p class="unico-ai-footnote">UNI-CO listings and public web sources are searched together. Always check the source and confirm current prices before buying.</p>
-  </section>
-  <script src="app.js"></script>
-  <script src="seller.js"></script>
-  <script src="global-stores.js"></script>
-  <script src="assistant.js"></script>
-</body>
-</html>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909">
+<meta name="description" content="Discover products and businesses from around the world in one connected marketplace.">
+<title>UNI-CO STORE — One marketplace. Many stores.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pages.css">
+</head><body>
+<header class="site-header"><a class="brand" href="#/home" aria-label="UNI-CO STORE home"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><div class="header-actions"><button class="icon-btn search-toggle" aria-label="Focus search">⌕</button><button class="header-open-store" id="sellerStart" type="button">Open a store</button><button class="cart-btn" id="cartBtn" type="button" aria-label="Shopping cart">Cart</button></div></header>
+<main><section class="section products-section" id="products"><div class="section-heading product-heading"><div><div class="eyebrow">THE UNI-CO CATALOGUE</div><h1>Discover products</h1><p class="muted">A mixed collection of products, all in one place.</p></div><div class="product-tools"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="sortSelect" aria-label="Sort products"><option value="featured">Random mix</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div><div class="product-grid" id="productGrid" aria-live="polite"></div><p class="empty-state" id="emptyState">Loading products…</p><p class="demo-note" id="catalogueStatus" aria-live="polite"></p></section></main>
+<footer><a class="brand" href="#/home"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a><span class="footer-copy">© 2026 UNI-CO STORE</span></footer>
+<section class="seller-overlay" id="sellerOverlay" hidden aria-label="Seller workspace"><div class="seller-form-panel">
+<button class="seller-form-close" id="sellerClose" type="button" aria-label="Close">×</button><div class="eyebrow">UNI-CO SELLER WORKSPACE</div><h2>Manage your stores</h2><p class="seller-form-intro">Sign in to create a store, publish products and request placement in other participating stores.</p>
+<div id="sellerAuth" class="seller-auth-card"><div class="seller-auth-brand"><span class="brand-mark">U</span><span>Welcome to UNI-CO STORE</span></div><h3 id="sellerAuthTitle">Sign in</h3><p class="seller-auth-subtitle" id="sellerAuthSubtitle">Enter your details to access your seller account.</p>
+<form id="sellerAuthForm" class="seller-auth-form"><button type="button" id="sellerGoogleSignIn" class="seller-auth-provider"><span aria-hidden="true">G</span> Continue with Google</button><div class="seller-auth-divider"><span>or use email</span></div>
+<label>Email address<input id="sellerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+<label>Password<span class="seller-password-wrap"><input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required><button type="button" id="sellerPasswordToggle" class="seller-password-toggle" aria-label="Show password">Show</button></span></label>
+<button type="button" id="sellerForgotPassword" class="seller-text-link">Forgot password?</button><button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Sign in</button><button type="button" id="sellerMagicLink" class="seller-magic-link">Email me a sign-in link</button><button type="button" id="sellerResendConfirmation" class="seller-text-link">Resend confirmation email</button></form>
+<p class="seller-auth-switch" id="sellerAuthSwitch">New to UNI-CO? <button type="button" data-auth="signup">Create an account</button></p><p class="seller-form-warning" id="sellerAuthMessage" role="status" aria-live="polite">Your account is protected. Never share your password or verification codes.</p></div>
+<div id="sellerDashboard" hidden><div class="seller-dashboard-head"><span id="sellerSignedIn"></span><button type="button" id="sellerSignOut" class="seller-secondary">Sign out</button></div>
+<section class="seller-work-section"><h3>Your stores</h3><div id="sellerOwnedStores" class="seller-owned-stores"></div><form id="createStoreForm" class="seller-inline-form"><h4>Create a store</h4>
+<label>Store name<input id="newStoreName" maxlength="80" required placeholder="Your company or shop name"></label><label>Store web address<input id="newStoreSlug" maxlength="50" required placeholder="your-store-name"></label><label>Short description<textarea id="newStoreDescription" maxlength="1000" rows="2"></textarea></label>
+<div class="seller-form-row"><label>Country code<input id="newStoreCountry" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" autocomplete="country" value="NG" required></label><label>Store currency<input id="newStoreCurrency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" value="NGN" required></label></div><small class="seller-form-hint">Use a two-letter country code and three-letter currency code.</small><button class="seller-secondary" type="submit">Create store</button></form></section>
+<section class="seller-work-section"><h3>Publish a product</h3><form id="sellerProductForm"><label>Publish from your store<select id="sellerSourceStore" required></select></label><label>Product name<input id="sellerProductName" maxlength="180" required></label><label>Description<textarea id="sellerProductDescription" rows="3" maxlength="5000"></textarea></label>
+<div class="seller-form-row"><label>Category<input id="sellerProductCategory" maxlength="80"></label><label>Condition<select id="sellerProductCondition"><option value="new">New</option><option value="used">Used</option><option value="refurbished">Refurbished</option></select></label></div>
+<div class="seller-form-row"><label>Price<input id="sellerProductPrice" type="number" min="0" step="0.01" required></label><label>Currency<select id="sellerProductCurrency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option></select></label><label>Stock<input id="sellerProductStock" type="number" min="1" step="1" value="1" required></label></div>
+<label>Product image URL (optional, HTTPS)<input id="sellerProductImage" type="url" placeholder="https://..."></label><div class="seller-destinations"><h4>Choose other stores to request placement in</h4><p>Each selected store receives a request. Its owner must approve before your product appears there.</p><input id="sellerStoreSearch" type="search" placeholder="Find a store..."><div id="sellerDestinationList" class="seller-destination-list"></div></div>
+<button class="primary-btn seller-submit" type="submit" id="sellerPublishButton">Publish product & send requests</button></form><p id="sellerProductMessage" class="seller-form-warning" role="status"></p></section>
+<section class="seller-work-section"><h3>Requests sent to your stores</h3><div id="sellerProductsList" class="seller-owned-stores"></div></section><section class="seller-work-section"><h3>Requests from other sellers</h3><div id="sellerIncomingRequests" class="seller-owned-stores"></div></section></div></div></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="unico-ai-launch" id="unicoAiLaunch" type="button" aria-label="Open UNI-CO AI shopping assistant"><span class="ai-orbit">✦</span><span>UNI-CO AI</span></button>
+<section class="unico-ai-panel" id="unicoAiPanel" hidden role="dialog" aria-modal="false" aria-label="UNI-CO AI shopping assistant"><header class="unico-ai-head"><div><span class="eyebrow">YOUR SHOPPING COMPANION</span><h2>UNI-CO <em>AI</em></h2><p>Search UNI-CO STORE and the public internet.</p></div><button id="unicoAiClose" type="button" aria-label="Close assistant">×</button></header>
+<div class="unico-ai-messages" id="unicoAiMessages" aria-live="polite"><div class="unico-ai-message assistant">Hi! Tell me what you’re looking for, your budget, or which products you want to compare.</div></div>
+<div class="unico-ai-suggestions"><button type="button" data-ai-prompt="Recommend something good under ₦50,000">Recommend for my budget</button><button type="button" data-ai-prompt="Compare the available products">Compare prices</button><button type="button" data-ai-prompt="What products are available?">Find products</button></div>
+<form id="unicoAiForm" class="unico-ai-form"><input id="unicoAiInput" type="text" maxlength="500" placeholder="Ask UNI-CO AI..." autocomplete="off" required><button type="submit" aria-label="Send message">➤</button></form><p class="unico-ai-footnote">UNI-CO listings and public web sources are searched together. Always check the source and confirm current prices before buying.</p></section>
+<script src="app.js"></script><script src="seller.js"></script><script src="global-stores.js"></script><script src="assistant.js"></script><script src="pages.js"></script>
+</body></html>

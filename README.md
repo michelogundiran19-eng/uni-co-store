@@ -75,15 +75,16 @@ The remote HTTPS feed must return a JSON object containing a `products` array (o
 The feed adapter only imports display data. It does not claim to reserve inventory, accept payment, create a partner order, or provide partner delivery tracking. Those functions require a separate approved order API integration.
 
 
-## UNI-CO AI internet search
+## UNI-CO AI assistant
 
-UNI-CO AI searches the live UNI-CO marketplace catalogue and can also search public webpages through the server-side `/api/ai-search` endpoint. Search results include source links so shoppers can inspect the original webpages. Marketplace listings and external web research are shown separately; external prices or availability are not treated as UNI-CO stock or checkout offers.
+UNI-CO AI combines the live UNI-CO catalogue with public web research through one serverless endpoint (`/api/ai-search`). It uses Tavily's official Search API with a private server-side key, compares source material, and uses an AI model to prepare one concise, friendly answer with clickable sources. It understands recent follow-up questions in the open chat, favours reliable and recent evidence, and avoids inventing catalogue facts. The unified endpoint avoids adding another serverless function to the Vercel Hobby deployment. Follow-up context is kept in the open chat session; it is not saved as a permanent user profile.
 
-Public internet search works in rate-limited Tavily keyless mode when no API key is configured. For higher or more predictable usage, add a Tavily API key:
-1. Create a Tavily API key from the provider's official website.
-2. In the Vercel project connected to this repository, add `TAVILY_API_KEY` as an encrypted environment variable for Preview and Production (and Development if needed).
-3. Redeploy the project so the serverless function receives the variable.
-4. Test a general web query and a product comparison. Confirm that results show clickable source links.
-5. Never put the key in frontend JavaScript, HTML, or a public repository file.
+### Required server settings
 
-The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
+- `OPENAI_API_KEY`: encrypted Vercel environment variable used by the answer model. This is required for full conversational answers.
+- `UNI_CO_AI_MODEL`: optional model override. The default is `gpt-6.2-sol`.
+- `TAVILY_API_KEY`: required encrypted Vercel environment variable for live internet search. Create a fresh key if an earlier key was shared in chat; never reuse a publicly exposed key.
+
+Add these variables in the Vercel project settings for Preview and Production (and Development if needed), then redeploy. Never put provider keys in frontend JavaScript, HTML, or a public repository file. OpenAI API usage is billed separately from a ChatGPT subscription; check current provider pricing before enabling it.
+
+If `OPENAI_API_KEY` is not configured, UNI-CO AI can still show a search-provider summary and source links, but its full conversational answer and follow-up reasoning are not enabled. If `TAVILY_API_KEY` is not configured, live web search is unavailable; the assistant must not claim that it checked current sources. Search results are informational; users should verify prices, seller legitimacy, shipping and availability on the original source website. The assistant does not scrape websites or place orders on external sites.

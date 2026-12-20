@@ -194,7 +194,7 @@ body.bag-open{overflow:hidden}
 .unico-ai-head>button{border:1px solid var(--line);background:#171613;color:var(--gold2);border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
 .unico-ai-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:11px}
 .unico-ai-message{max-width:92%;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.unico-ai-message.assistant{align-self:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);color:#e8e1d3}
+.unico-ai-message p{margin:0}.unico-ai-message.assistant{align-self:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);color:#e8e1d3}
 .unico-ai-message.user{align-self:flex-end;background:linear-gradient(120deg,#d9bb78,#a98342);color:#17120a}
 .unico-ai-result{margin-top:7px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#171613}
 .unico-ai-result b,.unico-ai-result span{display:block}.unico-ai-result b{color:var(--gold2);font-size:12px}.unico-ai-result span{color:#d5cdbd;font-size:11px;margin-top:3px}

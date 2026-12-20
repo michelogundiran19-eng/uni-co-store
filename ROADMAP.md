@@ -17,6 +17,15 @@ Verified:
 - Public web search uses the existing server-side Tavily integration in keyless mode unless a Tavily key is configured.
 - Supabase Auth's leaked-password protection is currently disabled and should be enabled before public account growth.
 
+
+## UNI-CO AI provider policy update — 21 December 2026
+
+- The answer endpoint now defaults to Gemini only, with a free-tier-eligible model selection.
+- OpenAI and Anthropic are not called unless `UNICO_AI_ALLOW_PAID_PROVIDERS=true` is deliberately configured by an authorised project administrator.
+- No AI provider key is currently configured in Vercel. Model-generated answers therefore remain unavailable until a Gemini key from a free-tier-eligible project is entered directly into Vercel's encrypted environment settings.
+- Do not send confidential or sensitive personal information to an unpaid AI API. Provider free-tier eligibility, models and quotas can change.
+- Paid provider use remains disabled; no billing setting was enabled.
+
 ## Implemented capabilities
 
 - Responsive black-and-gold glass-inspired marketplace shell.

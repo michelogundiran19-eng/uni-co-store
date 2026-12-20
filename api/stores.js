@@ -1,14 +1,14 @@
 // UNI-CO store directory and authenticated store creation.
 // GET is public/read-only. POST relies on Supabase RLS for ownership checks.
 export default async function handler(req, res) {
-  const base = (process.env.SUPABASE_URL || '').replace(/\\/$/, '');
+  const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const key = process.env.SUPABASE_ANON_KEY;
   if (!base || !key) {
     return res.status(503).json({ error: 'Store directory is not connected to Supabase yet.' });
   }
 
   if (req.method === 'POST') {
-    const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
     if (!token || token === key) {
       return res.status(401).json({ error: 'Sign in first.' });
     }

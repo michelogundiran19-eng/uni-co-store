@@ -77,14 +77,14 @@ The feed adapter only imports display data. It does not claim to reserve invento
 
 ## UNI-CO AI assistant
 
-UNI-CO AI combines the live UNI-CO catalogue with public web research through one serverless endpoint (`/api/ai-search`). It searches the web, compares source material, and uses an AI model to prepare one concise, friendly answer with clickable sources. The unified endpoint avoids adding another serverless function to the Vercel Hobby deployment. Follow-up context is kept in the open chat session; it is not saved as a permanent user profile.
+UNI-CO AI combines the live UNI-CO catalogue with public web research through one serverless endpoint (`/api/ai-search`). It uses Tavily's official Search API with a private server-side key, compares source material, and uses an AI model to prepare one concise, friendly answer with clickable sources. It understands recent follow-up questions in the open chat, favours reliable and recent evidence, and avoids inventing catalogue facts. The unified endpoint avoids adding another serverless function to the Vercel Hobby deployment. Follow-up context is kept in the open chat session; it is not saved as a permanent user profile.
 
 ### Required server settings
 
 - `OPENAI_API_KEY`: encrypted Vercel environment variable used by the answer model. This is required for full conversational answers.
 - `UNI_CO_AI_MODEL`: optional model override. The default is `gpt-6.2-sol`.
-- `TAVILY_API_KEY`: optional encrypted Vercel environment variable. If absent, the search endpoint uses Tavily's rate-limited keyless mode.
+- `TAVILY_API_KEY`: required encrypted Vercel environment variable for live internet search. Create a fresh key if an earlier key was shared in chat; never reuse a publicly exposed key.
 
 Add these variables in the Vercel project settings for Preview and Production (and Development if needed), then redeploy. Never put provider keys in frontend JavaScript, HTML, or a public repository file. OpenAI API usage is billed separately from a ChatGPT subscription; check current provider pricing before enabling it.
 
-If `OPENAI_API_KEY` is not configured, UNI-CO AI can still show a search-provider summary and source links, but its full conversational answer and follow-up reasoning are not enabled. Search results are informational; users should verify prices, seller legitimacy, shipping and availability on the original source website. The assistant does not scrape websites or place orders on external sites.
+If `OPENAI_API_KEY` is not configured, UNI-CO AI can still show a search-provider summary and source links, but its full conversational answer and follow-up reasoning are not enabled. If `TAVILY_API_KEY` is not configured, live web search is unavailable; the assistant must not claim that it checked current sources. Search results are informational; users should verify prices, seller legitimacy, shipping and availability on the original source website. The assistant does not scrape websites or place orders on external sites.

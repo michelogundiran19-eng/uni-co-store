@@ -4,6 +4,8 @@
   if(!overlay)return;
   let config=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
   const SESSION_KEY='unico-seller-session';
+  const SITE_URL='https://uni-co-store.vercel.app';
+  let resendCooldownUntil=0;
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};
   const authHeaders=()=>({Authorization:'Bearer '+accessToken,Accept:'application/json'});

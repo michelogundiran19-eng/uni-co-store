@@ -1,4 +1,4 @@
-/* UNI-CO AI: friendly, simple marketplace help + public internet research. */
+/* UNI-CO AI: one clear answer, friendly language, web research and marketplace context. */
 (() => {
   const launch = document.getElementById('unicoAiLaunch');
   const panel = document.getElementById('unicoAiPanel');
@@ -9,147 +9,183 @@
   if (!launch || !panel || !form || !input || !messages) return;
 
   let catalogue = [];
+  let history = [];
   let busy = false;
-  const money = p => {
-    const n = Number(p.price);
-    if (!Number.isFinite(n)) return 'Price unavailable';
-    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: p.currency || 'NGN', maximumFractionDigits: 2 }).format(n); }
-    catch { return String(p.currency || '') + ' ' + n.toLocaleString(); }
+
+  const money = product => {
+    const amount = Number(product.price);
+    if (!Number.isFinite(amount)) return 'Price unavailable';
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: product.currency || 'NGN',
+        maximumFractionDigits: 2
+      }).format(amount);
+    } catch {
+      return String(product.currency || '') + ' ' + amount.toLocaleString();
+    }
   };
-  const addMessage = (text, who = 'assistant', items = [], sources = []) => {
+
+  const addMessage = (text, who = 'assistant', products = [], sources = []) => {
     const node = document.createElement('div');
     node.className = 'unico-ai-message ' + who;
-    node.textContent = text;
-    if (items.length) {
-      items.slice(0, 5).forEach(p => {
-        const card = document.createElement('div'); card.className = 'unico-ai-result';
-        const name = document.createElement('b'); name.textContent = p.name || 'Unnamed product';
-        const price = document.createElement('span'); price.textContent = money(p);
-        const desc = document.createElement('span');
-        desc.textContent = [p.category, p.description, p.store?.name ? 'Store: ' + p.store.name : ''].filter(Boolean).join(' · ').slice(0, 220);
-        card.append(name, price); if (desc.textContent) card.append(desc); node.append(card);
-      });
-    }
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    node.append(paragraph);
+
+    products.slice(0, 4).forEach(product => {
+      const card = document.createElement('div');
+      card.className = 'unico-ai-result';
+      const name = document.createElement('b');
+      name.textContent = product.name || 'Product';
+      const price = document.createElement('span');
+      price.textContent = money(product);
+      const detail = document.createElement('span');
+      detail.textContent = [
+        product.category,
+        product.store?.name ? 'Store: ' + product.store.name : '',
+        Number(product.stock_quantity) > 0 ? 'Listed in stock' : ''
+      ].filter(Boolean).join(' · ');
+      card.append(name, price);
+      if (detail.textContent) card.append(detail);
+      node.append(card);
+    });
+
     if (sources.length) {
       const heading = document.createElement('strong');
       heading.className = 'unico-ai-sources-heading';
-      heading.textContent = 'Internet sources';
+      heading.textContent = 'Sources';
       node.append(heading);
-      sources.slice(0, 6).forEach(source => {
-        const card = document.createElement('div'); card.className = 'unico-ai-result unico-ai-web-result';
+      sources.slice(0, 5).forEach(source => {
+        const card = document.createElement('div');
+        card.className = 'unico-ai-result unico-ai-web-result';
         const link = document.createElement('a');
-        link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
         link.textContent = source.title || 'Open source';
-        const snippet = document.createElement('span'); snippet.textContent = source.content || '';
-        card.append(link); if (snippet.textContent) card.append(snippet); node.append(card);
+        const snippet = document.createElement('span');
+        snippet.textContent = source.content || '';
+        card.append(link);
+        if (snippet.textContent) card.append(snippet);
+        node.append(card);
       });
     }
-    messages.append(node); messages.scrollTop = messages.scrollHeight;
+    messages.append(node);
+    messages.scrollTop = messages.scrollHeight;
+    return node;
   };
-  const norm = s => String(s || '').toLocaleLowerCase().replace(/[^a-z0-9\s₦]/g, ' ').replace(/\s+/g, ' ').trim();
-  const tokens = s => norm(s).split(' ').filter(w => w.length > 2 && !['the','and','for','with','from','show','find','products','product','please','available','internet','search','online'].includes(w));
-  const score = (p, words) => {
-    const hay = norm([p.name, p.description, p.category].join(' '));
-    return words.reduce((n, w) => n + (hay.includes(w) ? (norm(p.name).includes(w) ? 3 : 1) : 0), 0);
+
+  const normalize = value => String(value || '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9\s₦]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const getMatches = query => {
+    const words = normalize(query).split(' ')
+      .filter(word => word.length > 2 && ![
+        'the', 'and', 'for', 'with', 'from', 'show', 'find',
+        'products', 'product', 'please', 'available', 'compare'
+      ].includes(word));
+    if (!words.length) return [];
+    return catalogue.map(product => {
+      const name = normalize(product.name);
+      const details = normalize([
+        product.name, product.description, product.category
+      ].join(' '));
+      const score = words.reduce((total, word) =>
+        total + (details.includes(word) ? (name.includes(word) ? 3 : 1) : 0), 0);
+      return { product, score };
+    }).filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(item => item.product);
   };
-  const parseBudget = q => {
-    const m = q.match(/(?:under|below|less than|max(?:imum)?|budget(?: of)?|within|₦|ngn\s*)(?:\s*₦?\s*)?([\d,]+(?:\.\d+)?)\s*(k|m)?/i);
-    if (!m) return null;
-    let v = Number(m[1].replace(/,/g, ''));
-    if (m[2]?.toLowerCase() === 'k') v *= 1000;
-    if (m[2]?.toLowerCase() === 'm') v *= 1000000;
-    return v;
-  };
-  const searchWeb = async query => {
-    const response = await fetch('/api/ai-search', {
+
+  const isGreeting = query =>
+    /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\s]*$/i.test(query.trim());
+  const isThanks = query =>
+    /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(query.trim());
+
+  const askAssistant = async query => {
+    const matches = getMatches(query);
+    const response = await fetch('/api/ai-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ query })
+      body: JSON.stringify({
+        messages: [...history, { role: 'user', content: query }].slice(-8),
+        products: matches
+      })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Internet search is unavailable.');
-    return data;
+    if (!response.ok) throw new Error(data.error || 'I’m having trouble answering right now.');
+    return { ...data, products: matches };
   };
-  const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\\s]*$/i.test(String(q || '').trim());
-  const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\\s]*$/i.test(String(q || '').trim());
-  const handle = async q => {
-    if (isGreeting(q)) {
-      addMessage('Hi! 👋 I’m UNI-CO AI. I can help you find products, compare prices, and search the internet. What do you need?', 'assistant');
-      return;
-    }
-    if (isThanks(q)) {
-      addMessage('You’re welcome! 😊 Let me know if you need anything else.', 'assistant');
-      return;
-    }
-    const query = norm(q);
-    const words = tokens(q);
-    const matching = catalogue.map(p => ({ p, s: score(p, words) }))
-      .filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.p);
-    const budget = parseBudget(q);
-    const compare = /\b(compare|comparison|cheapest|lowest price|prices)\b/.test(query);
-    const recommend = /\b(recommend|suggest|best|good|buy|choose|budget)\b/.test(query) || budget !== null;
-    const all = /\b(all products|available products|what products|show products|find products)\b/.test(query);
 
-    let localItems = [];
-    let localIntro = '';
-    if (compare) {
-      localItems = (matching.length ? matching : catalogue).slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'Here are matching UNI-CO products, starting with the lowest price. Check the details before you buy.';
-    } else if (recommend) {
-      let list = matching.length ? matching : catalogue.slice();
-      if (budget !== null) list = list.filter(p => Number(p.price) <= budget);
-      localItems = list.slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'Here are the closest matches I found, starting with the lowest price.';
-      else if (catalogue.length) localIntro = 'Sorry, I couldn’t find a matching product within that budget.';
-    } else if (all) {
-      localItems = catalogue.slice(0, 5);
-      if (localItems.length) localIntro = 'Here are some products listed on UNI-CO STORE.';
-    } else if (matching.length) {
-      localItems = matching.slice(0, 3);
-      const p = localItems[0];
-      localIntro = 'I found a product that may match. ' + [p.description, p.category ? 'Category: ' + p.category : '', p.condition ? 'Condition: ' + p.condition : '', Number(p.stock_quantity) > 0 ? 'Listed in stock' : 'Availability not confirmed'].filter(Boolean).join(' ') + ' Details are limited to what the seller listing provides.';
-    } else if (!catalogue.length) {
-      localIntro = 'I can’t load UNI-CO products right now, but I’ll still check the internet.';
-    } else {
-      localIntro = 'I couldn’t find that product on UNI-CO STORE, so I’m checking the internet too.';
-    }
+  const submit = async value => {
+    const query = String(value || '').trim();
+    if (!query || busy) return;
 
-    try {
-      const web = await searchWeb(q);
-      const parts = [];
-      if (localIntro) parts.push(localIntro);
-      if (web.answer) parts.push('Here’s what I found: ' + web.answer);
-      else if (web.results?.length) parts.push('I found some useful websites. You can open the links below to read more.');
-      if (!web.results?.length && !web.answer) parts.push('I couldn’t find useful websites for that search. Try asking in a different way.');
-      addMessage(parts.join('\n\n'), 'assistant', localItems, web.results || []);
-    } catch (error) {
-      const message = error.message || 'Internet search is temporarily unavailable.';
-      const parts = [];
-      if (localIntro) parts.push(localIntro);
-      parts.push(message);
-      if (localItems.length) parts.push('Here are the UNI-CO marketplace results I could retrieve.');
-      addMessage(parts.join('\n\n'), 'assistant', localItems);
-    }
-  };
-  const submit = q => {
-    const text = q.trim();
-    if (!text || busy) return;
-    addMessage(text, 'user');
+    addMessage(query, 'user');
     input.value = '';
-    busy = true; input.disabled = true;
-    const send = form.querySelector('button[type="submit"]'); if (send) send.disabled = true;
-    addMessage('One moment, I’m looking that up…', 'assistant');
-    const loading = messages.lastElementChild;
-    handle(text).finally(() => {
-      if (loading?.parentNode) loading.remove();
-      busy = false; input.disabled = false; if (send) send.disabled = false; input.focus();
-    });
+
+    if (isGreeting(query)) {
+      const answer = 'Hi! 😊 I’m UNI-CO AI. I can help you find products, compare options and answer questions. What can I help you with?';
+      addMessage(answer);
+      history.push({ role: 'user', content: query }, { role: 'assistant', content: answer });
+      return;
+    }
+    if (isThanks(query)) {
+      const answer = 'You’re welcome! 😊 I’m here whenever you need a hand.';
+      addMessage(answer);
+      history.push({ role: 'user', content: query }, { role: 'assistant', content: answer });
+      return;
+    }
+
+    busy = true;
+    input.disabled = true;
+    const send = form.querySelector('button[type="submit"]');
+    if (send) send.disabled = true;
+    const loading = addMessage('Let me check that for you…');
+    try {
+      const result = await askAssistant(query);
+      loading.remove();
+      addMessage(result.answer || 'I couldn’t find a clear answer. Try asking another way.', 'assistant', result.products, result.sources || []);
+      history.push(
+        { role: 'user', content: query },
+        { role: 'assistant', content: result.answer || '' }
+      );
+      history = history.slice(-8);
+      if (result.setup_required) {
+        const note = document.createElement('small');
+        note.className = 'unico-ai-footnote';
+        note.textContent = 'Web search is working. Full AI answers will be enabled when the website’s AI key is configured.';
+        messages.append(note);
+      }
+    } catch (error) {
+      loading.remove();
+      addMessage(error.message || 'I’m having a little trouble right now. Please try again.');
+    } finally {
+      busy = false;
+      input.disabled = false;
+      if (send) send.disabled = false;
+      input.focus();
+    }
   };
 
-  launch.addEventListener('click', () => { panel.hidden = false; input.focus(); });
+  launch.addEventListener('click', () => {
+    panel.hidden = false;
+    input.focus();
+  });
   close?.addEventListener('click', () => { panel.hidden = true; });
-  form.addEventListener('submit', e => { e.preventDefault(); submit(input.value); });
-  document.querySelectorAll('[data-ai-prompt]').forEach(button => button.addEventListener('click', () => submit(button.dataset.aiPrompt || '')));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit(input.value);
+  });
+  document.querySelectorAll('[data-ai-prompt]').forEach(button => {
+    button.addEventListener('click', () => submit(button.dataset.aiPrompt || ''));
+  });
 
   Promise.allSettled([
     fetch('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
@@ -161,6 +197,11 @@
       if (Array.isArray(data.products)) catalogue.push(...data.products);
     }
     const seen = new Set();
-    catalogue = catalogue.filter(p => p && p.id && !seen.has(p.id + '|' + String(p.price) + '|' + String(p.currency)) && seen.add(p.id + '|' + String(p.price) + '|' + String(p.currency)));
+    catalogue = catalogue.filter(product => {
+      const key = product?.id + '|' + String(product?.price) + '|' + String(product?.currency);
+      if (!product?.id || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }).catch(() => {});
 })();

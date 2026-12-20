@@ -4,6 +4,8 @@
 
 export const config = { maxDuration: 30 };
 
+const requestBuckets = new Map();
+
 const clean = (value, max = 500) =>
   typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -66,6 +68,17 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const forwarded = req.headers['x-forwarded-for'];
+  const clientIp = (Array.isArray(forwarded) ? forwarded[0] : String(forwarded || 'unknown')).split(',')[0].trim();
+  const now = Date.now();
+  const bucket = requestBuckets.get(clientIp) || { count: 0, start: now };
+  if (now - bucket.start > 60_000) { bucket.count = 0; bucket.start = now; }
+  bucket.count += 1;
+  requestBuckets.set(clientIp, bucket);
+  if (bucket.count > 20) {
+    return res.status(429).json({ error: 'You’ve sent quite a few questions. Please wait a minute and try again.' });
   }
 
   const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-8) : [];

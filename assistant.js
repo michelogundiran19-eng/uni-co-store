@@ -131,13 +131,20 @@
       addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
     } catch (error) {
       const detail = error.message || 'UNI-CO AI is temporarily unavailable.';
-      if (/AI answer service is not configured/i.test(detail)) {
-        addMessage('UNI-CO AI’s answer engine still needs its secure AI provider key connected. Product search and internet search can still work, but full question answering is not ready yet.', 'assistant', localItems, web?.results || []);
-      } else if (web?.answer || localItems.length) {
-        const fallback = [web?.answer || '', localItems.length ? 'I’ve also included matching UNI-CO listings below.' : ''].filter(Boolean).join('\n\n');
-        addMessage(fallback || detail, 'assistant', localItems, web?.results || []);
+      // Keep the assistant useful when a conversational model key is not configured.
+      // Public-web research is an honest fallback, not a claim that an LLM is connected.
+      let fallbackWeb = web;
+      if (!fallbackWeb && !localItems.length) {
+        try { fallbackWeb = await searchWeb(q); } catch { fallbackWeb = null; }
+      }
+      if (fallbackWeb?.answer || fallbackWeb?.results?.length || localItems.length) {
+        const note = /not connected to an AI provider|provider key|not configured/i.test(detail)
+          ? 'My full conversational engine is not connected yet, so I’m using public-web research and verified UNI-CO listings as a fallback.'
+          : '';
+        const fallback = [note, fallbackWeb?.answer || '', localItems.length ? 'Matching UNI-CO listings are included below.' : ''].filter(Boolean).join('\\n\\n');
+        addMessage(fallback || 'I found useful results. Please check the linked sources for the latest details.', 'assistant', localItems, fallbackWeb?.results || []);
       } else {
-        addMessage(detail, 'assistant');
+        addMessage('UNI-CO AI could not reach its answer or research service just now. Please try again shortly.', 'assistant');
       }
     }
   };

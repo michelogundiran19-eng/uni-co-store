@@ -258,3 +258,13 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .seller-auth-switch button{border:0;background:none;color:var(--gold2);font:700 11px var(--font);cursor:pointer}
 .seller-auth-card .seller-form-warning{font-size:10px;line-height:1.55;margin-top:14px}
 @media(max-width:520px){.seller-auth-card{padding:19px;margin:18px 0 6px}.seller-auth-card h3{font-size:23px}}
+
+/* Fast, familiar sign-in choices */
+.seller-auth-provider,.seller-magic-link{width:100%;min-height:44px;border:1px solid rgba(215,181,109,.32);border-radius:8px;background:rgba(255,255,255,.035);color:var(--text);font:600 12px var(--font);cursor:pointer}
+.seller-auth-provider{display:flex;align-items:center;justify-content:center;gap:10px}
+.seller-auth-provider span{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#fff;color:#4285f4;font:800 14px Arial}
+.seller-auth-provider:hover,.seller-magic-link:hover{border-color:var(--gold);background:rgba(215,181,109,.08)}
+.seller-auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px;margin:2px 0}
+.seller-auth-divider:before,.seller-auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.seller-magic-link{background:transparent;color:var(--gold2)}
+.seller-auth-provider:disabled,.seller-magic-link:disabled{opacity:.55;cursor:wait}

@@ -222,3 +222,20 @@ button:focus,button:focus-visible,a:focus-visible,input:focus-visible,select:foc
 button:active{filter:brightness(1.08)}
 select,option{background-color:#111110;color:#f4f0e7}
 ::selection{background:rgba(215,181,109,.32);color:#fff8e8}
+
+
+/* Consistent UNI-CO interaction states: avoid browser-default blue tap/focus flashes. */
+:where(button,a,input,select,textarea,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(button,a,[role="button"]):focus-visible{
+  outline:2px solid var(--gold2);
+  outline-offset:3px;
+}
+:where(input,select,textarea):focus-visible{
+  outline:1px solid var(--gold2);
+  outline-offset:2px;
+  border-color:var(--gold);
+}
+:where(button,a,[role="button"]):active{
+  -webkit-tap-highlight-color:transparent;
+}
+button:disabled{cursor:not-allowed;opacity:.58}

@@ -29,7 +29,54 @@
   };
 
   const companies = () => {
-    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">MEET THE SELLERS</span><h1>Explore companies</h1><p>Discover businesses participating in the UNI-CO marketplace.</p></section><section class="market-empty"><div class="market-empty-icon">◇</div><h2>Company directory is being connected</h2><p>Participating company profiles will appear here when their stores are published and connected. We do not display invented businesses.</p><a class="outline-btn" href="#/connect">Connect your company <span>→</span></a></section>';
+    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">MEET THE SELLERS</span><h1>Explore companies</h1><p>Discover businesses participating in the UNI-CO marketplace.</p></section><section class="company-directory"><label class="company-directory-search"><span>⌕</span><input id="companySearch" type="search" placeholder="Search stores or businesses..." aria-label="Search stores or businesses"></label><p class="company-directory-status" id="companyDirectoryStatus" role="status" aria-live="polite">Loading published stores…</p><div class="company-directory-grid" id="companyDirectoryGrid"></div></section>';
+    const grid = document.getElementById('companyDirectoryGrid');
+    const status = document.getElementById('companyDirectoryStatus');
+    const search = document.getElementById('companySearch');
+    let stores = [];
+    const renderStores = () => {
+      const term = search.value.trim().toLocaleLowerCase();
+      const visible = stores.filter(store =>
+        [store.name, store.description, store.country_code, store.slug]
+          .filter(Boolean).join(' ').toLocaleLowerCase().includes(term)
+      );
+      grid.replaceChildren();
+      visible.forEach(store => {
+        const card = document.createElement('article');
+        card.className = 'company-directory-card';
+        const mark = document.createElement('span');
+        mark.className = 'company-directory-mark';
+        mark.textContent = String(store.name || 'U').trim().slice(0, 1).toUpperCase();
+        const name = document.createElement('h2');
+        name.textContent = store.name || 'UNI-CO store';
+        const description = document.createElement('p');
+        description.textContent = store.description || 'A participating store on the UNI-CO marketplace.';
+        const meta = document.createElement('small');
+        const details = [store.country_code, store.default_currency].filter(Boolean);
+        meta.textContent = details.join(' · ') || 'Participating store';
+        const slug = document.createElement('span');
+        slug.className = 'company-directory-slug';
+        slug.textContent = 'uni-co.store/' + String(store.slug || '');
+        card.append(mark, name, description, meta, slug);
+        grid.append(card);
+      });
+      status.textContent = visible.length
+        ? visible.length + (visible.length === 1 ? ' published store' : ' published stores')
+        : stores.length
+          ? 'No stores match that search. Try another name.'
+          : 'No stores have been published yet. Once a seller publishes a store, it will appear here.';
+    };
+    search.addEventListener('input', renderStores);
+    fetch('/api/stores', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'The store directory is temporarily unavailable.');
+        stores = Array.isArray(data.stores) ? data.stores : [];
+        renderStores();
+      })
+      .catch(error => {
+        status.textContent = error.message || 'Could not load published stores. Please try again later.';
+      });
   };
 
   const connect = () => {

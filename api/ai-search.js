@@ -14,22 +14,21 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Enter a search query between 2 and 400 characters.' });
   }
 
+  // Tavily supports rate-limited keyless Search/Extract. Prefer a configured
+  // server-side key when present; otherwise use keyless mode without blocking setup.
   const apiKey = process.env.TAVILY_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({
-      error: 'Internet search is not configured yet. Add TAVILY_API_KEY to the Vercel project environment variables.'
-    });
-  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: apiKey
+        ? { 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json', 'X-Tavily-Access-Mode': 'keyless' },
       signal: controller.signal,
       body: JSON.stringify({
-        api_key: apiKey,
+        ...(apiKey ? { api_key: apiKey } : {}),
         query,
         search_depth: 'basic',
         topic: 'general',
@@ -58,6 +57,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       provider: 'Tavily',
+      access_mode: apiKey ? 'authenticated' : 'keyless',
       query,
       answer: typeof data.answer === 'string' ? data.answer.slice(0, 2500) : '',
       results

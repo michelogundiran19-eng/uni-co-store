@@ -93,7 +93,7 @@ The server-side endpoint automatically prefers authenticated Tavily access when 
 
 The answer endpoint now uses a strict free-first policy:
 - Gemini is the only AI model provider called by default.
-- The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL` only to a model that the selected Google AI Studio project shows as eligible for its free tier.
+- The default model is `gemini-3.8-flash`; set `GEMINI_MODEL` only to a model that the selected Google AI Studio project shows as eligible for its free tier.
 - Configure `GEMINI_API_KEY` only as an encrypted server-side Vercel environment variable. Never paste it into chat, browser code, HTML or GitHub.
 - OpenAI and Anthropic keys are ignored unless `UNICO_AI_ALLOW_PAID_PROVIDERS=true` is explicitly set by an authorised project administrator. That switch may cause charges and must remain unset for the current free-only plan.
 - When paid providers are explicitly enabled and multiple provider keys are present, the endpoint can consult multiple models and return one synthesised answer. No paid provider is contacted in the default configuration.

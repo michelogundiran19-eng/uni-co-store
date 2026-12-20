@@ -213,3 +213,41 @@ body.bag-open{overflow:hidden}
 .unico-ai-web-result a{display:block;color:var(--gold2);font-size:11px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 .unico-ai-web-result a:hover{text-decoration:underline}
 .unico-ai-form button:disabled,.unico-ai-form input:disabled{opacity:.55;cursor:wait}
+
+
+/* UNI-CO interaction polish: remove browser-blue tap/focus flashes.
+   Keep keyboard focus discreetly visible in the approved gold palette. */
+:where(button, a, input, select, textarea, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  accent-color: var(--gold);
+}
+:where(button, a, input, select, textarea, [role="button"]):focus {
+  outline: none;
+  box-shadow: none;
+}
+:where(button, a, input, select, textarea, [role="button"]):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+:where(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 1px solid rgba(215,181,109,.55);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px rgba(215,181,109,.08);
+}
+:where(button, [role="button"]):active {
+  filter: brightness(.96);
+  background-color: transparent;
+}
+:where(input, select, textarea) {
+  caret-color: var(--gold2);
+}
+:where(input, select, textarea):focus,
+.unico-ai-form input:focus {
+  border-color: rgba(215,181,109,.55);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(215,181,109,.07);
+}
+::selection {
+  background: rgba(215,181,109,.28);
+  color: var(--text);
+}

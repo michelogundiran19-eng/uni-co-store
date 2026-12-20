@@ -233,7 +233,7 @@
   $('createStoreForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.submitter;button.disabled=true;
     try{
-      const data=await api('/api/create-store',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
+      const data=await api('/api/stores',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
       $('createStoreForm').reset();await refreshDashboard();showToast('Store created. It is private until publishing is enabled.');
     }catch(err){showToast(err.message);}
     finally{button.disabled=false;}

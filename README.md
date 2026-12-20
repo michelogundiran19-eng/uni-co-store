@@ -77,7 +77,7 @@ The feed adapter only imports display data. It does not claim to reserve invento
 
 ## UNI-CO AI assistant
 
-UNI-CO AI combines the live UNI-CO catalogue with public web research. It searches the web, compares source material, and uses an AI model to prepare one concise, friendly answer with clickable sources. Follow-up context is kept in the open chat session; it is not saved as a permanent user profile.
+UNI-CO AI combines the live UNI-CO catalogue with public web research through one serverless endpoint (`/api/ai-search`). It searches the web, compares source material, and uses an AI model to prepare one concise, friendly answer with clickable sources. The unified endpoint avoids adding another serverless function to the Vercel Hobby deployment. Follow-up context is kept in the open chat session; it is not saved as a permanent user profile.
 
 ### Required server settings
 

@@ -49,12 +49,15 @@
         <h3 id="sellerAuthTitle">Sign in</h3>
         <p class="seller-auth-subtitle" id="sellerAuthSubtitle">Enter your details to access your seller account.</p>
         <form id="sellerAuthForm" class="seller-auth-form">
+          <button type="button" id="sellerGoogleSignIn" class="seller-auth-provider"><span aria-hidden="true">G</span> Continue with Google</button>
+          <div class="seller-auth-divider"><span>or use email</span></div>
           <label>Email address<input id="sellerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
           <label>Password
             <span class="seller-password-wrap"><input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required><button type="button" id="sellerPasswordToggle" class="seller-password-toggle" aria-label="Show password">Show</button></span>
           </label>
           <button type="button" id="sellerForgotPassword" class="seller-text-link">Forgot password?</button>
           <button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Sign in</button>
+          <button type="button" id="sellerMagicLink" class="seller-magic-link">Email me a sign-in link</button>
         </form>
         <p class="seller-auth-switch" id="sellerAuthSwitch">New to UNI-CO? <button type="button" data-auth="signup">Create an account</button></p>
         <p class="seller-form-warning" id="sellerAuthMessage" role="status" aria-live="polite">Your account is protected. Never share your password or verification codes.</p>

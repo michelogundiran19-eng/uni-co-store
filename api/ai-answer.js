@@ -52,7 +52,7 @@ export default async function handler(req, res) {
       .flatMap(item => Array.isArray(item.content) ? item.content : [])
       .filter(part => part.type === 'output_text' && typeof part.text === 'string')
       .map(part => part.text)
-      .join('\\n')
+      .join('\n')
       .trim();
     if (!answer) return res.status(502).json({ error: 'UNI-CO AI returned an empty answer. Please try again.' });
     return res.status(200).json({ answer, provider: 'openai', model: 'gpt-4.1-mini' });

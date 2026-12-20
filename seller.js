@@ -2,7 +2,8 @@
 (() => {
   const overlay=document.getElementById('sellerOverlay');
   if(!overlay)return;
-  let config=null, accessToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
+  let config=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
+  const SESSION_KEY='unico-seller-session';
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};
   const authHeaders=()=>({Authorization:'Bearer '+accessToken,Accept:'application/json'});
@@ -13,7 +14,43 @@
     if(!r.ok)throw new Error(data.error||'Supabase connection is not configured.');
     config=data;return config;
   }
-  function open(){overlay.hidden=false;document.body.style.overflow='hidden';if(!accessToken)getConfig().catch(e=>message('sellerAuthMessage',e.message));}
+  function saveSession(data){
+    accessToken=data.access_token||accessToken;
+    refreshToken=data.refresh_token||refreshToken;
+    if(accessToken&&refreshToken){
+      const expiresAt=Date.now()+(Number(data.expires_in)||3600)*1000;
+      try{localStorage.setItem(SESSION_KEY,JSON.stringify({access_token:accessToken,refresh_token:refreshToken,expires_at:expiresAt}));}catch{}
+    }
+  }
+  function clearSession(){
+    accessToken=null;refreshToken=null;
+    try{localStorage.removeItem(SESSION_KEY);}catch{}
+  }
+  async function refreshSession(){
+    if(!refreshToken)return false;
+    const c=await getConfig();
+    const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||!data.access_token){clearSession();return false;}
+    saveSession(data);return true;
+  }
+  async function restoreSession(){
+    try{
+      const raw=localStorage.getItem(SESSION_KEY);
+      if(raw){
+        const saved=JSON.parse(raw);
+        accessToken=saved.access_token||null;refreshToken=saved.refresh_token||null;
+        if(!accessToken||!refreshToken){clearSession();return;}
+        if(Number(saved.expires_at)<Date.now()+60000&&!await refreshSession()){return;}
+        if(accessToken){$('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;$('sellerSignedIn').textContent='Signed in';}
+      }
+    }catch{clearSession();}
+  }
+  function open(){
+    overlay.hidden=false;document.body.style.overflow='hidden';
+    getConfig().catch(e=>message('sellerAuthMessage',e.message));
+    if(accessToken){$('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;refreshDashboard().catch(e=>showToast(e.message));}
+  }
   function close(){overlay.hidden=true;document.body.style.overflow='';}
   const sellerStart=$('sellerStart');
   if(sellerStart) sellerStart.addEventListener('click',open);
@@ -41,6 +78,29 @@
     $('sellerPassword').type=show?'text':'password';
     $('sellerPasswordToggle').textContent=show?'Hide':'Show';
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
+  });
+  $('sellerGoogleSignIn').addEventListener('click',async()=>{
+    const button=$('sellerGoogleSignIn');button.disabled=true;
+    try{
+      const c=await getConfig();
+      const url=new URL(c.url.replace(/\\/$/,'')+'/auth/v1/authorize');
+      url.searchParams.set('provider','google');
+      url.searchParams.set('redirect_to',window.location.origin+window.location.pathname);
+      window.location.assign(url.toString());
+    }catch(err){message('sellerAuthMessage',err.message);button.disabled=false;}
+  });
+  $('sellerMagicLink').addEventListener('click',async()=>{
+    const email=$('sellerEmail').value.trim();
+    if(!email){message('sellerAuthMessage','Enter your email address first.');$('sellerEmail').focus();return;}
+    const button=$('sellerMagicLink');button.disabled=true;
+    try{
+      const c=await getConfig();
+      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,email_redirect_to:window.location.origin+window.location.pathname})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
+      message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
+    }catch(err){message('sellerAuthMessage',err.message);}
+    finally{button.disabled=false;}
   });
   $('sellerForgotPassword').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
@@ -71,14 +131,32 @@
         throw new Error(detail);
       }
       if(!data.access_token){message('sellerAuthMessage','Account created. Check your email for the confirmation link, then return here to sign in.');return;}
-      accessToken=data.access_token;
+      saveSession(data);
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
       $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
       await refreshDashboard();
     }catch(err){message('sellerAuthMessage',err.message);}
     finally{$('sellerAuthSubmit').disabled=false;}
   });
-  $('sellerSignOut').addEventListener('click',()=>{accessToken=null;ownedStores=[];ownedProducts=[];$('sellerDashboard').hidden=true;$('sellerAuth').hidden=false;message('sellerAuthMessage','You have signed out.');});
+  $('sellerSignOut').addEventListener('click',async()=>{
+    const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];
+    $('sellerDashboard').hidden=true;$('sellerAuth').hidden=false;
+    try{const c=await getConfig();await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}});}catch{}
+    message('sellerAuthMessage','You have signed out.');
+  });
+  (async()=>{
+    const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+    const oauthAccess=hash.get('access_token');
+    const oauthRefresh=hash.get('refresh_token');
+    if(oauthAccess&&oauthRefresh){
+      saveSession({access_token:oauthAccess,refresh_token:oauthRefresh,expires_in:Number(hash.get('expires_in'))||3600});
+      history.replaceState(null,'',window.location.pathname+window.location.search);
+      $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
+      try{await refreshDashboard();}catch(err){showToast(err.message);}
+      return;
+    }
+    await restoreSession();
+  })();
 
   async function api(path,options={}){
     const r=await fetch(path,{...options,headers:{...authHeaders(),'Content-Type':'application/json',...(options.headers||{})}});

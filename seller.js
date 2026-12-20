@@ -31,7 +31,7 @@
   async function refreshSession(){
     if(!refreshToken)return false;
     const c=await getConfig();
-    const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
+    const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
     const data=await r.json().catch(()=>({}));
     if(!r.ok||!data.access_token){clearSession();return false;}
     saveSession(data);return true;
@@ -85,7 +85,7 @@
     const button=$('sellerGoogleSignIn');button.disabled=true;
     try{
       const c=await getConfig();
-      const url=new URL(c.url.replace(/\\/$/,'')+'/auth/v1/authorize');
+      const url=new URL(c.url.replace(/\/$/,'')+'/auth/v1/authorize');
       url.searchParams.set('provider','google');
       url.searchParams.set('redirect_to',SITE_URL);
       window.location.assign(url.toString());
@@ -97,7 +97,7 @@
     const button=$('sellerMagicLink');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
       message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
@@ -112,7 +112,7 @@
     const button=$('sellerResendConfirmation');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
         const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
@@ -130,7 +130,7 @@
     $('sellerForgotPassword').disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
       message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
@@ -165,7 +165,7 @@
   $('sellerSignOut').addEventListener('click',async()=>{
     const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];
     $('sellerDashboard').hidden=true;$('sellerAuth').hidden=false;
-    try{const c=await getConfig();await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}});}catch{}
+    try{const c=await getConfig();await fetch(c.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}});}catch{}
     message('sellerAuthMessage','You have signed out.');
   });
   (async()=>{

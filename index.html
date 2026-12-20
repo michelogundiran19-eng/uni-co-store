@@ -44,14 +44,20 @@
       <div class="eyebrow">UNI-CO SELLER WORKSPACE</div>
       <h2>Manage your stores</h2>
       <p class="seller-form-intro">Sign in to create a store, publish products and request placement in other participating stores.</p>
-      <div id="sellerAuth">
-        <div class="seller-auth-tabs"><button type="button" class="seller-tab active" data-auth="login">Sign in</button><button type="button" class="seller-tab" data-auth="signup">Create account</button></div>
-        <form id="sellerAuthForm">
-          <label>Email<input id="sellerEmail" type="email" autocomplete="email" required></label>
-          <label>Password<input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+      <div id="sellerAuth" class="seller-auth-card">
+        <div class="seller-auth-brand"><span class="brand-mark">U</span><span>Welcome to UNI-CO STORE</span></div>
+        <h3 id="sellerAuthTitle">Sign in</h3>
+        <p class="seller-auth-subtitle" id="sellerAuthSubtitle">Enter your details to access your seller account.</p>
+        <form id="sellerAuthForm" class="seller-auth-form">
+          <label>Email address<input id="sellerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password
+            <span class="seller-password-wrap"><input id="sellerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required><button type="button" id="sellerPasswordToggle" class="seller-password-toggle" aria-label="Show password">Show</button></span>
+          </label>
+          <button type="button" id="sellerForgotPassword" class="seller-text-link">Forgot password?</button>
           <button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Sign in</button>
         </form>
-        <p class="seller-form-warning" id="sellerAuthMessage" role="status">Your account is secured by Supabase Auth. Never share your password or verification codes.</p>
+        <p class="seller-auth-switch" id="sellerAuthSwitch">New to UNI-CO? <button type="button" data-auth="signup">Create an account</button></p>
+        <p class="seller-form-warning" id="sellerAuthMessage" role="status" aria-live="polite">Your account is protected. Never share your password or verification codes.</p>
       </div>
       <div id="sellerDashboard" hidden>
         <div class="seller-dashboard-head"><span id="sellerSignedIn"></span><button type="button" id="sellerSignOut" class="seller-secondary">Sign out</button></div>

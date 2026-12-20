@@ -48,7 +48,12 @@ export default async function handler(req, res) {
       console.error('UNI-CO AI provider error:', response.status);
       return res.status(502).json({ error: 'UNI-CO AI could not complete that answer right now. Please try again.' });
     }
-    const answer = typeof data.output_text === 'string' ? data.output_text.trim() : '';
+    const answer = (Array.isArray(data.output) ? data.output : [])
+      .flatMap(item => Array.isArray(item.content) ? item.content : [])
+      .filter(part => part.type === 'output_text' && typeof part.text === 'string')
+      .map(part => part.text)
+      .join('\\n')
+      .trim();
     if (!answer) return res.status(502).json({ error: 'UNI-CO AI returned an empty answer. Please try again.' });
     return res.status(200).json({ answer, provider: 'openai', model: 'gpt-4.1-mini' });
   } catch (error) {

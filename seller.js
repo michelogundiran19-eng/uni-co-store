@@ -144,7 +144,7 @@
       if(!r.ok){
         const detail=data.msg||data.message||data.error_description||'Authentication failed. Check your details and try again.';
         if(r.status===429||/over_email_send_rate_limit|email rate limit|only request this after/i.test(String(detail))){
-          message('sellerAuthMessage','Too many confirmation emails were requested. Please check your inbox and spam folder first. If no email arrived, wait at least 60 seconds before trying again.');
+          message('sellerAuthMessage','Supabase has temporarily rate-limited confirmation emails. Check your inbox and spam folder for the existing link, and avoid repeated signup attempts. If no email arrives, the site owner needs to configure a reliable custom SMTP provider in Supabase Auth before retrying. If you already created an account, switch to Sign in.');
           return;
         }
         throw new Error(detail);

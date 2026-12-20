@@ -82,14 +82,9 @@
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
   });
   $('sellerGoogleSignIn').addEventListener('click',async()=>{
-    const button=$('sellerGoogleSignIn');button.disabled=true;
-    try{
-      const c=await getConfig();
-      const url=new URL(c.url.replace(/\/$/,'')+'/auth/v1/authorize');
-      url.searchParams.set('provider','google');
-      url.searchParams.set('redirect_to',SITE_URL);
-      window.location.assign(url.toString());
-    }catch(err){message('sellerAuthMessage',err.message);button.disabled=false;}
+    // Supabase currently reports "Unsupported provider: provider is not enabled".
+    // Do not send users to a raw JSON error page while Google OAuth is unconfigured.
+    message('sellerAuthMessage','Google sign-in is not enabled for UNI-CO yet. Please use email and password for now. Google sign-in will become available after the Google OAuth client is configured in Supabase Auth.');
   });
   $('sellerMagicLink').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
@@ -180,6 +175,12 @@
       return;
     }
     await restoreSession();
+    if(accessToken){
+      $('sellerAuth').hidden=true;
+      $('sellerDashboard').hidden=false;
+      try{await refreshDashboard();$('sellerSignedIn').textContent='Your seller workspace';}
+      catch(err){showToast(err.message);message('sellerProductMessage','Your session is active, but the dashboard could not load: '+err.message);}
+    }
   })();
 
   async function api(path,options={}){

@@ -21,13 +21,40 @@
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 
-  document.querySelectorAll('.seller-tab').forEach(tab=>tab.addEventListener('click',()=>{
-    authMode=tab.dataset.auth;
-    document.querySelectorAll('.seller-tab').forEach(t=>t.classList.toggle('active',t===tab));
-    $('sellerAuthSubmit').textContent=authMode==='login'?'Sign in':'Create account';
-    $('sellerPassword').autocomplete=authMode==='login'?'current-password':'new-password';
-    message('sellerAuthMessage',authMode==='signup'?'Use an email address you can access. Email confirmation may be required.':'Sign in with your UNI-CO seller account.');
-  }));
+  function setAuthMode(mode){
+    authMode=mode;
+    const signup=mode==='signup';
+    $('sellerAuthTitle').textContent=signup?'Create your account':'Sign in';
+    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Enter your details to access your seller account.';
+    $('sellerAuthSubmit').textContent=signup?'Create account':'Sign in';
+    $('sellerPassword').autocomplete=signup?'new-password':'current-password';
+    $('sellerForgotPassword').hidden=signup;
+    $('sellerAuthSwitch').replaceChildren();
+    const lead=document.createTextNode(signup?'Already have an account? ':'New to UNI-CO? ');
+    const link=document.createElement('button');link.type='button';link.dataset.auth=signup?'login':'signup';link.textContent=signup?'Sign in':'Create an account';
+    $('sellerAuthSwitch').append(lead,link);
+    message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Welcome back. Sign in to continue.');
+  }
+  $('sellerAuthSwitch').addEventListener('click',e=>{if(e.target.matches('[data-auth]'))setAuthMode(e.target.dataset.auth);});
+  $('sellerPasswordToggle').addEventListener('click',()=>{
+    const show=$('sellerPassword').type==='password';
+    $('sellerPassword').type=show?'text':'password';
+    $('sellerPasswordToggle').textContent=show?'Hide':'Show';
+    $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
+  });
+  $('sellerForgotPassword').addEventListener('click',async()=>{
+    const email=$('sellerEmail').value.trim();
+    if(!email){message('sellerAuthMessage','Enter your email address first, then tap Forgot password again.');$('sellerEmail').focus();return;}
+    $('sellerForgotPassword').disabled=true;
+    try{
+      const c=await getConfig();
+      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/recover',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,redirect_to:window.location.origin})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
+      message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
+    }catch(err){message('sellerAuthMessage',err.message);}
+    finally{$('sellerForgotPassword').disabled=false;}
+  });
   $('sellerAuthForm').addEventListener('submit',async e=>{
     e.preventDefault();$('sellerAuthSubmit').disabled=true;
     try{

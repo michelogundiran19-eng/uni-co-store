@@ -110,7 +110,7 @@
 
   const askAssistant = async query => {
     const matches = getMatches(query);
-    const response = await fetch('/api/ai-chat', {
+    const response = await fetch('/api/ai-search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({

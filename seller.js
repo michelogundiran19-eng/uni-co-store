@@ -17,6 +17,8 @@
   function close(){overlay.hidden=true;document.body.style.overflow='';}
   const sellerStart=$('sellerStart');
   if(sellerStart) sellerStart.addEventListener('click',open);
+  const sellerStartHero=$('sellerStartHero');
+  if(sellerStartHero) sellerStartHero.addEventListener('click',open);
   $('sellerClose').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});

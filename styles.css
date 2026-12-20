@@ -213,3 +213,12 @@ body.bag-open{overflow:hidden}
 .unico-ai-web-result a{display:block;color:var(--gold2);font-size:11px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 .unico-ai-web-result a:hover{text-decoration:underline}
 .unico-ai-form button:disabled,.unico-ai-form input:disabled{opacity:.55;cursor:wait}
+
+
+/* UNI-CO interaction polish: keep browser focus and tap states on-brand, never blue. */
+:root{color-scheme:dark;accent-color:#d7b56d}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(215,181,109,.85);outline-offset:3px;box-shadow:0 0 0 3px rgba(215,181,109,.12)}
+button:active{filter:brightness(1.08)}
+select,option{background-color:#111110;color:#f4f0e7}
+::selection{background:rgba(215,181,109,.32);color:#fff8e8}

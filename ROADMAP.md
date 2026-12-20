@@ -1,58 +1,82 @@
 # UNI-CO STORE implementation roadmap
 
-## Verified baseline
+## Verified current baseline — 20 December 2026
 
-The repository contains a lightweight static HTML/CSS/JavaScript storefront and a same-origin serverless catalogue endpoint. The latest Vercel production deployment is marked READY.
+The live project is a lightweight, responsive 2D marketplace hosted on Vercel and backed by an ACTIVE_HEALTHY Supabase project.
 
-Implemented frontend capabilities:
-- Responsive black-and-gold storefront.
-- Category filtering, search and price sorting.
-- Live-catalogue client that does not invent demo products.
-- Read-only `/api/products` endpoint that queries Supabase when configured.
-- Catalogue transformation for authorized cross-store placements, preserving the original product ID, seller, price and inventory.
+Verified:
+- The latest production deployment is READY and serves the public website.
+- The production website's Supabase-backed read-only endpoints respond successfully.
+- The Supabase project is active in the Mumbai region.
+- Marketplace migrations are applied through the multi-store distribution and RLS policy fixes.
+- Core tables have row-level security enabled.
+- Current published store count: 0.
+- Current product count: 0.
+- The Companies page is being upgraded to display real published stores from the existing directory API.
+- The project has no configured OpenAI API key. The conversational AI answer endpoint therefore cannot provide model-generated answers until a server-side provider key is configured.
+- Public web search uses the existing server-side Tavily integration in keyless mode unless a Tavily key is configured.
+- Supabase Auth's leaked-password protection is currently disabled and should be enabled before public account growth.
+
+## Implemented capabilities
+
+- Responsive black-and-gold glass-inspired marketplace shell.
+- Home, Discover, Companies, Connect a store, Global Cart, Seller Dashboard, Account and UNI-CO AI routes.
+- Product search, filtering and price sorting.
+- Public read-only catalogue endpoint backed by Supabase.
+- Public read-only published-store directory endpoint.
+- Seller authentication UI and seller workspace for store creation and product publishing.
+- Explicit seller approval workflow for cross-store product placement.
+- Original seller remains the source of truth for product ownership, price and stock.
 - Initial SQL schema and row-level security for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
-- Store creator is assigned the owner role automatically by the migration.
+- Public web search endpoint for UNI-CO AI.
+- Black-and-gold mobile interaction and focus styling.
 
-## Current blockers
+## Current production blockers
 
-No Supabase project is present in the connected account, and the Vercel project currently has no environment variables. The catalogue therefore cannot load real products yet. Database provisioning and migration application are the immediate prerequisites.
-
-The current frontend is not a production marketplace. Accounts, seller publishing, cart/checkout, payment collection, wallets, payouts, messaging, delivery tracking, refunds and live AI actions are not yet connected.
+- No stores or products have been published yet, so the public catalogue and company directory are correctly empty.
+- Google OAuth and email-link sign-in depend on provider and email settings in Supabase Auth; verify those settings and test the full confirmation/callback flow.
+- Enable Supabase leaked-password protection before onboarding a wider public audience.
+- Add a server-side OpenAI-compatible provider key only if model-generated conversational AI answers are required. Never expose provider keys in browser code.
+- Checkout, payment collection, wallet balances, payouts, partner order placement, private messaging, delivery tracking, refunds and live AI actions are not production-ready.
+- Do not accept real payment details, identity documents or sensitive customer data until the corresponding feature has been implemented, secured and tested.
 
 ## Delivery stages
 
-### Stage 1 — Database and authentication
-- Provision Supabase in the user's chosen organization and region.
-- Apply and review migrations.
-- Configure authentication providers and redirect URLs.
-- Add the project URL and public anon/publishable key to Vercel.
-- Add automated RLS and integration tests.
-- Implement secure account recovery and role-based authorization.
+### Stage 1 — Authentication and release hardening
+- Verify email/password registration, confirmation, sign-in, sign-out, password recovery and session refresh.
+- Configure and test Google OAuth redirect URLs and email delivery.
+- Enable leaked-password protection.
+- Add account recovery and abuse/rate-limit controls.
+- Add automated authentication and row-level security tests.
 
 ### Stage 2 — Marketplace core
-- Seller/store ownership and store management.
-- Shared product catalogue and inventory.
-- Explicit cross-store listing grants referencing the original product.
-- Product images, search, filters, product detail pages and seller profiles.
-- Cart grouped by original seller and package.
-- Seller publishing through authenticated server-side operations.
+- Complete customer and seller account experiences.
+- Build store profiles, public company directory and product detail pages.
+- Add image uploads using controlled storage policies.
+- Add robust product search, categories, filters and seller profiles.
+- Complete cart grouping by original seller and package.
+- Preserve explicit approval for all cross-store product placements.
+- Add inventory reservation and server-authoritative seller publishing.
 
 ### Stage 3 — Orders, payments and delivery
-- Server-authoritative checkout and order splitting.
+- Implement server-authoritative checkout and order splitting.
 - Verify payment-provider availability country by country.
-- Signed webhooks, idempotency, reconciliation and refunds.
-- Delivery quotes, tracking, dispute workflows and buyer/seller cost agreement.
-- Shared delivery cost proposal defaults to 50/50; both parties must accept before confirmation.
-- No simulated real balances or payouts.
+- Add signed webhooks, idempotency, reconciliation and refunds.
+- Add delivery quotes, tracking, dispute workflows and buyer/seller cost agreement.
+- Propose a 50/50 delivery split by default, but require both parties to accept the final split.
+- Never simulate real balances or payouts.
 
-### Stage 4 — Connect and UNI-CO AI
-- Private buyer/seller messaging with access controls.
-- AI search grounded in live marketplace data.
-- Permission-scoped tools and explicit confirmation for consequential actions.
-- Audit trail, abuse controls and prompt-injection protections.
+### Stage 4 — Messaging and UNI-CO AI
+- Implement private buyer/seller messaging with strict access controls.
+- Ground AI shopping answers in live marketplace data and cited public web sources.
+- Use permission-scoped AI tools and require confirmation for consequential actions.
+- Add audit trails, rate limits, abuse controls and prompt-injection protections.
 
 ### Stage 5 — International readiness
-- Localisation, supported currencies, tax/shipping rules, accessibility, privacy/legal review, load/security testing, monitoring and incident response.
+- Add localisation, supported currencies, tax and shipping rules.
+- Complete accessibility, privacy and legal review.
+- Run load, integration, security and recovery testing.
+- Add monitoring, alerting, backups and incident response procedures.
 
 ## Business rules to preserve
 

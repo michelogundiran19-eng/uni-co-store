@@ -73,3 +73,16 @@ Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appr
 The remote HTTPS feed must return a JSON object containing a `products` array (or a JSON array directly). Each product needs a stable `id` or `sku`, `name` or `title`, numeric `price`, ISO 4217 `currency`, HTTPS `image_url` and HTTPS `url`. Optional fields include `description`, `category`, `stock_quantity` and `in_stock`. Invalid or incomplete items are omitted. The feed URL must be provided by the retailer/authorized seller; do not scrape public storefront pages.
 
 The feed adapter only imports display data. It does not claim to reserve inventory, accept payment, create a partner order, or provide partner delivery tracking. Those functions require a separate approved order API integration.
+
+## UNI-CO AI model connection
+
+The floating UNI-CO AI assistant calls the same-origin server endpoint `/api/unico-ai`. The browser does not receive the model provider secret.
+
+To enable full AI conversations, add these environment variables in the Vercel project:
+
+- `OPENAI_API_KEY` — required, server-side secret. Never add this to frontend JavaScript or commit it to Git.
+- `OPENAI_MODEL` — optional; defaults to `gpt-4.1-mini`.
+
+Redeploy after setting the variables. If the key is not configured, the assistant keeps its basic catalogue-only search and clearly reports that full AI chat is not connected. The endpoint validates input, limits request size, applies a basic per-instance rate limit, sends only the recent conversation and a limited catalogue summary to the model, and does not enable order, payment, wallet, account, or seller-management actions.
+
+The in-memory rate limit is a basic abuse guard, not a substitute for a durable shared rate limiter on a high-traffic production deployment. Review provider usage, privacy disclosures, applicable age-appropriate safeguards, and production monitoring before public launch.

@@ -15,7 +15,8 @@
   }
   function open(){overlay.hidden=false;document.body.style.overflow='hidden';if(!accessToken)getConfig().catch(e=>message('sellerAuthMessage',e.message));}
   function close(){overlay.hidden=true;document.body.style.overflow='';}
-  $('sellerStart').addEventListener('click',open);
+  const sellerStart=$('sellerStart');
+  if(sellerStart) sellerStart.addEventListener('click',open);
   $('sellerClose').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});

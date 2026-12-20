@@ -15,11 +15,13 @@ export default async function handler(req, res) {
   const slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   const countryCode = String(body.countryCode || '').trim().toUpperCase();
   const currency = String(body.currency || '').trim().toUpperCase();
+  const storeType = String(body.storeType || 'individual').trim().toLowerCase();
   if (name.length < 2 || name.length > 80 || slug.length < 3 || slug.length > 50) {
     return res.status(400).json({ error: 'Enter a store name and a unique 3–50 character web address.' });
   }
   if (!/^[A-Z]{2}$/.test(countryCode)) return res.status(400).json({ error: 'Enter your country as a valid two-letter country code, such as NG, GH, GB or US.' });
   if (!/^[A-Z]{3}$/.test(currency)) return res.status(400).json({ error: 'Enter a valid three-letter currency code, such as NGN, GHS, GBP or USD.' });
+  if (!['individual', 'business'].includes(storeType)) return res.status(400).json({ error: 'Choose individual seller or business/company.' });
 
   try {
     const auth = await fetch(base + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + token } });
@@ -34,6 +36,7 @@ export default async function handler(req, res) {
         description: String(body.description || '').slice(0, 1000),
         country_code: countryCode,
         default_currency: currency,
+        store_type: storeType,
         created_by: user.id,
         is_published: false
       })

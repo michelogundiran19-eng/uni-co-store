@@ -14,13 +14,62 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#" aria-label="UNI-CO STORE home"><span class="brand-mark">U</span><span>UNI-CO <small>STORE</small></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="active" href="#stores">Stores</a>
+      <a href="#products">Products</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
     <div class="header-actions">
-      <button class="icon-btn search-toggle" aria-label="Focus search">⌕</button>
+      <button class="icon-btn search-toggle" aria-label="Focus product search">⌕</button>
+      <button class="header-open-store" id="sellerStart" type="button">Open a store</button>
       <button class="cart-btn" id="cartBtn" type="button" aria-label="Shopping cart">Cart</button>
     </div>
   </header>
 
 <main>
+    <section class="marketplace-hero">
+      <div class="marketplace-hero-copy">
+        <div class="eyebrow"><i></i> THE WORLDWIDE MARKETPLACE</div>
+        <h1>One marketplace.<br><em>Every kind of seller.</em></h1>
+        <p>Shop independent sellers, growing businesses and established companies — all together in one place.</p>
+        <div class="marketplace-hero-actions">
+          <a class="primary-btn" href="#stores">Explore stores <span>↗</span></a>
+          <button class="outline-btn" id="heroOpenStore" type="button">Start selling <span>↗</span></button>
+        </div>
+        <div class="marketplace-trust-points"><span>✦ Independent sellers welcome</span><span>✦ Business stores welcome</span><span>✦ One global shopping experience</span></div>
+      </div>
+      <div class="marketplace-hero-art" aria-hidden="true">
+        <div class="marketplace-orbit orbit-a"></div><div class="marketplace-orbit orbit-b"></div>
+        <div class="marketplace-glass-card"><span class="eyebrow">UNI-CO GLOBAL MARKETPLACE</span><div class="marketplace-glass-title">SHOP<br><em>WITHOUT</em><br>BOUNDARIES.</div><div class="marketplace-glass-foot"><span>INDIVIDUAL SELLERS</span><b>+</b><span>GLOBAL COMPANIES</span></div></div>
+        <div class="marketplace-float marketplace-float-one"><b>01</b><span>Independent stores</span></div>
+        <div class="marketplace-float marketplace-float-two"><b>02</b><span>Business storefronts</span></div>
+      </div>
+    </section>
+
+    <section class="store-directory-section" id="stores">
+      <div class="section-heading store-directory-heading">
+        <div><div class="eyebrow">MEET THE SELLERS</div><h2>Explore stores</h2><p class="muted">Discover independent shops and established businesses from around the world.</p></div>
+        <div class="store-directory-tools"><label class="search-box"><span>⌕</span><input id="storeDirectorySearch" type="search" placeholder="Search stores or countries..." aria-label="Search stores"></label></div>
+      </div>
+      <div class="store-type-pills" aria-label="Store types">
+        <button type="button" class="store-type-filter active" data-store-filter="all">All stores</button>
+        <button type="button" class="store-type-filter" data-store-filter="individual">Independent sellers</button>
+        <button type="button" class="store-type-filter" data-store-filter="business">Companies</button>
+      </div>
+      <div class="store-directory-grid" id="storeDirectoryGrid" aria-live="polite"></div>
+      <p class="store-directory-empty" id="storeDirectoryEmpty">Stores will appear here when sellers publish their storefronts.</p>
+      <div class="store-directory-footer"><span id="storeDirectoryCount">Loading stores…</span><button class="outline-btn" id="directoryOpenStore" type="button">Create your store <span>↗</span></button></div>
+    </section>
+
+    <section class="marketplace-how" id="how-it-works">
+      <div class="eyebrow">SIMPLE FOR EVERYONE</div><h2>One place to shop.<br><em>Many stores to discover.</em></h2>
+      <div class="marketplace-how-grid">
+        <article><span>01</span><h3>Find your store</h3><p>Explore independent sellers and established companies by name, country or category.</p></article>
+        <article><span>02</span><h3>Shop across stores</h3><p>Add products from different participating stores to your UNI-CO Global Cart.</p></article>
+        <article><span>03</span><h3>Follow each delivery</h3><p>Orders remain with their original sellers while delivery updates are brought together.</p></article>
+      </div>
+    </section>
+
     <section class="section products-section" id="products">
       <div class="section-heading product-heading">
         <div><div class="eyebrow">THE UNI-CO CATALOGUE</div><h1>Discover products</h1><p class="muted">A mixed collection of products, all in one place.</p></div>
@@ -59,6 +108,8 @@
           <div id="sellerOwnedStores" class="seller-owned-stores"></div>
           <form id="createStoreForm" class="seller-inline-form">
             <h4>Create a store</h4>
+            <label>What kind of store are you opening?<select id="newStoreType" required><option value="individual">Individual seller / personal shop</option><option value="business">Business / established company</option></select></label>
+            <p class="seller-form-hint">Both store types can join the marketplace. Business verification is reviewed separately; nobody can award themselves a verified badge.</p>
             <label>Store name<input id="newStoreName" maxlength="80" required placeholder="Your company or shop name"></label>
             <label>Store web address<input id="newStoreSlug" maxlength="50" required placeholder="your-store-name"></label>
             <label>Short description<textarea id="newStoreDescription" maxlength="1000" rows="2"></textarea></label>
@@ -105,6 +156,7 @@
   <script src="app.js"></script>
   <script src="seller.js"></script>
   <script src="global-stores.js"></script>
+  <script src="store-directory.js"></script>
   <script src="assistant.js"></script>
 </body>
 </html>

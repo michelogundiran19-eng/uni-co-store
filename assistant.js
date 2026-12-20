@@ -1,4 +1,4 @@
-/* UNI-CO AI: marketplace catalogue + public internet research. */
+/* UNI-CO AI: friendly, simple marketplace help + public internet research. */
 (() => {
   const launch = document.getElementById('unicoAiLaunch');
   const panel = document.getElementById('unicoAiPanel');
@@ -70,7 +70,17 @@
     if (!response.ok) throw new Error(data.error || 'Internet search is unavailable.');
     return data;
   };
+  const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\\s]*$/i.test(String(q || '').trim());
+  const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\\s]*$/i.test(String(q || '').trim());
   const handle = async q => {
+    if (isGreeting(q)) {
+      addMessage('Hi! 👋 I’m UNI-CO AI. I can help you find products, compare prices, and search the internet. What do you need?', 'assistant');
+      return;
+    }
+    if (isThanks(q)) {
+      addMessage('You’re welcome! 😊 Let me know if you need anything else.', 'assistant');
+      return;
+    }
     const query = norm(q);
     const words = tokens(q);
     const matching = catalogue.map(p => ({ p, s: score(p, words) }))
@@ -84,33 +94,33 @@
     let localIntro = '';
     if (compare) {
       localItems = (matching.length ? matching : catalogue).slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'UNI-CO catalogue matches, ordered from lowest listed price. Confirm that specifications are comparable before choosing.';
+      if (localItems.length) localIntro = 'Here are matching UNI-CO products, starting with the lowest price. Check the details before you buy.';
     } else if (recommend) {
       let list = matching.length ? matching : catalogue.slice();
       if (budget !== null) list = list.filter(p => Number(p.price) <= budget);
       localItems = list.slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
-      if (localItems.length) localIntro = 'These are the closest matches in UNI-CO STORE, sorted by listed price.';
-      else if (catalogue.length) localIntro = 'I could not find a matching UNI-CO listing within that budget.';
+      if (localItems.length) localIntro = 'Here are the closest matches I found, starting with the lowest price.';
+      else if (catalogue.length) localIntro = 'Sorry, I couldn’t find a matching product within that budget.';
     } else if (all) {
       localItems = catalogue.slice(0, 5);
-      if (localItems.length) localIntro = 'Products currently listed in the UNI-CO catalogue.';
+      if (localItems.length) localIntro = 'Here are some products listed on UNI-CO STORE.';
     } else if (matching.length) {
       localItems = matching.slice(0, 3);
       const p = localItems[0];
-      localIntro = 'I found a likely UNI-CO listing. ' + [p.description, p.category ? 'Category: ' + p.category : '', p.condition ? 'Condition: ' + p.condition : '', Number(p.stock_quantity) > 0 ? 'Listed in stock' : 'Availability not confirmed'].filter(Boolean).join(' ') + ' Details are limited to what the seller listing provides.';
+      localIntro = 'I found a product that may match. ' + [p.description, p.category ? 'Category: ' + p.category : '', p.condition ? 'Condition: ' + p.condition : '', Number(p.stock_quantity) > 0 ? 'Listed in stock' : 'Availability not confirmed'].filter(Boolean).join(' ') + ' Details are limited to what the seller listing provides.';
     } else if (!catalogue.length) {
-      localIntro = 'The UNI-CO catalogue is empty or unavailable right now; I will still check the public internet.';
+      localIntro = 'I can’t load UNI-CO products right now, but I’ll still check the internet.';
     } else {
-      localIntro = 'I did not find a matching product in the current UNI-CO catalogue, so I am checking the public internet too.';
+      localIntro = 'I couldn’t find that product on UNI-CO STORE, so I’m checking the internet too.';
     }
 
     try {
       const web = await searchWeb(q);
       const parts = [];
       if (localIntro) parts.push(localIntro);
-      if (web.answer) parts.push('Internet research: ' + web.answer);
-      else if (web.results?.length) parts.push('I found these relevant public webpages. Open the sources to read more.');
-      if (!web.results?.length && !web.answer) parts.push('The search returned no useful public webpages.');
+      if (web.answer) parts.push('Here’s what I found: ' + web.answer);
+      else if (web.results?.length) parts.push('I found some useful websites. You can open the links below to read more.');
+      if (!web.results?.length && !web.answer) parts.push('I couldn’t find useful websites for that search. Try asking in a different way.');
       addMessage(parts.join('\n\n'), 'assistant', localItems, web.results || []);
     } catch (error) {
       const message = error.message || 'Internet search is temporarily unavailable.';
@@ -128,7 +138,7 @@
     input.value = '';
     busy = true; input.disabled = true;
     const send = form.querySelector('button[type="submit"]'); if (send) send.disabled = true;
-    addMessage('Searching UNI-CO STORE and the public internet…', 'assistant');
+    addMessage('One moment, I’m looking that up…', 'assistant');
     const loading = messages.lastElementChild;
     handle(text).finally(() => {
       if (loading?.parentNode) loading.remove();

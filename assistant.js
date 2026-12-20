@@ -70,9 +70,9 @@
     if (!response.ok) throw new Error(data.error || 'Internet search is unavailable.');
     return data;
   };
-  const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\\s]*$/i.test(String(q || '').trim());
-  const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\\s]*$/i.test(String(q || '').trim());
-  const needsWebSearch = q => /\\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\\b/i.test(q);
+  const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\s]*$/i.test(String(q || '').trim());
+  const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(String(q || '').trim());
+  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\b/i.test(q);
   const askAI = async (query, context) => {
     const response = await fetch('/api/ai-answer', {
       method: 'POST',
@@ -97,9 +97,9 @@
     const matching = catalogue.map(p => ({ p, s: score(p, words) }))
       .filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.p);
     const budget = parseBudget(q);
-    const compare = /\\b(compare|comparison|cheapest|lowest price|prices)\\b/.test(query);
-    const recommend = /\\b(recommend|suggest|best|good|buy|choose|budget)\\b/.test(query) || budget !== null;
-    const all = /\\b(all products|available products|what products|show products|find products)\\b/.test(query);
+    const compare = /\b(compare|comparison|cheapest|lowest price|prices)\b/.test(query);
+    const recommend = /\b(recommend|suggest|best|good|buy|choose|budget)\b/.test(query) || budget !== null;
+    const all = /\b(all products|available products|what products|show products|find products)\b/.test(query);
     let localItems = [];
     if (compare) {
       localItems = (matching.length ? matching : catalogue).slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 5);
@@ -134,7 +134,7 @@
       if (/AI answer service is not configured/i.test(detail)) {
         addMessage('UNI-CO AI’s answer engine still needs its secure AI provider key connected. Product search and internet search can still work, but full question answering is not ready yet.', 'assistant', localItems, web?.results || []);
       } else if (web?.answer || localItems.length) {
-        const fallback = [web?.answer || '', localItems.length ? 'I’ve also included matching UNI-CO listings below.' : ''].filter(Boolean).join('\\n\\n');
+        const fallback = [web?.answer || '', localItems.length ? 'I’ve also included matching UNI-CO listings below.' : ''].filter(Boolean).join('\n\n');
         addMessage(fallback || detail, 'assistant', localItems, web?.results || []);
       } else {
         addMessage(detail, 'assistant');

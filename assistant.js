@@ -60,12 +60,21 @@
     if (m[2]?.toLowerCase() === 'm') v *= 1000000;
     return v;
   };
+  const fetchWithTimeout = async (url, options = {}, timeoutMs = 20000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
   const searchWeb = async query => {
-    const response = await fetch('/api/ai-search', {
+    const response = await fetchWithTimeout('/api/ai-search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query })
-    });
+    }, 14000);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Internet search is unavailable.');
     return data;
@@ -74,11 +83,11 @@
   const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(String(q || '').trim());
   const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\b/i.test(q);
   const askAI = async (query, context) => {
-    const response = await fetch('/api/ai-answer', {
+    const response = await fetchWithTimeout('/api/ai-answer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query, context })
-    });
+    }, 21000);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'UNI-CO AI could not prepare an answer.');
     return String(data.answer || '').trim();
@@ -130,7 +139,7 @@
       const answer = await askAI(q, { products: productContext, web: webContext });
       addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
     } catch (error) {
-      const detail = error.message || 'UNI-CO AI is temporarily unavailable.';
+      const detail = error.name === 'AbortError' ? 'The request took too long.' : (error.message || 'UNI-CO AI is temporarily unavailable.');
       // Never turn a general help question into an unrelated public-web search.
       // Only run web search when the user explicitly asks for current information.
       let fallbackWeb = web;
@@ -174,8 +183,8 @@
   document.querySelectorAll('[data-ai-prompt]').forEach(button => button.addEventListener('click', () => submit(button.dataset.aiPrompt || '')));
 
   Promise.allSettled([
-    fetch('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
-    fetch('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    fetchWithTimeout('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }, 9000),
+    fetchWithTimeout('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' }, 9000)
   ]).then(async results => {
     for (const result of results) {
       if (result.status !== 'fulfilled' || !result.value.ok) continue;

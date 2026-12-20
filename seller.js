@@ -2,9 +2,9 @@
 (() => {
   const overlay=document.getElementById('sellerOverlay');
   if(!overlay)return;
-  let config=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
+  let config=null, authClient=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
   const SESSION_KEY='unico-seller-session';
-  const SITE_URL='https://uni-co-store.vercel.app';
+  const siteRedirect=()=>window.location.origin+window.location.pathname;
   let resendCooldownUntil=0;
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};
@@ -15,6 +15,13 @@
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||'Supabase connection is not configured.');
     config=data;return config;
+  }
+  async function getAuthClient(){
+    if(authClient)return authClient;
+    const c=await getConfig();
+    if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('The secure sign-in library did not load. Refresh the page and try again.');
+    authClient=window.supabase.createClient(c.url,c.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
+    return authClient;
   }
   function saveSession(data){
     accessToken=data.access_token||accessToken;
@@ -84,12 +91,19 @@
   $('sellerGoogleSignIn').addEventListener('click',async()=>{
     const button=$('sellerGoogleSignIn');button.disabled=true;
     try{
-      const c=await getConfig();
-      const url=new URL(c.url.replace(/\/$/,'')+'/auth/v1/authorize');
-      url.searchParams.set('provider','google');
-      url.searchParams.set('redirect_to',SITE_URL);
-      window.location.assign(url.toString());
-    }catch(err){message('sellerAuthMessage',err.message);button.disabled=false;}
+      const client=await getAuthClient();
+      const {error}=await client.auth.signInWithOAuth({
+        provider:'google',
+        options:{redirectTo:siteRedirect(),queryParams:{prompt:'select_account'}}
+      });
+      if(error)throw error;
+    }catch(err){
+      const detail=String(err.message||'');
+      message('sellerAuthMessage',/provider.*(not enabled|disabled)/i.test(detail)
+        ? 'Google sign-in is not enabled in the Supabase Auth provider settings yet.'
+        : detail||'Google sign-in could not start. Please try again.');
+      button.disabled=false;
+    }
   });
   $('sellerMagicLink').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
@@ -97,7 +111,7 @@
     const button=$('sellerMagicLink');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:siteRedirect()}})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
       message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
@@ -112,7 +126,7 @@
     const button=$('sellerResendConfirmation');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:siteRedirect()}})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
         const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
@@ -130,7 +144,7 @@
     $('sellerForgotPassword').disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(siteRedirect()),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
       message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
@@ -143,7 +157,7 @@
       const c=await getConfig();
       const path=authMode==='login'
         ? '/auth/v1/token?grant_type=password'
-        : '/auth/v1/signup?redirect_to='+encodeURIComponent(SITE_URL);
+        : '/auth/v1/signup?redirect_to='+encodeURIComponent(siteRedirect());
       const r=await fetch(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
@@ -169,15 +183,29 @@
     message('sellerAuthMessage','You have signed out.');
   });
   (async()=>{
-    const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
-    const oauthAccess=hash.get('access_token');
-    const oauthRefresh=hash.get('refresh_token');
-    if(oauthAccess&&oauthRefresh){
-      saveSession({access_token:oauthAccess,refresh_token:oauthRefresh,expires_in:Number(hash.get('expires_in'))||3600});
-      history.replaceState(null,'',window.location.pathname+window.location.search);
-      $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
-      try{await refreshDashboard();}catch(err){showToast(err.message);}
-      return;
+    const params=new URLSearchParams(window.location.search);
+    const code=params.get('code');
+    const oauthError=params.get('error_description')||params.get('error');
+    if(oauthError){
+      history.replaceState(null,'',window.location.pathname);
+      message('sellerAuthMessage','Google sign-in could not complete: '+oauthError.replace(/\\+/g,' ').slice(0,180));
+    }
+    if(code){
+      try{
+        const client=await getAuthClient();
+        const {data,error}=await client.auth.exchangeCodeForSession(code);
+        if(error)throw error;
+        if(!data.session)throw new Error('Google did not return a valid sign-in session.');
+        saveSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token,expires_in:Math.max(60,Math.floor((data.session.expires_at*1000-Date.now())/1000))});
+        history.replaceState(null,'',window.location.pathname);
+        $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
+        $('sellerSignedIn').textContent='Signed in with Google';
+        await refreshDashboard();
+        return;
+      }catch(err){
+        history.replaceState(null,'',window.location.pathname);
+        message('sellerAuthMessage',err.message||'Google sign-in could not be completed. Please try again.');
+      }
     }
     await restoreSession();
   })();
@@ -233,7 +261,7 @@
   $('createStoreForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.submitter;button.disabled=true;
     try{
-      const data=await api('/api/create-store',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
+      const data=await api('/api/stores',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
       $('createStoreForm').reset();await refreshDashboard();showToast('Store created. It is private until publishing is enabled.');
     }catch(err){showToast(err.message);}
     finally{button.disabled=false;}

@@ -85,7 +85,7 @@
       const c=await getConfig();
       const url=new URL(c.url.replace(/\\/$/,'')+'/auth/v1/authorize');
       url.searchParams.set('provider','google');
-      url.searchParams.set('redirect_to',window.location.origin+window.location.pathname);
+      url.searchParams.set('redirect_to',SITE_URL);
       window.location.assign(url.toString());
     }catch(err){message('sellerAuthMessage',err.message);button.disabled=false;}
   });
@@ -95,10 +95,30 @@
     const button=$('sellerMagicLink');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,email_redirect_to:window.location.origin+window.location.pathname})});
+      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
       message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
+    }catch(err){message('sellerAuthMessage',err.message);}
+    finally{button.disabled=false;}
+  });
+  $('sellerResendConfirmation').addEventListener('click',async()=>{
+    const email=$('sellerEmail').value.trim();
+    if(!email){message('sellerAuthMessage','Enter your email address first, then tap Resend confirmation.');$('sellerEmail').focus();return;}
+    const remaining=Math.ceil((resendCooldownUntil-Date.now())/1000);
+    if(remaining>0){message('sellerAuthMessage','Please wait '+remaining+' seconds before requesting another email.');return;}
+    const button=$('sellerResendConfirmation');button.disabled=true;
+    try{
+      const c=await getConfig();
+      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok){
+        const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
+        if(r.status===429||/rate limit|too many/i.test(String(detail)))throw new Error('Email limit reached. Please wait before trying again, and check your inbox and spam folder.');
+        throw new Error(detail);
+      }
+      resendCooldownUntil=Date.now()+60000;
+      message('sellerAuthMessage','If this account still needs confirmation, a new email has been requested. Check your inbox and spam folder.');
     }catch(err){message('sellerAuthMessage',err.message);}
     finally{button.disabled=false;}
   });
@@ -108,7 +128,7 @@
     $('sellerForgotPassword').disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/recover',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,redirect_to:window.location.origin})});
+      const r=await fetch(c.url.replace(/\\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
       message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
@@ -121,7 +141,7 @@
       const c=await getConfig();
       const path=authMode==='login'
         ? '/auth/v1/token?grant_type=password'
-        : '/auth/v1/signup?redirect_to='+encodeURIComponent(window.location.origin+window.location.pathname);
+        : '/auth/v1/signup?redirect_to='+encodeURIComponent(SITE_URL);
       const r=await fetch(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok){

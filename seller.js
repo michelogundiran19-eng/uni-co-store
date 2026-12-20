@@ -119,7 +119,9 @@
     e.preventDefault();$('sellerAuthSubmit').disabled=true;
     try{
       const c=await getConfig();
-      const path=authMode==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup';
+      const path=authMode==='login'
+        ? '/auth/v1/token?grant_type=password'
+        : '/auth/v1/signup?redirect_to='+encodeURIComponent(window.location.origin+window.location.pathname);
       const r=await fetch(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})});
       const data=await r.json().catch(()=>({}));
       if(!r.ok){

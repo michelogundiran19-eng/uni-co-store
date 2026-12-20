@@ -79,11 +79,11 @@ The feed adapter only imports display data. It does not claim to reserve invento
 
 UNI-CO AI searches the live UNI-CO marketplace catalogue and can also search public webpages through the server-side `/api/ai-search` endpoint. Search results include source links so shoppers can inspect the original webpages. Marketplace listings and external web research are shown separately; external prices or availability are not treated as UNI-CO stock or checkout offers.
 
-To enable public internet search:
+Public internet search works in rate-limited Tavily keyless mode when no API key is configured. For higher or more predictable usage, add a Tavily API key:
 1. Create a Tavily API key from the provider's official website.
 2. In the Vercel project connected to this repository, add `TAVILY_API_KEY` as an encrypted environment variable for Preview and Production (and Development if needed).
 3. Redeploy the project so the serverless function receives the variable.
 4. Test a general web query and a product comparison. Confirm that results show clickable source links.
 5. Never put the key in frontend JavaScript, HTML, or a public repository file.
 
-If the key is not configured, UNI-CO AI will continue to search its own catalogue and clearly report that internet search setup is incomplete. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
+The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.

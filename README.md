@@ -87,3 +87,16 @@ Public internet search works in rate-limited Tavily keyless mode when no API key
 5. Never put the key in frontend JavaScript, HTML, or a public repository file.
 
 The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
+
+
+## Optional production AI and quick sign-in setup
+
+The website includes a server-side conversational answer endpoint at `/api/ai-answer`. To enable full natural-language answers, add `OPENAI_API_KEY` as a server-side environment variable in the Vercel project and redeploy. The key must never be placed in browser JavaScript or committed to this repository. The answer endpoint uses `gpt-4.1-mini`; provider usage may incur charges under the provider account.
+
+The sign-in screen supports email/password, Google OAuth, and email sign-in links. In the Supabase Auth settings:
+- Enable Google and enter the OAuth client credentials from the Google Cloud project.
+- Add the production website URL to the allowed redirect URLs.
+- Configure email delivery and the allowed redirect URL for email links and confirmation links.
+- Keep email confirmation enabled for new accounts.
+
+Google OAuth and email links remain unavailable until the corresponding Supabase provider and email settings are configured. Existing email/password sign-in continues to use the configured Supabase Auth project.

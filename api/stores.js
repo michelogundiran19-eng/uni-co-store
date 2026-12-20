@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     for (let offset = 0; ; offset += pageSize) {
       const url = new URL(base + '/rest/v1/stores');
       url.search = new URLSearchParams({
-        select: 'id,name,slug,description,logo_url,country_code,default_currency,created_at',
+        select: 'id,name,slug,description,logo_url,country_code,default_currency,store_type,verification_status,created_at',
         is_published: 'eq.true',
         order: 'name.asc,id.asc'
       }).toString();

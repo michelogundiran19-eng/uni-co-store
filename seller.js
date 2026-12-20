@@ -35,7 +35,14 @@
       const path=authMode==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup';
       const r=await fetch(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})});
       const data=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(data.msg||data.message||data.error_description||'Authentication failed. Check your details and try again.');
+      if(!r.ok){
+        const detail=data.msg||data.message||data.error_description||'Authentication failed. Check your details and try again.';
+        if(r.status===429||/over_email_send_rate_limit|email rate limit|only request this after/i.test(String(detail))){
+          message('sellerAuthMessage','Too many confirmation emails were requested. Please check your inbox and spam folder first. If no email arrived, wait at least 60 seconds before trying again.');
+          return;
+        }
+        throw new Error(detail);
+      }
       if(!data.access_token){message('sellerAuthMessage','Account created. Check your email for the confirmation link, then return here to sign in.');return;}
       accessToken=data.access_token;
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;

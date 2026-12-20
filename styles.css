@@ -268,3 +268,160 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .seller-auth-divider:before,.seller-auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .seller-magic-link{background:transparent;color:var(--gold2)}
 .seller-auth-provider:disabled,.seller-magic-link:disabled{opacity:.55;cursor:wait}
+
+
+/* UNI-CO premium glass system — lightweight 2D glassmorphism */
+:root{
+  --glass-surface:rgba(22,20,16,.66);
+  --glass-surface-strong:rgba(15,14,12,.84);
+  --glass-edge:rgba(224,190,112,.28);
+  --glass-edge-soft:rgba(255,255,255,.09);
+  --glass-glow:rgba(210,165,75,.13);
+}
+body{
+  background:
+    radial-gradient(ellipse at 14% 12%,rgba(188,145,62,.13),transparent 34%),
+    radial-gradient(ellipse at 88% 32%,rgba(139,102,43,.10),transparent 32%),
+    radial-gradient(ellipse at 50% 92%,rgba(184,139,55,.07),transparent 38%),
+    #080807;
+}
+.site-header{
+  background:rgba(10,10,9,.74);
+  border:1px solid rgba(224,190,112,.19);
+  border-bottom-color:rgba(224,190,112,.25);
+  box-shadow:0 12px 38px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter:blur(22px) saturate(145%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.hero{
+  position:relative;
+  isolation:isolate;
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:34px 3.5% 25px;
+  border:1px solid rgba(224,190,112,.19);
+  border-radius:24px;
+  background:linear-gradient(135deg,rgba(55,43,23,.42),rgba(15,15,13,.52) 52%,rgba(47,35,18,.25));
+  box-shadow:0 22px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07),0 0 45px rgba(191,145,58,.06);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.hero-copy{padding:24px 0 24px 18px}
+.glass-main{
+  background:linear-gradient(145deg,rgba(111,85,42,.46),rgba(24,22,17,.72) 55%,rgba(9,9,8,.88));
+  border-color:rgba(235,199,119,.54);
+  box-shadow:0 28px 85px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.19),inset 0 0 35px rgba(222,177,87,.07),0 0 38px rgba(210,165,75,.10);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.float-card,.category-card,.product-image,.store-banner,.seller-card,
+.unico-ai-panel,.seller-form-panel,.detail-panel,.cart-btn{
+  background-color:var(--glass-surface);
+  border-color:var(--glass-edge);
+  box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.075);
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+}
+.float-card{
+  background:linear-gradient(135deg,rgba(52,42,24,.76),rgba(14,14,12,.82));
+  border-color:rgba(230,193,111,.4);
+}
+.trust-strip{
+  background:linear-gradient(90deg,rgba(255,255,255,.018),rgba(211,169,83,.045),rgba(255,255,255,.018));
+  border-color:rgba(224,190,112,.16);
+  backdrop-filter:blur(12px);
+}
+.section-heading{position:relative}
+.category-card{
+  background:linear-gradient(145deg,rgba(47,39,25,.58),rgba(15,15,13,.76));
+  border-color:rgba(224,190,112,.19);
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+.category-card:hover,.category-card.selected{
+  background:linear-gradient(145deg,rgba(82,63,31,.58),rgba(20,18,14,.84));
+  border-color:rgba(240,208,139,.62);
+  box-shadow:0 12px 32px rgba(0,0,0,.32),0 0 22px rgba(211,169,83,.09),inset 0 1px rgba(255,255,255,.1);
+}
+.product-card{
+  padding:8px;
+  border:1px solid rgba(224,190,112,.17);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(36,31,22,.66),rgba(12,12,11,.82));
+  box-shadow:0 14px 38px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.055);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.product-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(235,198,116,.48);
+  box-shadow:0 19px 44px rgba(0,0,0,.36),0 0 24px rgba(210,165,75,.08);
+}
+.product-image{
+  border-radius:10px;
+  background-color:rgba(25,23,18,.75);
+  border-color:rgba(224,190,112,.15);
+}
+.product-info{padding:14px 7px 8px}
+.product-add-btn{
+  border:1px solid rgba(224,190,112,.43);
+  background:linear-gradient(110deg,rgba(211,169,83,.17),rgba(255,255,255,.035));
+  color:var(--gold2);
+  border-radius:8px;
+  min-height:38px;
+}
+.product-add-btn:hover{background:rgba(211,169,83,.24)}
+.store-banner{
+  background:linear-gradient(115deg,rgba(40,33,21,.82),rgba(13,13,11,.78)),radial-gradient(ellipse at 80% 45%,rgba(179,137,64,.2),transparent 38%);
+  border-color:rgba(224,190,112,.32);
+  box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08);
+}
+.search-box,.product-tools select{
+  background:rgba(18,17,14,.72);
+  border-color:rgba(224,190,112,.28);
+  backdrop-filter:blur(12px);
+}
+.unico-ai-panel{
+  background:linear-gradient(145deg,rgba(32,27,19,.94),rgba(10,10,9,.96));
+  border:1px solid rgba(232,194,111,.48);
+  box-shadow:0 28px 85px rgba(0,0,0,.65),0 0 34px rgba(211,169,83,.10),inset 0 1px rgba(255,255,255,.11);
+}
+.unico-ai-message{
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(224,190,112,.16);
+  backdrop-filter:blur(12px);
+}
+.unico-ai-launch{
+  border:1px solid rgba(241,207,132,.65);
+  box-shadow:0 10px 32px rgba(0,0,0,.45),0 0 26px rgba(211,169,83,.18),inset 0 1px rgba(255,255,255,.22);
+}
+.seller-overlay,.detail-overlay{
+  background:rgba(0,0,0,.68);
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+}
+.seller-form-panel,.detail-panel{
+  background:linear-gradient(145deg,rgba(31,27,20,.96),rgba(10,10,9,.97));
+  border:1px solid rgba(224,190,112,.35);
+  box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.08);
+}
+input,select,textarea{
+  accent-color:#d7b56d;
+}
+:focus-visible{
+  outline:2px solid #e7c477;
+  outline-offset:3px;
+}
+@media(max-width:760px){
+  .hero{padding:54px 6% 48px;gap:24px}
+  .hero:before{inset:12px 2% 8px;border-radius:18px}
+  .hero-copy{padding:15px 5px}
+  .glass-main{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .product-card{padding:6px;border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

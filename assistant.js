@@ -131,20 +131,25 @@
       addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
     } catch (error) {
       const detail = error.message || 'UNI-CO AI is temporarily unavailable.';
-      // Keep the assistant useful when a conversational model key is not configured.
-      // Public-web research is an honest fallback, not a claim that an LLM is connected.
+      // Never turn a general help question into an unrelated public-web search.
+      // Only run web search when the user explicitly asks for current information.
       let fallbackWeb = web;
-      if (!fallbackWeb && !localItems.length) {
+      if (!fallbackWeb && needsWebSearch(q)) {
         try { fallbackWeb = await searchWeb(q); } catch { fallbackWeb = null; }
       }
-      if (fallbackWeb?.answer || fallbackWeb?.results?.length || localItems.length) {
-        const note = /not connected to an AI provider|provider key|not configured/i.test(detail)
-          ? 'My full conversational engine is not connected yet, so I’m using public-web research and verified UNI-CO listings as a fallback.'
-          : '';
-        const fallback = [note, fallbackWeb?.answer || '', localItems.length ? 'Matching UNI-CO listings are included below.' : ''].filter(Boolean).join('\n\n');
-        addMessage(fallback || 'I found useful results. Please check the linked sources for the latest details.', 'assistant', localItems, fallbackWeb?.results || []);
+      const providerMissing = /not connected to an AI provider|provider key|not configured/i.test(detail);
+      if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
+        const note = providerMissing
+          ? 'The full conversational AI engine is not connected yet. Here is the public-web research for your current-information request:'
+          : 'Here are the public-web research results:';
+        addMessage([note, fallbackWeb.answer || 'I found source links, but no short summary was returned.'].join('\\n\\n'), 'assistant', localItems, fallbackWeb.results || []);
+      } else if (localItems.length) {
+        const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\\n');
+        addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\\n' + summary + '\\nPlease check each listing for its current stock and details.', 'assistant', localItems);
+      } else if (/what can you help|what do you do|how can you help|your capabilities/i.test(q)) {
+        addMessage('I can help you find products listed on UNI-CO STORE, compare their displayed prices, check listing details, explain marketplace features, and search the public web for current information. Full open-ended AI conversations are not enabled until an AI provider is connected.', 'assistant');
       } else {
-        addMessage('UNI-CO AI could not reach its answer or research service just now. Please try again shortly.', 'assistant');
+        addMessage('I can help with UNI-CO product discovery and public-web research, but the full conversational AI provider is not connected yet. I have not searched unrelated websites for this question. Please try a product search or a current-information question.', 'assistant');
       }
     }
   };

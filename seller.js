@@ -9,9 +9,23 @@
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};
   const authHeaders=()=>({Authorization:'Bearer '+accessToken,Accept:'application/json'});
+  async function fetchWithTimeout(url,options={},timeoutMs=12000){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{return await globalThis.fetch(url,{...options,signal:controller.signal});}
+    finally{clearTimeout(timer);}
+  }
+  function authError(err){
+    if(err?.name==='AbortError')return 'The connection took too long. Check your internet and try again.';
+    const detail=String(err?.message||'');
+    if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. If you have not confirmed your email, open the confirmation link first.';
+    if(/email not confirmed/i.test(detail))return 'Please open the confirmation link sent to your email before signing in.';
+    if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Stop requesting new emails and check your inbox and spam folder.';
+    return detail||'Sign-in could not be completed. Please try again.';
+  }
   async function getConfig(){
     if(config)return config;
-    const r=await fetch('/api/stores?config=1',{cache:'no-store'});
+    const r=await fetchWithTimeout('/api/stores?config=1',{cache:'no-store'});
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||'Supabase connection is not configured.');
     config=data;return config;
@@ -81,11 +95,9 @@
     $('sellerPasswordToggle').textContent=show?'Hide':'Show';
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
   });
-  $('sellerGoogleSignIn').addEventListener('click',async()=>{
-    // Supabase currently reports "Unsupported provider: provider is not enabled".
-    // Do not send users to a raw JSON error page while Google OAuth is unconfigured.
-    message('sellerAuthMessage','Google sign-in is not enabled for UNI-CO yet. Please use email and password for now. Google sign-in will become available after the Google OAuth client is configured in Supabase Auth.');
-  });
+  $('sellerGoogleSignIn').disabled=true;
+  $('sellerGoogleSignIn').textContent='Google sign-in is not configured yet';
+  $('sellerGoogleSignIn').setAttribute('aria-disabled','true');
   $('sellerMagicLink').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
     if(!email){message('sellerAuthMessage','Enter your email address first.');$('sellerEmail').focus();return;}
@@ -96,7 +108,7 @@
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
       message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
-    }catch(err){message('sellerAuthMessage',err.message);}
+    }catch(err){message('sellerAuthMessage',authError(err));}
     finally{button.disabled=false;}
   });
   $('sellerResendConfirmation').addEventListener('click',async()=>{
@@ -149,7 +161,18 @@
         }
         throw new Error(detail);
       }
-      if(!data.access_token){message('sellerAuthMessage','Account created. Check your email for the confirmation link, then return here to sign in.');return;}
+      if(!data.access_token){
+        const identities=data.user?.identities;
+        if(Array.isArray(identities)&&identities.length===0){
+          setAuthMode('login');
+          $('sellerEmail').value=$('sellerEmail').value.trim();
+          $('sellerPassword').focus();
+          message('sellerAuthMessage','An account already exists for this email. Sign in with your existing password, or use Forgot password if you need to reset it.');
+          return;
+        }
+        message('sellerAuthMessage','Account request received. Check your inbox and spam folder for the confirmation email. Do not create another account while waiting.');
+        return;
+      }
       saveSession(data);
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
       $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
@@ -190,7 +213,7 @@
     return data;
   }
   async function refreshDashboard(){
-    const [seller,stores]=await Promise.all([api('/api/seller-data'),fetch('/api/stores',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Store directory unavailable.');return d;})]);
+    const [seller,stores]=await Promise.all([api('/api/seller-data'),fetchWithTimeout('/api/stores',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Store directory unavailable.');return d;})]);
     ownedStores=seller.stores||[];ownedProducts=seller.products||[];publicStores=stores.stores||[];
     renderOwnedStores();renderDestinationStores();renderProducts();await loadIncomingRequests();
   }

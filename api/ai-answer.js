@@ -148,7 +148,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const geminiModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
     const answer = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS, input);
     return res.status(200).json({
       answer,

@@ -67,6 +67,7 @@
     }catch{clearSession();}
   }
   function open(){
+    if(!accessToken)setAuthMode('signup');
     overlay.hidden=false;document.body.style.overflow='hidden';
     getConfig().catch(e=>message('sellerAuthMessage',e.message));
     if(accessToken){$('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;refreshDashboard().catch(e=>showToast(e.message));}
@@ -93,6 +94,7 @@
     message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Welcome back. Sign in to continue.');
   }
   $('sellerAuthSwitch').addEventListener('click',e=>{if(e.target.matches('[data-auth]'))setAuthMode(e.target.dataset.auth);});
+  setAuthMode('signup');
   $('sellerPasswordToggle').addEventListener('click',()=>{
     const show=$('sellerPassword').type==='password';
     $('sellerPassword').type=show?'text':'password';

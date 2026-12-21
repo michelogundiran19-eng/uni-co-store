@@ -99,12 +99,32 @@
     $('sellerPasswordToggle').textContent=show?'Hide':'Show';
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
   });
-  // Show only OAuth providers that are genuinely enabled in this Supabase project.
-  const SOCIAL_PROVIDERS = [
-    ['google','Google','G'],['apple','Apple','A'],['facebook','Facebook','f'],
-    ['github','GitHub','GH'],['discord','Discord','D'],['azure','Microsoft','M'],
-    ['linkedin_oidc','LinkedIn','in'],['spotify','Spotify','S'],['twitch','Twitch','T']
-  ];
+  // Discover every built-in Supabase OAuth provider enabled for this project.
+  // Credentials are configured by the project owner in Supabase; never fabricate them.
+  const SOCIAL_PROVIDER_NAMES = {
+    apple:'Apple', azure:'Microsoft', bitbucket:'Bitbucket', discord:'Discord',
+    facebook:'Facebook', figma:'Figma', github:'GitHub', gitlab:'GitLab',
+    google:'Google', kakao:'Kakao', keycloak:'Keycloak', linkedin_oidc:'LinkedIn',
+    notion:'Notion', slack_oidc:'Slack', spotify:'Spotify', twitch:'Twitch',
+    twitter:'X / Twitter', workos:'WorkOS', zoom:'Zoom'
+  };
+  const SOCIAL_PROVIDER_MARKS = {
+    apple:'A', azure:'M', bitbucket:'B', discord:'D', facebook:'f',
+    figma:'F', github:'GH', gitlab:'GL', google:'G', kakao:'K',
+    keycloak:'K', linkedin_oidc:'in', notion:'N', slack_oidc:'S',
+    spotify:'S', twitch:'T', twitter:'X', workos:'W', zoom:'Z'
+  };
+  function getEnabledSocialProviders(external){
+    if(!external || typeof external!=='object')return [];
+    return Object.entries(external)
+      .filter(([id,enabled])=>enabled===true && (SOCIAL_PROVIDER_NAMES[id] || id.startsWith('custom:')))
+      .map(([id])=>({
+        id,
+        name:SOCIAL_PROVIDER_NAMES[id] || id.slice(7).replace(/[-_]+/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase()),
+        mark:SOCIAL_PROVIDER_MARKS[id] || '↗'
+      }))
+      .sort((a,b)=>a.name.localeCompare(b.name));
+  }
   async function loadSocialProviders(){
     const host=$('sellerSocialProviders');
     if(!host)return;
@@ -115,8 +135,7 @@
       },9000);
       const settings=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error('Social sign-in settings could not be checked.');
-      const enabled=settings.external||{};
-      const available=SOCIAL_PROVIDERS.filter(([id])=>enabled[id]===true);
+      const available=getEnabledSocialProviders(settings.external||{});
       host.replaceChildren();
       if(!available.length){
         const note=document.createElement('p');
@@ -125,9 +144,10 @@
         host.append(note);
         return;
       }
-      available.forEach(([provider,name,mark])=>{
+      available.forEach(({id:provider,name,mark})=>{
         const button=document.createElement('button');
         button.type='button';button.className='seller-auth-provider';button.dataset.provider=provider;
+        button.setAttribute('aria-label','Continue with '+name);
         const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=mark;
         button.append(icon,document.createTextNode('Continue with '+name));
         button.addEventListener('click',()=>startSocialSignIn(provider,button));

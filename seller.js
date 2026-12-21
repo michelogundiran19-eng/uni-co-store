@@ -20,7 +20,11 @@
     const detail=String(err?.message||'');
     if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. If you have not confirmed your email, open the confirmation link first.';
     if(/email not confirmed/i.test(detail))return 'Please open the confirmation link sent to your email before signing in.';
-    if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Stop requesting new emails and check your inbox and spam folder.';
+    if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
+    if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';
+    if(/weak_password/i.test(detail))return 'Choose a stronger password that meets the account security requirements.';
+    if(/user_already_exists/i.test(detail))return 'An account already exists for this email. Switch to Sign in or use Forgot password.';
+    if(/networkerror|failed to fetch/i.test(detail))return 'Could not reach the sign-in service. Check your connection and try again.';
     return detail||'Sign-in could not be completed. Please try again.';
   }
   async function getConfig(){
@@ -45,7 +49,7 @@
   async function refreshSession(){
     if(!refreshToken)return false;
     const c=await getConfig();
-    const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
+    const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})},12000);
     const data=await r.json().catch(()=>({}));
     if(!r.ok||!data.access_token){clearSession();return false;}
     saveSession(data);return true;
@@ -95,16 +99,17 @@
     $('sellerPasswordToggle').textContent=show?'Hide':'Show';
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
   });
-  $('sellerGoogleSignIn').disabled=true;
-  $('sellerGoogleSignIn').textContent='Google sign-in is not configured yet';
-  $('sellerGoogleSignIn').setAttribute('aria-disabled','true');
+  // Hide the unavailable OAuth option instead of presenting a dead sign-in button.
+  $('sellerGoogleSignIn').hidden=true;
+  const providerDivider=$('sellerGoogleSignIn').nextElementSibling;
+  if(providerDivider)providerDivider.hidden=true;
   $('sellerMagicLink').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
     if(!email){message('sellerAuthMessage','Enter your email address first.');$('sellerEmail').focus();return;}
     const button=$('sellerMagicLink');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})},12000);
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
       message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
@@ -119,7 +124,7 @@
     const button=$('sellerResendConfirmation');button.disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})});
+      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})},12000);
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
         const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
@@ -137,7 +142,7 @@
     $('sellerForgotPassword').disabled=true;
     try{
       const c=await getConfig();
-      const r=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})},12000);
       const data=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
       message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
@@ -151,7 +156,7 @@
       const path=authMode==='login'
         ? '/auth/v1/token?grant_type=password'
         : '/auth/v1/signup?redirect_to='+encodeURIComponent(SITE_URL);
-      const r=await fetch(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})});
+      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})},15000);
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
         const detail=data.msg||data.message||data.error_description||'Authentication failed. Check your details and try again.';
@@ -177,13 +182,13 @@
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
       $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
       await refreshDashboard();
-    }catch(err){message('sellerAuthMessage',err.message);}
+    }catch(err){message('sellerAuthMessage',authError(err));}
     finally{$('sellerAuthSubmit').disabled=false;}
   });
   $('sellerSignOut').addEventListener('click',async()=>{
     const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];
     $('sellerDashboard').hidden=true;$('sellerAuth').hidden=false;
-    try{const c=await getConfig();await fetch(c.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}});}catch{}
+    try{const c=await getConfig();await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}},8000);}catch{}
     message('sellerAuthMessage','You have signed out.');
   });
   (async()=>{
@@ -207,7 +212,7 @@
   })();
 
   async function api(path,options={}){
-    const r=await fetch(path,{...options,headers:{...authHeaders(),'Content-Type':'application/json',...(options.headers||{})}});
+    const r=await fetchWithTimeout(path,{...options,headers:{...authHeaders(),'Content-Type':'application/json',...(options.headers||{})}},12000);
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||'Request failed.');
     return data;

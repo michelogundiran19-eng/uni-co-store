@@ -146,15 +146,15 @@
       if (!fallbackWeb && needsWebSearch(q)) {
         try { fallbackWeb = await searchWeb(q); } catch { fallbackWeb = null; }
       }
-      const providerMissing = /not connected to an AI provider|provider key|not configured/i.test(detail);
+      const providerMissing = /not connected yet|not connected to an AI provider|provider key|not configured/i.test(detail);
       if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
         const note = providerMissing
           ? 'The full conversational AI engine is not connected yet. Here is the public-web research for your current-information request:'
           : 'Here are the public-web research results:';
-        addMessage([note, fallbackWeb.answer || 'I found source links, but no short summary was returned.'].join('\\n\\n'), 'assistant', localItems, fallbackWeb.results || []);
+        addMessage([note, fallbackWeb.answer || 'I found source links, but no short summary was returned.'].join('\n\n'), 'assistant', localItems, fallbackWeb.results || []);
       } else if (localItems.length) {
-        const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\\n');
-        addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\\n' + summary + '\\nPlease check each listing for its current stock and details.', 'assistant', localItems);
+        const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\n');
+        addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);
       } else if (/what can you help|what do you do|how can you help|your capabilities/i.test(q)) {
         addMessage('I can help you find products listed on UNI-CO STORE, compare their displayed prices, check listing details, explain marketplace features, and search the public web for current information. Full open-ended AI conversations are not enabled until an AI provider is connected.', 'assistant');
       } else {

@@ -89,29 +89,19 @@ Public internet search works in rate-limited Tavily keyless mode when no API key
 The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
 
 
-## UNI-CO AI provider policy — free-first multi-provider
+## UNI-CO AI model routing
 
-The answer endpoint now uses a strict free-first policy:
-- Gemini is the only AI model provider called by default.
-- The default model is `gemini-3.8-flash`; set `GEMINI_MODEL` only to a model that the selected Google AI Studio project shows as eligible for its free tier.
-- Configure `GEMINI_API_KEY` only as an encrypted server-side Vercel environment variable. Never paste it into chat, browser code, HTML or GitHub.
-- OpenAI and Anthropic keys are ignored unless `UNICO_AI_ALLOW_PAID_PROVIDERS=true` is explicitly set by an authorised project administrator. That switch may cause charges and must remain unset for the current free-only plan.
-- When paid providers are explicitly enabled and multiple provider keys are present, the endpoint can consult multiple models and return one synthesised answer. No paid provider is contacted in the default configuration.
-- Gemini free-tier eligibility, available models, rate limits and terms are controlled by Google and can change. A free-tier key is not a guarantee of unlimited or uninterrupted use.
-- Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to an unpaid AI API. Google's unpaid-service terms may allow prompts and responses to be used to improve its products and may involve human review.
+The answer endpoint is a single-answer model router:
+- If an authorised administrator configures `OPENAI_API_KEY` and explicitly sets `UNICO_AI_ALLOW_PAID_PROVIDERS=true`, ordinary questions use `gpt-6.2-sol` by default and clearly complex reasoning/coding/architecture questions use `gpt-6.3-astra`.
+- Model IDs can be overridden with `OPENAI_FAST_MODEL` and `OPENAI_REASONING_MODEL` after checking current provider availability.
+- The router calls one OpenAI model per request; it does not fan out to several paid models, helping limit unnecessary usage.
+- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-2.5-flash`) when configured.
+- If neither provider key is configured, the endpoint returns a clear not-connected message. No model-generated answer is claimed.
+- All keys stay in encrypted server-side Vercel environment variables. Never put keys in browser JavaScript, HTML, chat, or GitHub.
+- Paid OpenAI usage remains disabled until an authorised project administrator explicitly enables it. Set provider budget/usage alerts before activation.
+- Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to third-party AI APIs.
 
-The project currently has no configured AI provider key. Therefore, this code change makes paid-provider usage opt-in and safe by default, but it does not activate model-generated answers yet. The key must be added by an eligible account holder directly in Vercel's encrypted Environment Variables settings, then redeployed and tested.
+The AI router code is implemented, but the model service is not active until a valid provider key is configured and a deployment is tested. A code change alone does not activate an AI provider.
 
-Official provider information: [Google AI Studio free tools and Gemini API free tier](https://cloud.google.com/use-cases/free-ai-tools).
+For current model IDs and prices, check the [OpenAI model documentation](https://platform.openai.com/docs/models) and [API pricing](https://platform.openai.com/pricing). The Responses API is used for new integrations: [Responses API](https://platform.openai.com/docs/api-reference/responses).
 
-## Optional production AI and quick sign-in setup
-
-The website includes a server-side conversational answer endpoint at `/api/ai-answer`. To enable full natural-language answers, add `OPENAI_API_KEY` as a server-side environment variable in the Vercel project and redeploy. The key must never be placed in browser JavaScript or committed to this repository. The answer endpoint uses `gpt-4.1-mini`; provider usage may incur charges under the provider account.
-
-The sign-in screen supports email/password, Google OAuth, and email sign-in links. In the Supabase Auth settings:
-- Enable Google and enter the OAuth client credentials from the Google Cloud project.
-- Add the production website URL to the allowed redirect URLs.
-- Configure email delivery and the allowed redirect URL for email links and confirmation links.
-- Keep email confirmation enabled for new accounts.
-
-Google OAuth and email links remain unavailable until the corresponding Supabase provider and email settings are configured. Existing email/password sign-in continues to use the configured Supabase Auth project.

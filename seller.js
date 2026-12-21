@@ -18,7 +18,7 @@
   function authError(err){
     if(err?.name==='AbortError')return 'The connection took too long. Check your internet and try again.';
     const detail=String(err?.message||'');
-    if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. If you have not confirmed your email, open the confirmation link first.';
+    if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. Check the email spelling and password, then try Sign in again. If you cannot remember the password, use Forgot password.';
     if(/email not confirmed/i.test(detail))return 'Please open the confirmation link sent to your email before signing in.';
     if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
     if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';

@@ -97,7 +97,7 @@ export default async function handler(req, res) {
   // OpenAI/Anthropic can create charges, so they are never called unless
   // an authorised project administrator explicitly enables paid providers.
   const allowPaid = process.env.UNICO_AI_ALLOW_PAID_PROVIDERS === 'true';
-  const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const geminiModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const providers = [];
 
   if (process.env.GEMINI_API_KEY) {

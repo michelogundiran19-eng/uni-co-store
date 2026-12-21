@@ -150,7 +150,7 @@ export default async function handler(req, res) {
     if (!candidates.length) {
       const failures = settled.filter(result => result.status === 'rejected');
       const reason = String(failures[0]?.reason?.message || '');
-      const statusMatch = reason.match(/\\((\\d{3})\\)/);
+      const statusMatch = reason.match(/\((\d{3})\)/);
       const providerStatus = statusMatch ? Number(statusMatch[1]) : 0;
       console.error('UNI-CO AI provider failure:', providerStatus || 'unknown');
       let message = 'UNI-CO AI is temporarily unavailable. No disabled paid provider was contacted.';

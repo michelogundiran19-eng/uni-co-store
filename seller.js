@@ -99,10 +99,59 @@
     $('sellerPasswordToggle').textContent=show?'Hide':'Show';
     $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
   });
-  // Hide the unavailable OAuth option instead of presenting a dead sign-in button.
-  $('sellerGoogleSignIn').hidden=true;
-  const providerDivider=$('sellerGoogleSignIn').nextElementSibling;
-  if(providerDivider)providerDivider.hidden=true;
+  // Show only OAuth providers that are genuinely enabled in this Supabase project.
+  const SOCIAL_PROVIDERS = [
+    ['google','Google','G'],['apple','Apple','A'],['facebook','Facebook','f'],
+    ['github','GitHub','GH'],['discord','Discord','D'],['azure','Microsoft','M'],
+    ['linkedin_oidc','LinkedIn','in'],['spotify','Spotify','S'],['twitch','Twitch','T']
+  ];
+  async function loadSocialProviders(){
+    const host=$('sellerSocialProviders');
+    if(!host)return;
+    try{
+      const c=await getConfig();
+      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/settings',{
+        headers:{apikey:c.anonKey,Accept:'application/json'},cache:'no-store'
+      },9000);
+      const settings=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error('Social sign-in settings could not be checked.');
+      const enabled=settings.external||{};
+      const available=SOCIAL_PROVIDERS.filter(([id])=>enabled[id]===true);
+      host.replaceChildren();
+      if(!available.length){
+        const note=document.createElement('p');
+        note.className='seller-social-empty';
+        note.textContent='Social sign-in is not configured yet. Email sign-in is available; social buttons appear here after each provider is enabled in Supabase.';
+        host.append(note);
+        return;
+      }
+      available.forEach(([provider,name,mark])=>{
+        const button=document.createElement('button');
+        button.type='button';button.className='seller-auth-provider';button.dataset.provider=provider;
+        const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=mark;
+        button.append(icon,document.createTextNode('Continue with '+name));
+        button.addEventListener('click',()=>startSocialSignIn(provider,button));
+        host.append(button);
+      });
+    }catch(error){
+      host.replaceChildren();
+      const note=document.createElement('p');note.className='seller-social-empty';
+      note.textContent='Could not check social sign-in right now. You can still use email and password.';
+      host.append(note);
+    }
+  }
+  async function startSocialSignIn(provider,button){
+    button.disabled=true;
+    try{
+      const c=await getConfig();
+      const redirect=encodeURIComponent(SITE_URL);
+      const url=c.url.replace(/\/$/,'')+'/auth/v1/authorize?provider='+encodeURIComponent(provider)+'&redirect_to='+redirect;
+      window.location.assign(url);
+    }catch(error){
+      message('sellerAuthMessage',authError(error));button.disabled=false;
+    }
+  }
+  loadSocialProviders();
   $('sellerMagicLink').addEventListener('click',async()=>{
     const email=$('sellerEmail').value.trim();
     if(!email){message('sellerAuthMessage','Enter your email address first.');$('sellerEmail').focus();return;}

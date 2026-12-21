@@ -9,6 +9,16 @@ const search = document.getElementById('productSearch');
 const sort = document.getElementById('sortSelect');
 let products = [];
 let cartItems = [];
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
 
 function saveCart() {
@@ -198,8 +208,8 @@ async function loadCatalogue() {
   empty.textContent = 'Loading products…';
   status.textContent = '';
   const [ownResult, partnerResult] = await Promise.allSettled([
-    fetch('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
-    fetch('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    fetchWithTimeout('/api/products', { headers: { Accept: 'application/json' }, cache: 'no-store' }, 9000),
+    fetchWithTimeout('/api/partner-products', { headers: { Accept: 'application/json' }, cache: 'no-store' }, 9000)
   ]);
   let ownProducts = [];
   let partnerProducts = [];

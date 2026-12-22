@@ -364,3 +364,14 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .seller-auth-card{padding:18px;margin:16px 0 6px}
   .seller-auth-card h3{font-size:22px}
 }
+
+
+/* Cart account choice: compact, accessible checkout hand-off. */
+.cart-account-step{display:grid;gap:10px;margin-top:20px;padding:16px;border:1px solid rgba(215,181,109,.28);border-radius:10px;background:rgba(255,255,255,.025)}
+.cart-account-step h3{margin:0;color:var(--text);font:700 16px var(--display)}
+.cart-account-step>p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.cart-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cart-account-actions button{min-height:44px;border:1px solid rgba(215,181,109,.42);border-radius:8px;background:linear-gradient(120deg,#e8d096,#bd9650);color:#17120a;font:700 12px var(--font);cursor:pointer}
+.cart-account-actions .cart-login-account{background:transparent;color:var(--gold2)}
+.cart-account-actions button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media(max-width:420px){.cart-account-step{padding:12px}.cart-account-actions{grid-template-columns:1fr}}

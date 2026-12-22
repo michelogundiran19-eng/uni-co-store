@@ -307,3 +307,60 @@ button:disabled{cursor:not-allowed;opacity:.58}
  .product-info{padding:11px}
  .seller-social-grid{grid-template-columns:1fr}
 }
+
+
+/* UNI-CO account panel refresh — lightweight, plain and distraction-free. */
+.seller-form-panel{
+  background:#f7f7f7;
+  color:#171717;
+  border:1px solid #dedede;
+  box-shadow:0 18px 60px rgba(0,0,0,.32);
+}
+.seller-form-panel>.eyebrow{color:#555}
+.seller-form-panel>h2{color:#111}
+.seller-form-panel>.seller-form-intro{color:#555}
+.seller-auth-card{
+  max-width:420px;
+  margin:22px auto 8px;
+  padding:22px;
+  border:1px solid #dedede;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 2px 12px rgba(0,0,0,.045);
+  color:#171717;
+}
+.seller-auth-brand{color:#222;margin-bottom:20px}
+.seller-auth-brand .brand-mark{
+  border:1px solid #c9c9c9;border-radius:7px;
+  background:#f5f5f5;color:#111;
+}
+.seller-auth-card h3{color:#111;font:700 23px var(--font)}
+.seller-auth-subtitle{color:#555}
+.seller-auth-form label{color:#333;font-weight:600}
+.seller-auth-form input{
+  min-height:45px;border:1px solid #c9c9c9;border-radius:6px;
+  background:#fff;color:#111;
+}
+.seller-auth-form input:focus{border-color:#555;outline:2px solid #ddd}
+.seller-auth-provider,.seller-magic-link{
+  border:1px solid #c9c9c9;border-radius:6px;
+  background:#fff;color:#171717;
+}
+.seller-auth-provider:hover,.seller-magic-link:hover{background:#f2f2f2;border-color:#777}
+.seller-auth-divider{color:#666}
+.seller-auth-divider:before,.seller-auth-divider:after{background:#ddd}
+.seller-auth-form .seller-submit{
+  min-height:46px;border:1px solid #171717;border-radius:6px;
+  background:#171717;color:#fff;font-weight:700;
+}
+.seller-auth-form .seller-submit:hover{background:#333}
+.seller-text-link,.seller-auth-switch button,.seller-password-toggle{color:#333}
+.seller-auth-switch{color:#555}
+.seller-auth-card .seller-form-warning{color:#555}
+.seller-social-loading,.seller-social-empty{
+  border:1px solid #e1e1e1;background:#fafafa;color:#555;
+}
+@media(max-width:520px){
+  .seller-auth-card{padding:18px;margin:16px 0 6px}
+  .seller-auth-card h3{font-size:22px}
+}

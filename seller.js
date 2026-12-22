@@ -66,15 +66,16 @@
       }
     }catch{clearSession();}
   }
-  function open(){
-    if(!accessToken)setAuthMode('signup');
+  function open(mode='signup'){
+    if(!accessToken)setAuthMode(mode==='login'?'login':'signup');
     overlay.hidden=false;document.body.style.overflow='hidden';
     getConfig().catch(e=>message('sellerAuthMessage',e.message));
     if(accessToken){$('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;refreshDashboard().catch(e=>showToast(e.message));}
   }
+  window.openUniCoAccount = (mode='signup') => open(mode);
   function close(){overlay.hidden=true;document.body.style.overflow='';}
   const sellerStart=$('sellerStart');
-  if(sellerStart) sellerStart.addEventListener('click',open);
+  if(sellerStart) sellerStart.addEventListener('click',()=>open('signup'));
   $('sellerClose').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});

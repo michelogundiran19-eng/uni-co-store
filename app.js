@@ -97,18 +97,6 @@ function openCart() {
     row.append(details, price, remove);
     host.append(row);
   });
-  const createAccount = overlay.querySelector('.cart-create-account');
-  const loginAccount = overlay.querySelector('.cart-login-account');
-  createAccount?.addEventListener('click', () => {
-    overlay.hidden = true;
-    if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('signup');
-    else showToast('Account access is loading. Please try again.');
-  });
-  loginAccount?.addEventListener('click', () => {
-    overlay.hidden = true;
-    if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('login');
-    else showToast('Account access is loading. Please try again.');
-  });
   overlay.hidden = false;
 }
 

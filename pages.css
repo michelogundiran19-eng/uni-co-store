@@ -119,3 +119,33 @@
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Four-word account key screen — matched to the supplied uBlockDNS reference. */
+.key-account-page{min-height:calc(100vh - 150px);display:grid;place-items:center;padding:42px 5% 72px;background:#090909}
+.key-account-card{width:min(100%,650px);padding:34px 38px;border:1px solid rgba(230,220,190,.16);background:linear-gradient(145deg,rgba(19,19,18,.96),rgba(12,12,12,.98));box-shadow:0 24px 80px #0008}
+.key-account-brand{display:flex;align-items:center;gap:12px;margin-bottom:42px;color:#eee;font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:.04em}
+.key-account-brand small{font-size:10px;color:var(--gold2);letter-spacing:.18em}
+.key-account-card>.eyebrow{color:#e6d4a5;letter-spacing:.18em}
+.key-account-card h1{font-family:var(--display);font-size:clamp(28px,5vw,39px);line-height:1.2;letter-spacing:-.04em;margin:15px 0 8px}
+.key-account-card h1 em{font-style:normal;color:var(--gold2)}
+.key-account-intro{color:#99958c;font-size:13px;margin:0 0 22px}
+.key-preview-only{padding:12px 14px;border:1px solid rgba(213,163,84,.28);background:rgba(213,163,84,.07);color:#d7bd83;font-size:11px;line-height:1.7}
+.key-words{min-height:160px;margin-top:18px;border:1px dashed rgba(230,220,190,.18);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;padding:22px 10px;gap:8px}
+.key-words span{display:flex;flex-direction:column;gap:12px}
+.key-words small{color:#5e5a52;font-size:12px}
+.key-words b{color:#d5a5a5;font:700 clamp(15px,3vw,22px) var(--display)}
+.key-words p{grid-column:1/-1;color:#8d887f;font-size:11px;margin:0}
+.key-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 28px}
+.key-action{min-height:62px;border:1px solid rgba(230,220,190,.13);background:#171716;color:#777;letter-spacing:.08em}
+.key-confirm-label{display:block;color:#99958c;font-size:12px;margin-bottom:12px}
+.key-confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.key-confirm-grid input{width:100%;min-width:0;padding:17px 15px;border:1px solid rgba(230,220,190,.13);background:#171716;color:#eee;font:14px var(--font)}
+.key-saved-check{display:flex;align-items:center;gap:12px;margin:24px 0;color:#ddd;font-size:13px}
+.key-saved-check input{width:19px;height:19px;accent-color:var(--gold2)}
+.key-continue{width:100%;min-height:58px;border:0;background:#6f3733;color:#241614;font:600 14px var(--display);letter-spacing:.08em}
+.key-continue:disabled,.key-action:disabled{opacity:.58;cursor:not-allowed}
+.key-existing{display:block;margin:24px auto 0;border:0;background:none;color:#99958c;font:14px var(--display);cursor:pointer}
+.key-existing span{margin-left:8px;color:var(--gold2)}
+.key-account-footnote{text-align:center;color:#777168;font-size:10px;line-height:1.7;margin:18px 0 0}
+@media(max-width:520px){.key-account-page{padding:24px 4% 45px}.key-account-card{padding:26px 20px}.key-account-brand{margin-bottom:32px}.key-words{min-height:140px;padding:16px 5px}.key-actions{gap:8px}.key-action{font-size:11px}.key-confirm-grid{gap:9px}.key-confirm-grid input{padding:15px 10px;font-size:12px}}

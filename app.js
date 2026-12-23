@@ -52,7 +52,7 @@ function openCart() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Your UNI-CO shopping cart');
-    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><p class="cart-checkout-note">Your cart saves items from UNI-CO sellers and approved partner catalogues. Partner checkout and payments are not enabled until each partner authorizes order processing.</p></div>';
+    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><div class="cart-account-step"><h3>Continue with your UNI-CO account</h3><p>Create one account to shop and sell, or log in if you already have one.</p><div class="cart-account-actions"><button type="button" class="cart-create-account">Create account</button><button type="button" class="cart-login-account">Log in</button></div><p class="cart-checkout-note">Account access is available through the existing sign-in service. Secure four-word login and payment checkout are still being built; no order or payment will be placed from this screen.</p></div></div>';
     document.body.appendChild(overlay);
     overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
     overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
@@ -85,6 +85,18 @@ function openCart() {
     });
     row.append(details, price, remove);
     host.append(row);
+  });
+  const createAccount = overlay.querySelector('.cart-create-account');
+  const loginAccount = overlay.querySelector('.cart-login-account');
+  createAccount?.addEventListener('click', () => {
+    overlay.hidden = true;
+    if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('signup');
+    else showToast('Account access is loading. Please try again.');
+  });
+  loginAccount?.addEventListener('click', () => {
+    overlay.hidden = true;
+    if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('login');
+    else showToast('Account access is loading. Please try again.');
   });
   overlay.hidden = false;
 }

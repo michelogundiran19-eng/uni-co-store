@@ -56,6 +56,17 @@ function openCart() {
     document.body.appendChild(overlay);
     overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
     overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
+    // Register these once when the cart dialog is created, not on every render.
+    overlay.querySelector('.cart-create-account')?.addEventListener('click', () => {
+      overlay.hidden = true;
+      if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('signup');
+      else showToast('Account access is loading. Please try again.');
+    });
+    overlay.querySelector('.cart-login-account')?.addEventListener('click', () => {
+      overlay.hidden = true;
+      if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('login');
+      else showToast('Account access is loading. Please try again.');
+    });
   }
   const host = overlay.querySelector('.cart-items');
   host.replaceChildren();

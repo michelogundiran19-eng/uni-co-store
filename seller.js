@@ -4,7 +4,10 @@
   if(!overlay)return;
   let config=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
   const SESSION_KEY='unico-seller-session';
-  const SITE_URL='https://uni-co-store.vercel.app';
+  // Use the active deployment origin so OAuth and email callbacks return to the
+  // same environment (production or preview). That origin must be allow-listed
+  // in Supabase Auth's redirect URL settings before preview sign-in is tested.
+  const SITE_URL=window.location.origin;
   let resendCooldownUntil=0;
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};

@@ -10,6 +10,9 @@ This file defines the responsibilities and boundaries of the tools supporting UN
 - **Floot — Operations and QA console:** provides a separate engineering dashboard for tracking known blockers, test evidence, release readiness and follow-up work. It is not the marketplace backend and must not become a second source of truth.
 - **GPT-6 — Engineering coordinator:** analyses requirements, reviews code and logs, proposes fixes, writes tests and coordinates work across the connected tools. It must report what was actually verified and must not claim a fix is live before deployment and testing.
 - **BLACK OMEGA X — Coordination framework:** provides the user's requested checklist and specialist-role structure. It is a framework/prompt, not a separately connected model or an autonomous production service.
+- **TinyFish — Browser QA:** runs scoped, read-only browser journeys against accessible preview deployments. It must not create real accounts, submit real orders, or handle secrets during routine smoke tests.
+- **Research and specialist plugins — Advisory support:** may investigate documentation, review architecture, and prepare recommendations. They do not become extra production runtimes or receive database credentials by default.
+- **Cloudflare — Optional edge/security services:** used only where an existing, explicitly configured Cloudflare service is part of the architecture. Vercel remains the current website host; do not create a competing deployment path.
 
 ## Specialist responsibilities
 
@@ -25,6 +28,9 @@ This file defines the responsibilities and boundaries of the tools supporting UN
 ## Collaboration and release rules
 
 - Every change has one primary owner role, a clear reason and a testable acceptance criterion.
+- Work follows one shared loop: requirement → code change in GitHub → automated quality gate → Vercel preview → read-only browser QA → security/data review → owner-approved release.
+- Specialists share findings through the same pull request, issue, or project document. Avoid parallel implementations of the same feature and resolve conflicts before merging.
+- Use the smallest set of tools that can complete a task. A plugin is not added merely to increase the number of tools involved.
 - Specialists may review one another's work, but no role may bypass authentication, row-level security, user consent or payment-provider controls.
 - Keep Supabase as the only marketplace data source of truth. Do not copy customer, authentication or payment data into Floot.
 - Never commit API keys, service-role keys, passwords, OTPs, tokens or private customer information.
@@ -32,6 +38,8 @@ This file defines the responsibilities and boundaries of the tools supporting UN
 - Run the repository quality workflow on every push and pull request. Fix failures before release.
 - Deploy through the connected Git-to-Vercel pipeline. Verify the exact commit, deployment state and smoke-test results before calling a release complete.
 - If a deployment limit, provider configuration or missing secret blocks a release, report the blocker. Do not weaken security or switch providers silently to force a release.
+- Preview access protection must remain enabled unless the owner explicitly authorizes a safe, temporary test-access method. Never ask for passwords or bypass tokens in chat.
+- Each integration must have a documented owner, data boundary, failure mode, and test evidence. Do not connect two projects by copying their database secrets.
 
 ## Current known constraints
 

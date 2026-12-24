@@ -87,15 +87,17 @@
     authMode=mode;
     const signup=mode==='signup';
     $('sellerAuthTitle').textContent=signup?'Create your account':'Sign in';
-    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Enter your details to access your seller account.';
+    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Use the email and password from your existing UNI-CO account. Four-word account keys are not active yet.';
     $('sellerAuthSubmit').textContent=signup?'Create account':'Sign in';
     $('sellerPassword').autocomplete=signup?'new-password':'current-password';
+    // Password length rules apply to new registrations, never to existing-account login.
+    $('sellerPassword').minLength=signup?8:0;
     $('sellerForgotPassword').hidden=signup;
     $('sellerAuthSwitch').replaceChildren();
     const lead=document.createTextNode(signup?'Already have an account? ':'New to UNI-CO? ');
     const link=document.createElement('button');link.type='button';link.dataset.auth=signup?'login':'signup';link.textContent=signup?'Sign in':'Create an account';
     $('sellerAuthSwitch').append(lead,link);
-    message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Welcome back. Sign in to continue.');
+    message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Sign in with your existing email and password. If you cannot remember the password, use Forgot password.');
   }
   $('sellerAuthSwitch').addEventListener('click',e=>{if(e.target.matches('[data-auth]'))setAuthMode(e.target.dataset.auth);});
   setAuthMode('login');

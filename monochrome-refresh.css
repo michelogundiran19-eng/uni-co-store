@@ -1,0 +1,58 @@
+/* UNI-CO STORE — monochrome rebuild foundation
+   Palette: charcoal, neutral greys, and restrained white. No gold or colour accents. */
+:root{
+  --bg:#101112;--panel:#191a1c;--panel2:#222427;--gold:#d8dadd;--gold2:#ffffff;
+  --text:#f4f5f6;--muted:#a4a8ad;--line:rgba(235,238,241,.13);
+  --font:'DM Sans',sans-serif;--display:'Manrope',sans-serif;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{background:#101112!important;color:#f4f5f6!important}
+.site-header{background:rgba(16,17,18,.94)!important;border-bottom:1px solid #303236!important;backdrop-filter:blur(16px)}
+.brand,.brand small,.brand-mark,.eyebrow,.tiny-gold,.store-name,.category-icon,.product-tag,
+.trust-strip b,.hero-art-title em,.unico-ai-head h2 em{color:#e5e7e9!important}
+.brand-mark{border-color:#858a90!important}
+.primary-btn,.outline-btn{background:#e5e7e9!important;color:#171819!important;border:1px solid #e5e7e9!important;box-shadow:none!important}
+.outline-btn{background:transparent!important;color:#f0f1f2!important;border-color:#858a90!important}
+.cart-btn,.search-box,.product-tools select,.seller-secondary,.seller-form-panel,.seller-auth-card,
+.seller-inline-form,.seller-work-section,.unico-ai-panel,.float-card,.category-card,
+.product-card,.product-image,.store-banner,.glass-main,.banner-tile,.seller-request-row,
+.seller-owned-row,.seller-destination-option{background:#1b1d20!important;border-color:#3a3d41!important;box-shadow:none!important}
+body:before,body:after,.hero-art:before,.hero-art:after,.glass-main:after{display:none!important}
+.hero,.section,.products-section{color:#f4f5f6}
+.hero-copy>p,.seller-card>p,.store-banner p,.muted,.product-bottom span,.demo-note,
+.footer-copy,.seller-form-intro,.seller-auth-subtitle,.seller-form-hint,.unico-ai-footnote{color:#a4a8ad!important}
+.float-card span,.hero-spark,.float-card small,.art-bottom,.mini-label{color:#d7dade!important}
+.orbit,.banner-ring{border-color:#4b4f54!important;box-shadow:none!important}
+.glass-main{transform:none!important;background:#24272a!important}
+.image-sneaker,.image-headphones,.image-watch,.image-home{background:#24272a!important}
+.product-visual{filter:grayscale(1)!important}
+.store-banner{background:#1b1d20!important}
+.tile-a,.tile-b,.tile-c{background:#303337!important;color:#f1f2f3!important}
+.tile-a span{color:#fff!important}
+.category-card:hover,.category-card.selected,.product-card:hover .product-image{border-color:#aeb3b8!important;transform:translateY(-2px)}
+.search-box input,.product-tools select,.seller-form-panel input,.seller-form-panel textarea,
+.seller-form-panel select,.unico-ai-form input{color:#f4f5f6!important}
+.search-box input::placeholder,.unico-ai-form input::placeholder{color:#858a90!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #d9dde0!important;outline-offset:3px!important;box-shadow:none!important
+}
+button,.primary-btn,.outline-btn,.cart-btn{transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+button:hover,.primary-btn:hover,.outline-btn:hover{filter:brightness(1.08)}
+.unico-ai-launch{background:#e5e7e9!important;color:#171819!important;border:1px solid #fff!important;box-shadow:0 8px 28px #0008!important}
+.unico-ai-head,.unico-ai-form{border-color:#3a3d41!important}
+.unico-ai-message.assistant{background:#292c30!important;color:#f4f5f6!important}
+.seller-form-warning{color:#c9cdd1!important}
+.toast{background:#e5e7e9!important;color:#171819!important}
+@media(max-width:760px){
+ .site-header{height:64px;padding-inline:5%!important}
+ .hero{padding:56px 5% 42px!important;grid-template-columns:1fr!important;gap:22px!important}
+ .hero-art{height:250px!important;transform:scale(.86)}
+ .section{padding:54px 5%!important}
+ .section-heading,.product-heading{align-items:stretch!important;flex-direction:column!important;gap:16px!important}
+ .product-tools{width:100%;flex-wrap:wrap}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .product-image{height:170px!important}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .store-banner{grid-template-columns:1fr!important;padding:34px 6%!important}
+}

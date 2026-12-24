@@ -20,8 +20,15 @@ Status: active working agreement for development and preview validation. This do
 | Vercel | Preview and production hosting, server-side environment configuration | Receive secrets through chat or expose them in browser code |
 | Supabase | Marketplace identity, records, RLS and database | Become a shared database for unrelated projects |
 | TinyFish | Scoped read-only browser QA | Create real accounts/orders or bypass access controls |
+| Sprites | Isolated development workspace, repository checkout, reproducible local checks and temporary preview services | Receive production secrets, deploy production, or modify Supabase production data without a reviewed change and explicit authorization |
 | Cloudflare | Existing edge services only when explicitly configured | Become a second hosting/database source of truth by accident |
 | Research/specialist plugins | Documentation research and advisory review | Independently deploy or mutate production |
+
+## Sprites development workspace
+
+A dedicated development Sprite named `uni-co-store-dev` has been created in the connected `michel-ogundiran` organization. The UNI-CO STORE GitHub repository was cloned into its private workspace under `~/work/uni-co-store`, and the current account-key branch was fetched for isolated work. The workspace has Node.js available and all repository JavaScript files passed `node --check` during the initial inspection. No production secrets or Supabase credentials were added to the Sprite.
+
+The Sprite is an engineering workspace, not a customer-facing login provider. Do not embed Sprite credentials, organization tokens, private service URLs, or admin controls into the public storefront. If a developer-agent connection is later exposed in an admin area, it must use a server-side OAuth/authorization flow, scoped permissions, explicit revocation, and audit logs. It must never expose a Sprite shell or arbitrary command execution to shoppers or ordinary sellers.
 
 Other available plugins (design, app builders, analytics, productivity) are not automatically part of the production stack. Add one only when a concrete requirement benefits from it and the owner authorizes the required connection.
 

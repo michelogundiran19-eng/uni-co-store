@@ -2,7 +2,7 @@
 (() => {
   const overlay=document.getElementById('sellerOverlay');
   if(!overlay)return;
-  let config=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
+  let config=null, authClient=null, accessToken=null, refreshToken=null, authMode='login', publicStores=[], ownedStores=[], ownedProducts=[];
   const SESSION_KEY='unico-seller-session';
   // Use the active deployment origin so OAuth and email callbacks return to the
   // same environment (production or preview). That origin must be allow-listed
@@ -36,6 +36,17 @@
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.error||'Supabase connection is not configured.');
     config=data;return config;
+  }
+  async function getAuthClient(){
+    if(authClient)return authClient;
+    const c=await getConfig();
+    if(!window.supabase||typeof window.supabase.createClient!=='function'){
+      throw new Error('The secure sign-in library did not load. Refresh the page and try again.');
+    }
+    authClient=window.supabase.createClient(c.url,c.anonKey,{
+      auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}
+    });
+    return authClient;
   }
   function saveSession(data){
     accessToken=data.access_token||accessToken;
@@ -169,10 +180,11 @@
   async function startSocialSignIn(provider,button){
     button.disabled=true;
     try{
-      const c=await getConfig();
-      const redirect=encodeURIComponent(SITE_URL);
-      const url=c.url.replace(/\/$/,'')+'/auth/v1/authorize?provider='+encodeURIComponent(provider)+'&redirect_to='+redirect;
-      window.location.assign(url);
+      const client=await getAuthClient();
+      const options={redirectTo:SITE_URL};
+      if(provider==='google')options.queryParams={prompt:'select_account'};
+      const {error}=await client.auth.signInWithOAuth({provider,options});
+      if(error)throw error;
     }catch(error){
       message('sellerAuthMessage',authError(error));button.disabled=false;
     }
@@ -267,15 +279,29 @@
     message('sellerAuthMessage','You have signed out.');
   });
   (async()=>{
-    const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
-    const oauthAccess=hash.get('access_token');
-    const oauthRefresh=hash.get('refresh_token');
-    if(oauthAccess&&oauthRefresh){
-      saveSession({access_token:oauthAccess,refresh_token:oauthRefresh,expires_in:Number(hash.get('expires_in'))||3600});
-      history.replaceState(null,'',window.location.pathname+window.location.search);
-      $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
-      try{await refreshDashboard();}catch(err){showToast(err.message);}
-      return;
+    const params=new URLSearchParams(window.location.search);
+    const codeParam=params.get('code');
+    const oauthError=params.get('error_description')||params.get('error');
+    if(oauthError){
+      history.replaceState(null,'',window.location.pathname);
+      message('sellerAuthMessage','Social sign-in could not complete: '+oauthError.replace(/\+/g,' ').slice(0,180));
+    }
+    if(codeParam){
+      try{
+        const client=await getAuthClient();
+        const {data,error}=await client.auth.exchangeCodeForSession(codeParam);
+        if(error)throw error;
+        if(!data.session)throw new Error('The provider did not return a valid sign-in session.');
+        saveSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token,expires_in:Math.max(60,Math.floor((data.session.expires_at*1000-Date.now())/1000))});
+        history.replaceState(null,'',window.location.pathname);
+        $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
+        $('sellerSignedIn').textContent='Signed in with '+(data.user?.app_metadata?.provider||'social account');
+        await refreshDashboard();
+        return;
+      }catch(error){
+        history.replaceState(null,'',window.location.pathname);
+        message('sellerAuthMessage',authError(error));
+      }
     }
     await restoreSession();
     if(accessToken){
@@ -337,7 +363,7 @@
   $('createStoreForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.submitter;button.disabled=true;
     try{
-      const data=await api('/api/create-store',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
+      const data=await api('/api/stores',{method:'POST',body:JSON.stringify({name:$('newStoreName').value,slug:$('newStoreSlug').value,description:$('newStoreDescription').value,countryCode:$('newStoreCountry').value.trim().toUpperCase(),currency:$('newStoreCurrency').value.trim().toUpperCase()})});
       $('createStoreForm').reset();await refreshDashboard();showToast('Store created. It is private until publishing is enabled.');
     }catch(err){showToast(err.message);}
     finally{button.disabled=false;}

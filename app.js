@@ -217,11 +217,13 @@ function renderProducts() {
 search.addEventListener('input', renderProducts);
 sort.addEventListener('change', renderProducts);
 
-document.querySelector('.search-toggle').addEventListener('click', () => {
+const searchToggle = document.querySelector('.search-toggle');
+if (searchToggle) searchToggle.addEventListener('click', () => {
   search.focus();
   document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 });
-document.getElementById('cartBtn').addEventListener('click', openCart);
+const cartButton = document.getElementById('cartBtn');
+if (cartButton) cartButton.addEventListener('click', openCart);
 saveCart();
 
 

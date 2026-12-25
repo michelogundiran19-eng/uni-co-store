@@ -82,7 +82,16 @@
   };
   const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\s]*$/i.test(String(q || '').trim());
   const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(String(q || '').trim());
-  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search|find online|look up|on the internet|web sources)\b/i.test(q);
+  // Search the public web for factual questions by default. Keep greetings,
+  // writing/translation tasks, calculations, and UNI-CO catalogue lookups local.
+  const needsWebSearch = q => {
+    const s = String(q || '').trim();
+    if (!s || isGreeting(s) || isThanks(s)) return false;
+    if (/\\b(write|draft|rewrite|translate|summarize|summary|poem|story|caption|email|message|calculate|solve|simplify|factor|homework|brainstorm)\\b/i.test(s) &&
+        !/\\b(latest|today|current|recent|news|verify|research|source|internet)\\b/i.test(s)) return false;
+    if (/\\b(uni[- ]co|catalogue|catalog|my store|our store|product listing|stock quantity|seller dashboard)\\b/i.test(s)) return false;
+    return true;
+  };
   const askAI = async (query, context) => {
     const response = await fetchWithTimeout('/api/ai-answer', {
       method: 'POST',

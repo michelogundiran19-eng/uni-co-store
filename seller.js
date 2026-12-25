@@ -268,13 +268,67 @@
     try{const c=await getConfig();await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/logout',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+token}},8000);}catch{}
     message('sellerAuthMessage','You have signed out.');
   });
+  function showPasswordRecovery(){
+    $('sellerAuth').hidden=false;
+    $('sellerDashboard').hidden=true;
+    const card=$('sellerAuth');
+    let panel=$('sellerRecoveryPanel');
+    if(!panel){
+      panel=document.createElement('section');
+      panel.id='sellerRecoveryPanel';
+      panel.className='seller-recovery-panel';
+      const heading=document.createElement('h3');heading.textContent='Choose a new password';
+      const help=document.createElement('p');help.textContent='Your recovery link is verified. Create a new password for your UNI-CO account.';
+      const form=document.createElement('form');form.id='sellerRecoveryForm';form.className='seller-auth-form';
+      const label=document.createElement('label');label.textContent='New password';
+      const input=document.createElement('input');input.id='sellerRecoveryPassword';input.type='password';input.autocomplete='new-password';input.minLength=8;input.required=true;input.placeholder='At least 8 characters';label.append(input);
+      const confirmLabel=document.createElement('label');confirmLabel.textContent='Confirm new password';
+      const confirm=document.createElement('input');confirm.id='sellerRecoveryConfirm';confirm.type='password';confirm.autocomplete='new-password';confirm.minLength=8;confirm.required=true;confirm.placeholder='Enter it again';confirmLabel.append(confirm);
+      const submit=document.createElement('button');submit.type='submit';submit.className='primary-btn seller-submit';submit.textContent='Update password';
+      const status=document.createElement('p');status.id='sellerRecoveryMessage';status.className='seller-form-warning';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      form.append(label,confirmLabel,submit,status);panel.append(heading,help,form);card.append(panel);
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const next=input.value;
+        if(next.length<8){status.textContent='Use at least 8 characters.';return;}
+        if(next!==confirm.value){status.textContent='The passwords do not match.';return;}
+        submit.disabled=true;status.textContent='Updating your password…';
+        try{
+          const cfg=await getConfig();
+          const response=await fetchWithTimeout(cfg.url.replace(/\\/$/,'')+'/auth/v1/user',{
+            method:'PUT',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+            body:JSON.stringify({password:next})
+          },15000);
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(data.msg||data.message||data.error_description||'Password could not be updated.');
+          panel.hidden=true;
+          $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
+          $('sellerSignedIn').textContent='Your password has been updated.';
+          status.textContent='Password updated successfully.';
+          await refreshDashboard();
+          showToast('Your UNI-CO password has been updated.');
+        }catch(error){status.textContent=authError(error);submit.disabled=false;}
+      });
+    }
+    panel.hidden=false;
+    $('sellerAuthForm').hidden=true;
+    $('sellerAuthSwitch').hidden=true;
+    $('sellerAuthMessage').hidden=true;
+    $('sellerAuthTitle').textContent='Account recovery';
+    $('sellerAuthSubtitle').textContent='Set a new password to finish recovering your account.';
+  }
   (async()=>{
     const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
     const oauthAccess=hash.get('access_token');
     const oauthRefresh=hash.get('refresh_token');
     if(oauthAccess&&oauthRefresh){
       saveSession({access_token:oauthAccess,refresh_token:oauthRefresh,expires_in:Number(hash.get('expires_in'))||3600});
+      const callbackType=hash.get('type');
       history.replaceState(null,'',window.location.pathname+window.location.search);
+      if(callbackType==='recovery'){
+        showPasswordRecovery();
+        return;
+      }
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
       try{await refreshDashboard();}catch(err){showToast(err.message);}
       return;

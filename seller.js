@@ -135,7 +135,7 @@
       .filter(([id,enabled])=>enabled===true && (SOCIAL_PROVIDER_NAMES[id] || id.startsWith('custom:')))
       .map(([id])=>({
         id,
-        name:SOCIAL_PROVIDER_NAMES[id] || id.slice(7).replace(/[-_]+/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase()),
+        name:SOCIAL_PROVIDER_NAMES[id] || id.slice(7).replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),
         mark:SOCIAL_PROVIDER_MARKS[id] || '↗'
       }))
       .sort((a,b)=>a.name.localeCompare(b.name));
@@ -308,7 +308,7 @@
         submit.disabled=true;status.textContent='Updating your password…';
         try{
           const cfg=await getConfig();
-          const response=await fetchWithTimeout(cfg.url.replace(/\\/$/,'')+'/auth/v1/user',{
+          const response=await fetchWithTimeout(cfg.url.replace(/\/$/,'')+'/auth/v1/user',{
             method:'PUT',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
             body:JSON.stringify({password:next})
           },15000);

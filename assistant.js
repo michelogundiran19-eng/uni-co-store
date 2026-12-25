@@ -10,6 +10,7 @@
 
   let catalogue = [];
   let busy = false;
+  const conversationHistory = [];
   const money = p => {
     const n = Number(p.price);
     if (!Number.isFinite(n)) return 'Price unavailable';
@@ -143,7 +144,10 @@
           title: s.title, url: s.url, summary: s.content
         }))
       } : null;
-      const aiResult = await askAI(q, { products: productContext, web: webContext });
+      const aiResult = await askAI(q, { products: productContext, web: webContext, history: conversationHistory.slice(-8) });
+      conversationHistory.push({ role: 'user', text: q });
+      conversationHistory.push({ role: 'assistant', text: aiResult.answer });
+      if (conversationHistory.length > 12) conversationHistory.splice(0, conversationHistory.length - 12);
       const sources = [...(web?.results || []), ...(aiResult.sources || [])];
       const uniqueSources = [...new Map(sources.filter(s => s && s.url).map(s => [s.url, s])).values()].slice(0, 8);
       addMessage(aiResult.answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, uniqueSources);

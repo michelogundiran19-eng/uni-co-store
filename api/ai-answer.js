@@ -1,6 +1,10 @@
 // UNI-CO AI: one-answer model router.
 // OpenAI is optional and strictly opt-in because API usage can incur charges.
 // All provider keys remain server-side; never expose them to browser code.
+function needsWebSearch(query) {
+  return /\\b(latest|today|right now|currently|this week|this month|news|recent|current|price|exchange rate|weather|who is|what happened|search|find online|look up|internet|web sources|verify|source|research|compare|fact check)\\b/i.test(String(query || ''));
+}
+
 const BASE_INSTRUCTIONS = [
   'You are UNI-CO AI, the helpful general-purpose assistant and shopping/business assistant for UNI-CO STORE.',
   'Help with general questions, explanations, planning, writing, learning, technical problem-solving, and marketplace tasks when asked.',
@@ -171,7 +175,7 @@ export default async function handler(req, res) {
     }
 
     const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-    const shouldSearch = needsWebSearch(query) && !context.web;
+    const shouldSearch = needsWebSearch(query) && !parsedContext.web;
     const result = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS, input, shouldSearch);
     return res.status(200).json({
       answer: result.answer,

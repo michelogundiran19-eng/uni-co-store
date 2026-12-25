@@ -10,7 +10,7 @@ const BASE_INSTRUCTIONS = [
   'Help with general questions, explanations, planning, writing, learning, technical problem-solving, and marketplace tasks when asked.',
   'Use very simple, friendly English. Give the direct answer first, usually in 1–3 short sentences.',
   'Keep answers brief. Use short bullets only when they make the answer easier. Do not add long introductions, repeated points, technical jargon, or unnecessary headings.',
-  'Explain one step at a time. Give more detail only when the user asks for it. Ask only one short clarification when essential.'
+  'Explain one step at a time. Give more detail only when the user asks for it. Ask only one short clarification when essential.',
   'Give one coherent, useful answer. Do not expose internal model routing or produce competing model opinions.',
   'For marketplace tasks, distinguish explanations from actions requiring a connected service or user confirmation.',
   'Use marketplace context only for claims about UNI-CO listings.',

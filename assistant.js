@@ -87,9 +87,9 @@
   const needsWebSearch = q => {
     const s = String(q || '').trim();
     if (!s || isGreeting(s) || isThanks(s)) return false;
-    if (/\\b(write|draft|rewrite|translate|summarize|summary|poem|story|caption|email|message|calculate|solve|simplify|factor|homework|brainstorm)\\b/i.test(s) &&
-        !/\\b(latest|today|current|recent|news|verify|research|source|internet)\\b/i.test(s)) return false;
-    if (/\\b(uni[- ]co|catalogue|catalog|my store|our store|product listing|stock quantity|seller dashboard)\\b/i.test(s)) return false;
+    if (/\b(write|draft|rewrite|translate|summarize|summary|poem|story|caption|email|message|calculate|solve|simplify|factor|homework|brainstorm)\b/i.test(s) &&
+        !/\b(latest|today|current|recent|news|verify|research|source|internet)\b/i.test(s)) return false;
+    if (/\b(uni[- ]co|catalogue|catalog|my store|our store|product listing|stock quantity|seller dashboard)\b/i.test(s)) return false;
     return true;
   };
   const askAI = async (query, context) => {

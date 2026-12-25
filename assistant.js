@@ -81,7 +81,7 @@
   };
   const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\s]*$/i.test(String(q || '').trim());
   const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(String(q || '').trim());
-  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\b/i.test(q);
+  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search|find online|look up|on the internet|web sources)\b/i.test(q);
   const askAI = async (query, context) => {
     const response = await fetchWithTimeout('/api/ai-answer', {
       method: 'POST',

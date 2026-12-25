@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "functions": {
+    "api/ai-answer.js": {
+      "maxDuration": 60
+    },
+    "api/ai-search.js": {
+      "maxDuration": 20
+    }
+  }
+}

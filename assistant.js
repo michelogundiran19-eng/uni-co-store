@@ -90,7 +90,10 @@
     }, 21000);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'UNI-CO AI could not prepare an answer.');
-    return String(data.answer || '').trim();
+    return {
+      answer: String(data.answer || '').trim(),
+      sources: Array.isArray(data.sources) ? data.sources : []
+    };
   };
   const handle = async q => {
     if (isGreeting(q)) {
@@ -124,7 +127,11 @@
 
     let web = null;
     try {
-      if (needsWebSearch(q)) web = await searchWeb(q);
+      if (needsWebSearch(q)) {
+        // Tavily is an optional first search provider. If it is unavailable,
+        // the Gemini backend can still use Google Search grounding.
+        try { web = await searchWeb(q); } catch { web = null; }
+      }
       const productContext = localItems.map(p => ({
         name: p.name, price: money(p), category: p.category || '',
         description: String(p.description || '').slice(0, 240),
@@ -136,8 +143,10 @@
           title: s.title, url: s.url, summary: s.content
         }))
       } : null;
-      const answer = await askAI(q, { products: productContext, web: webContext });
-      addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
+      const aiResult = await askAI(q, { products: productContext, web: webContext });
+      const sources = [...(web?.results || []), ...(aiResult.sources || [])];
+      const uniqueSources = [...new Map(sources.filter(s => s && s.url).map(s => [s.url, s])).values()].slice(0, 8);
+      addMessage(aiResult.answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, uniqueSources);
     } catch (error) {
       const detail = error.name === 'AbortError' ? 'The request took too long.' : (error.message || 'UNI-CO AI is temporarily unavailable.');
       // Never turn a general help question into an unrelated public-web search.

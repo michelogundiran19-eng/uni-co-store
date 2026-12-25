@@ -171,13 +171,17 @@
       const providerMissing = /not connected yet|not connected to an AI provider|provider key|not configured/i.test(detail);
       if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
         const note = providerMissing
-          ? 'The AI answer engine still needs its administrator key. I searched the public web and found this research summary instead:'
-          : 'Here are the public-web research results:';
-        const excerpts = (fallbackWeb.results || []).slice(0, 4)
-          .map((source, index) => (index + 1) + '. ' + (source.title || 'Source') + ': ' + String(source.content || '').slice(0, 420))
-          .filter(Boolean).join('\n\n');
-        const research = fallbackWeb.answer || excerpts || 'I found source links, but the search provider returned no readable summary.';
-        addMessage([note, research].join('\n\n'), 'assistant', localItems, fallbackWeb.results || []);
+          ? 'I can search the web, but my answer engine is not connected yet.'
+          : 'Here is a short web-search summary:';
+        const rawSummary = String(fallbackWeb.answer || '').replace(/\s+/g, ' ').trim();
+        const shortSummary = rawSummary
+          ? rawSummary.split(/(?<=[.!?])\s+/).slice(0, 3).join(' ').slice(0, 620)
+          : '';
+        const excerpts = (fallbackWeb.results || []).slice(0, 2)
+          .map(source => String(source.title || 'Source') + ': ' + String(source.content || '').replace(/\s+/g, ' ').slice(0, 180))
+          .filter(Boolean).join('\n');
+        const research = shortSummary || excerpts || 'I could not get a clear result. Please try again.';
+        addMessage(note + '\n' + research, 'assistant', localItems, fallbackWeb.results || []);
       } else if (localItems.length) {
         const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\n');
         addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);

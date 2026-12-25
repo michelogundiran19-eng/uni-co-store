@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         topic: 'general',
         max_results: 8,
         include_answer: true,
-        include_raw_content: false,
+        include_raw_content: true,
         include_images: false
       })
     });
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
       .map(item => ({
         title: String(item.title || 'Web result').slice(0, 180),
         url: item.url,
-        content: String(item.content || '').slice(0, 700),
+        content: String(item.raw_content || item.content || '').slice(0, 1800),
         score: Number.isFinite(Number(item.score)) ? Number(item.score) : null,
         published_date: item.published_date || null
       }));

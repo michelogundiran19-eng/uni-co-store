@@ -1,6 +1,6 @@
 # UNI-CO STORE
 
-A lightweight, responsive 2D worldwide marketplace frontend with a staged backend foundation. The visual system uses the approved black-and-gold glass-inspired style.
+A lightweight, responsive 2D worldwide marketplace frontend with a staged backend foundation. The visual system uses the approved monochrome black, charcoal grey, mid-grey and restrained white style.
 
 ## Current implementation
 
@@ -27,7 +27,7 @@ The current website is not yet a production marketplace. Do not enter real payme
 ## Repository structure
 
 - `index.html` — storefront markup
-- `styles.css` — responsive black-and-gold visual system
+- `styles.css` — legacy base styles (overridden by the final monochrome layer)\n- `monochrome-refresh.css` — final black/grey/white design system, loaded after all other stylesheets
 - `app.js` — catalogue client and frontend interactions
 - `api/products.js` — public read-only Supabase catalogue API\n- `api/ai-search.js` — server-side public internet search for UNI-CO AI (Tavily provider; API key stays server-side)
 - `supabase/migrations/` — database schema and row-level security

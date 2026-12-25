@@ -95,11 +95,18 @@
     $('sellerForgotPassword').hidden=signup;
     $('sellerAuthSwitch').replaceChildren();
     const lead=document.createTextNode(signup?'Already have an account? ':'New to UNI-CO? ');
-    const link=document.createElement('button');link.type='button';link.dataset.auth=signup?'login':'signup';link.textContent=signup?'Sign in':'Create an account';
+    const link=document.createElement('button');
+    link.type='button';
+    link.id='sellerAuthModeToggle';
+    link.className='seller-auth-mode-toggle';
+    link.dataset.auth=signup?'login':'signup';
+    link.textContent=signup?'Sign in':'Register Account';
+    link.setAttribute('aria-label',signup?'Return to sign in':'Switch to account registration');
+    link.addEventListener('click',()=>setAuthMode(signup?'login':'signup'));
     $('sellerAuthSwitch').append(lead,link);
+    $('sellerAuthForm').dataset.authMode=mode;
     message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Sign in with your existing email and password. If you cannot remember the password, use Forgot password.');
   }
-  $('sellerAuthSwitch').addEventListener('click',e=>{if(e.target.matches('[data-auth]'))setAuthMode(e.target.dataset.auth);});
   setAuthMode('login');
   $('sellerPasswordToggle').addEventListener('click',()=>{
     const show=$('sellerPassword').type==='password';
@@ -227,10 +234,16 @@
     finally{$('sellerForgotPassword').disabled=false;}
   });
   $('sellerAuthForm').addEventListener('submit',async e=>{
-    e.preventDefault();$('sellerAuthSubmit').disabled=true;
+    e.preventDefault();
+    const submitButton=$('sellerAuthSubmit');
+    const submitLabel=submitButton.textContent;
+    const mode=$('sellerAuthForm').dataset.authMode||authMode;
+    submitButton.disabled=true;
+    submitButton.textContent=mode==='signup'?'Creating account…':'Signing in…';
+    message('sellerAuthMessage',mode==='signup'?'Connecting securely to create your account…':'Signing in securely…');
     try{
       const c=await getConfig();
-      const path=authMode==='login'
+      const path=mode==='login'
         ? '/auth/v1/token?grant_type=password'
         : '/auth/v1/signup?redirect_to='+encodeURIComponent(SITE_URL);
       const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})},15000);
@@ -260,7 +273,7 @@
       $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
       await refreshDashboard();
     }catch(err){message('sellerAuthMessage',authError(err));}
-    finally{$('sellerAuthSubmit').disabled=false;}
+    finally{submitButton.disabled=false;submitButton.textContent=submitLabel;}
   });
   $('sellerSignOut').addEventListener('click',async()=>{
     const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];

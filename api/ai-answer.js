@@ -2,7 +2,7 @@
 // OpenAI is optional and strictly opt-in because API usage can incur charges.
 // All provider keys remain server-side; never expose them to browser code.
 function needsWebSearch(query) {
-  return /\\b(latest|today|right now|currently|this week|this month|news|recent|current|price|exchange rate|weather|who is|what happened|search|find online|look up|internet|web sources|verify|source|research|compare|fact check)\\b/i.test(String(query || ''));
+  return /\b(latest|today|right now|currently|this week|this month|news|recent|current|price|exchange rate|weather|who is|what happened|search|find online|look up|internet|web sources|verify|source|research|compare|fact check)\b/i.test(String(query || ''));
 }
 
 const BASE_INSTRUCTIONS = [
@@ -56,7 +56,7 @@ async function callGemini(key, model, instructions, input, enableSearch) {
     signal: AbortSignal.timeout(25000),
     body: JSON.stringify({
       model,
-      input: instructions + '\\n\\n' + input,
+      input: instructions + '\n\n' + input,
       store: false,
       ...(enableSearch ? { tools: [{ type: 'google_search' }] } : {})
     })
@@ -66,7 +66,7 @@ async function callGemini(key, model, instructions, input, enableSearch) {
   const outputSteps = Array.isArray(data.steps) ? data.steps.filter(step => step.type === 'model_output') : [];
   const answer = outputSteps.flatMap(step => Array.isArray(step.content) ? step.content : [])
     .filter(part => part.type === 'text' && typeof part.text === 'string')
-    .map(part => part.text).join('\\n').trim();
+    .map(part => part.text).join('\n').trim();
   const sourceMap = new Map();
   for (const step of outputSteps) {
     for (const part of Array.isArray(step.content) ? step.content : []) {

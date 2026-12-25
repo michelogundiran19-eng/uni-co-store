@@ -95,3 +95,29 @@ Verified:
 - A product may appear in another store only with explicit authorization from its original seller.
 - Shared delivery costs are negotiated and accepted by both parties; 50/50 is the default proposal, not an imposed charge.
 - Never label unverified payment, delivery, rating, review, inventory or AI capability as live.
+
+
+## Fresh-start monochrome rebuild — 25 December 2026
+
+Work is happening on the isolated Git branch `rebuild/monochrome-foundation`; the existing `main` branch and production database are being preserved.
+
+Completed in this rebuild branch:
+- Created a separate rebuild branch from the current main branch.
+- Added a documented preservation-first rebuild plan.
+- Added a definitive monochrome stylesheet and moved it after every legacy stylesheet so older theme files cannot override it.
+- Updated the browser theme colour to charcoal.
+- Applied black, charcoal, grey and restrained white styling to storefront, marketplace pages, store directory, seller workspace, cart and UNI-CO AI surfaces.
+- Removed coloured accent styling from the primary visible components and made product visuals monochrome.
+
+Not yet verified:
+- Vercel preview deployment is building.
+- No production cutover or merge to main has been made.
+- Full customer checkout, payment processing, wallet/ledger, delivery integrations, refunds, real conversational AI model provider, and seller payouts are still not production-complete.
+- The existing Supabase project and data have not been reset or migrated.
+
+Next build work:
+1. Confirm preview deployment succeeds and inspect the rendered routes.
+2. Validate mobile navigation, account flows, catalogue, seller workspace and assistant.
+3. Fix runtime errors found during preview verification.
+4. Implement missing marketplace transaction and fulfillment services in staged, tested backend changes.
+5. Only open a production merge after security, integration and end-to-end release gates pass.

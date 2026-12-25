@@ -97,7 +97,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query, context })
-    }, 21000);
+    }, 35000);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'UNI-CO AI could not prepare an answer.');
     return {
@@ -171,9 +171,13 @@
       const providerMissing = /not connected yet|not connected to an AI provider|provider key|not configured/i.test(detail);
       if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
         const note = providerMissing
-          ? 'The full conversational AI engine is not connected yet. Here is the public-web research for your current-information request:'
+          ? 'The AI answer engine still needs its administrator key. I searched the public web and found this research summary instead:'
           : 'Here are the public-web research results:';
-        addMessage([note, fallbackWeb.answer || 'I found source links, but no short summary was returned.'].join('\n\n'), 'assistant', localItems, fallbackWeb.results || []);
+        const excerpts = (fallbackWeb.results || []).slice(0, 4)
+          .map((source, index) => (index + 1) + '. ' + (source.title || 'Source') + ': ' + String(source.content || '').slice(0, 420))
+          .filter(Boolean).join('\n\n');
+        const research = fallbackWeb.answer || excerpts || 'I found source links, but the search provider returned no readable summary.';
+        addMessage([note, research].join('\n\n'), 'assistant', localItems, fallbackWeb.results || []);
       } else if (localItems.length) {
         const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\n');
         addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);

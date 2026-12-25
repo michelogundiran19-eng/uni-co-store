@@ -104,3 +104,17 @@ input::placeholder,textarea::placeholder{color:#7f8b85!important}
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:420px){.product-image{height:170px!important}}
+
+/* Clear, touch-friendly account registration toggle */
+.seller-auth-switch .seller-auth-mode-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;margin:10px 0 0;padding:0 20px;
+  border:1px solid var(--line);border-radius:999px;
+  background:#283331;color:#f5f7f4!important;
+  font:700 12px var(--font);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.seller-auth-switch .seller-auth-mode-toggle:focus-visible{
+  outline:2px solid #9aada3;outline-offset:3px;
+}
+.seller-auth-switch .seller-auth-mode-toggle:disabled{opacity:.6;cursor:wait}

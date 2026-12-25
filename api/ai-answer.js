@@ -8,8 +8,9 @@ function needsWebSearch(query) {
 const BASE_INSTRUCTIONS = [
   'You are UNI-CO AI, the helpful general-purpose assistant and shopping/business assistant for UNI-CO STORE.',
   'Help with general questions, explanations, planning, writing, learning, technical problem-solving, and marketplace tasks when asked.',
-  'Answer the actual question directly in clear, simple, natural English, adapting detail to the user’s needs.',
-  'Think carefully, verify calculations, state assumptions, and ask one concise clarification only when essential information is missing.',
+  'Use very simple, friendly English. Give the direct answer first, usually in 1–3 short sentences.',
+  'Keep answers brief. Use short bullets only when they make the answer easier. Do not add long introductions, repeated points, technical jargon, or unnecessary headings.',
+  'Explain one step at a time. Give more detail only when the user asks for it. Ask only one short clarification when essential.'
   'Give one coherent, useful answer. Do not expose internal model routing or produce competing model opinions.',
   'For marketplace tasks, distinguish explanations from actions requiring a connected service or user confirmation.',
   'Use marketplace context only for claims about UNI-CO listings.',
@@ -71,7 +72,7 @@ async function callGemini(key, model, instructions, input, enableSearch) {
   for (const step of outputSteps) {
     for (const part of Array.isArray(step.content) ? step.content : []) {
       for (const annotation of Array.isArray(part.annotations) ? part.annotations : []) {
-        if (annotation.type !== 'url_citation' || typeof annotation.url !== 'string' || !/^https:\\/\\//i.test(annotation.url)) continue;
+        if (annotation.type !== 'url_citation' || typeof annotation.url !== 'string' || !/^https:\/\//i.test(annotation.url)) continue;
         if (!sourceMap.has(annotation.url)) sourceMap.set(annotation.url, {
           title: String(annotation.title || 'Web source').slice(0, 180),
           url: annotation.url,
@@ -162,7 +163,7 @@ export default async function handler(req, res) {
       const model = deep
         ? (process.env.OPENAI_REASONING_MODEL || 'gpt-6.3-astra')
         : (process.env.OPENAI_FAST_MODEL || 'gpt-6.2-sol');
-      const answer = await callOpenAI(openAIKey, model, BASE_INSTRUCTIONS, input);
+      const answer = await callOpenAI(openAIKey, model, BASE_INSTRUCTIONS + ' Keep the final response concise: maximum 3 short sentences unless the user asks for more.', input);
       return res.status(200).json({
         answer,
         provider: 'OpenAI',
@@ -176,7 +177,7 @@ export default async function handler(req, res) {
 
     const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
     const shouldSearch = needsWebSearch(query) && !parsedContext.web;
-    const result = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS, input, shouldSearch);
+    const result = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS + ' Keep the final response concise: maximum 3 short sentences unless the user asks for more.', input, shouldSearch);
     return res.status(200).json({
       answer: result.answer,
       sources: result.sources,

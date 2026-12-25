@@ -43,26 +43,41 @@ async function callOpenAI(key, model, instructions, input) {
   return answer;
 }
 
-async function callGemini(key, model, instructions, input) {
-  const response = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      signal: AbortSignal.timeout(18000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions }] },
-        contents: [{ role: 'user', parts: [{ text: input }] }],
-        generationConfig: { maxOutputTokens: 700, temperature: 0.3 }
-      })
-    }
-  );
+async function callGemini(key, model, instructions, input, enableSearch) {
+  // Use Google's current Interactions API. Search is invoked only for queries
+  // asking for fresh/current information or explicitly requesting web research.
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({
+      model,
+      input: instructions + '\\n\\n' + input,
+      store: false,
+      ...(enableSearch ? { tools: [{ type: 'google_search' }] } : {})
+    })
+  });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error('Gemini request failed (' + response.status + '): ' + String(data.error?.status || 'API_ERROR'));
-  const answer = (data.candidates || []).flatMap(c => c.content?.parts || [])
-    .map(part => part.text || '').join('\n').trim();
+  if (!response.ok) throw new Error('Gemini request failed (' + response.status + '): ' + String(data.error?.status || data.error?.message || 'API_ERROR'));
+  const outputSteps = Array.isArray(data.steps) ? data.steps.filter(step => step.type === 'model_output') : [];
+  const answer = outputSteps.flatMap(step => Array.isArray(step.content) ? step.content : [])
+    .filter(part => part.type === 'text' && typeof part.text === 'string')
+    .map(part => part.text).join('\\n').trim();
+  const sourceMap = new Map();
+  for (const step of outputSteps) {
+    for (const part of Array.isArray(step.content) ? step.content : []) {
+      for (const annotation of Array.isArray(part.annotations) ? part.annotations : []) {
+        if (annotation.type !== 'url_citation' || typeof annotation.url !== 'string' || !/^https:\\/\\//i.test(annotation.url)) continue;
+        if (!sourceMap.has(annotation.url)) sourceMap.set(annotation.url, {
+          title: String(annotation.title || 'Web source').slice(0, 180),
+          url: annotation.url,
+          content: 'Source cited by UNI-CO AI.'
+        });
+      }
+    }
+  }
   if (!answer) throw new Error('Gemini returned an empty answer');
-  return answer;
+  return { answer, sources: [...sourceMap.values()].slice(0, 8) };
 }
 
 // Route ordinary requests to the lower-cost fast model; reserve the flagship
@@ -149,12 +164,14 @@ export default async function handler(req, res) {
     }
 
     const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-    const answer = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS, input);
+    const shouldSearch = needsWebSearch(query) && !context.web;
+    const result = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS, input, shouldSearch);
     return res.status(200).json({
-      answer,
+      answer: result.answer,
+      sources: result.sources,
       provider: 'Google Gemini',
       model: geminiModel,
-      route: 'free-first-fallback',
+      route: shouldSearch ? 'google-search-grounded' : 'fast-response',
       models_consulted: 1,
       synthesis: false,
       paid_providers_enabled: false

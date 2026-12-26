@@ -11,6 +11,25 @@ export default async function handler(req, res) {
     if (!base || !key) return res.status(503).json({ configured: false, error: 'Supabase connection is not configured.' });
     return res.status(200).json({ configured: true, url: base, anonKey: key });
   }
+  if (req.query?.auth-providers === '1') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!base || !key) return res.status(503).json({ error: 'Authentication is not configured.' });
+    try {
+      const response = await fetch(base + '/auth/v1/settings', {
+        headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('Could not read authentication provider settings');
+      const settings = await response.json();
+      const external = settings.external && typeof settings.external === 'object' ? settings.external : {};
+      const safeProviders = Object.fromEntries(
+        Object.entries(external).filter(([name, enabled]) => /^[a-z0-9:_-]{1,80}$/i.test(name) && typeof enabled === 'boolean')
+      );
+      return res.status(200).json({ external: safeProviders });
+    } catch (error) {
+      console.error('Auth provider settings:', error);
+      return res.status(502).json({ error: 'Could not check social sign-in settings.' });
+    }
+  }
   res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
   if (!base || !key) return res.status(503).json({ error: 'Store directory is not connected to Supabase yet.' });
   try {

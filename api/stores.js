@@ -24,7 +24,11 @@ export default async function handler(req, res) {
       const safeProviders = Object.fromEntries(
         Object.entries(external).filter(([name, enabled]) => /^[a-z0-9:_-]{1,80}$/i.test(name) && typeof enabled === 'boolean')
       );
-      return res.status(200).json({ external: safeProviders });
+      return res.status(200).json({
+        external: safeProviders,
+        siteUrl: typeof settings.site_url === 'string' ? settings.site_url : null,
+        redirectUrlAllowlist: typeof settings.uri_allow_list === 'string' ? settings.uri_allow_list : null
+      });
     } catch (error) {
       console.error('Auth provider settings:', error);
       return res.status(502).json({ error: 'Could not check social sign-in settings.' });

@@ -175,13 +175,26 @@ function makeProductCard(product) {
 
   const image = document.createElement('div');
   image.className = 'product-image image-home';
-  if (Array.isArray(product.images) && product.images[0]) {
-    const url = String(product.images[0]);
-    if (/^https:\/\//i.test(url)) {
-      image.style.backgroundImage = 'linear-gradient(180deg,transparent,rgba(0,0,0,.2)),url("' + url.replace(/["\\]/g, '') + '")';
-      image.style.backgroundSize = 'cover';
-      image.style.backgroundPosition = 'center';
-    }
+  const imageUrl = Array.isArray(product.images) ? String(product.images[0] || '').trim() : '';
+  if (/^https:\/\//i.test(imageUrl)) {
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = String(product.name || 'Product image').slice(0, 180);
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.display = 'block';
+    img.addEventListener('error', () => {
+      img.remove();
+      const fallback = document.createElement('div');
+      fallback.className = 'product-visual';
+      fallback.textContent = '✦';
+      image.appendChild(fallback);
+    }, { once: true });
+    image.appendChild(img);
   } else {
     const visual = document.createElement('div');
     visual.className = 'product-visual';

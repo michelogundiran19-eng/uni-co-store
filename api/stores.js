@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     if (!base || !key) return res.status(503).json({ configured: false, error: 'Supabase connection is not configured.' });
     return res.status(200).json({ configured: true, url: base, anonKey: key });
   }
-  if (req.query?.auth-providers === '1') {
+  if (req.query?.['auth-providers'] === '1') {
     res.setHeader('Cache-Control', 'no-store');
     if (!base || !key) return res.status(503).json({ error: 'Authentication is not configured.' });
     try {

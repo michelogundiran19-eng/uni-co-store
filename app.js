@@ -42,6 +42,48 @@ function addToCart(product) {
   showToast('Added to your UNI-CO cart.');
 }
 
+
+async function loadCartWallet(overlay) {
+  const balance = overlay.querySelector('.cart-wallet-balance');
+  const history = overlay.querySelector('.cart-wallet-history');
+  if (!balance || !history) return;
+  let session;
+  try { session = JSON.parse(localStorage.getItem('unico-seller-session') || 'null'); } catch {}
+  if (!session?.access_token) {
+    balance.textContent = 'Sign in to view your token balance.';
+    history.textContent = 'No wallet history to show.';
+    return;
+  }
+  balance.textContent = 'Loading wallet…';
+  history.textContent = 'Loading recent activity…';
+  try {
+    const response = await fetch('/api/wallet', {
+      headers: { Authorization: 'Bearer ' + session.access_token, Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Wallet unavailable.');
+    balance.textContent = Number(data.wallet?.token_balance || 0).toLocaleString() + ' tokens';
+    history.replaceChildren();
+    const entries = Array.isArray(data.history) ? data.history : [];
+    if (!entries.length) {
+      history.textContent = 'No wallet activity yet.';
+    } else {
+      entries.slice(0, 5).forEach(entry => {
+        const line = document.createElement('span');
+        const amount = Number(entry.amount || 0);
+        line.textContent = (amount > 0 ? '+' : '') + amount.toLocaleString() + ' tokens · ' +
+          String(entry.entry_type || 'activity').replaceAll('_', ' ') + ' · ' +
+          new Date(entry.created_at).toLocaleDateString();
+        history.append(line);
+      });
+    }
+  } catch (error) {
+    balance.textContent = error.message || 'Wallet could not be loaded.';
+    history.textContent = 'Please try refreshing.';
+  }
+}
+
 function openCart() {
   let overlay = document.getElementById('cartOverlay');
   if (!overlay) {
@@ -52,7 +94,7 @@ function openCart() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Your UNI-CO shopping cart');
-    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><div class="cart-account-step"><h3>Continue with your UNI-CO account</h3><p>Create one account to shop and sell, or log in if you already have one.</p><div class="cart-account-actions"><button type="button" class="cart-create-account">Create account</button><button type="button" class="cart-login-account">Log in</button></div><p class="cart-checkout-note">Account access is available through the existing sign-in service. Secure four-word login and payment checkout are still being built; no order or payment will be placed from this screen.</p></div></div>';
+    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><div class="cart-account-step"><h3>UNI-CO Token Wallet</h3><p class="cart-wallet-balance">Sign in to view your wallet.</p><p class="cart-wallet-rate">1 token = US$10</p><p class="cart-wallet-history" aria-live="polite">Wallet history will appear here.</p><button type="button" class="cart-wallet-refresh">Refresh wallet</button><button type="button" class="cart-wallet-topup" disabled>Buy tokens — not active yet</button><p class="cart-checkout-note">Your wallet is protected. Tokens are not credited or spent until verified payment and order systems are enabled. Sellers will use the same wallet for verified earnings when seller checkout is ready.</p><h3>Continue with your UNI-CO account</h3><p>Create one account to shop and sell, or log in if you already have one.</p><div class="cart-account-actions"><button type="button" class="cart-create-account">Create account</button><button type="button" class="cart-login-account">Log in</button></div></div></div>';
     document.body.appendChild(overlay);
     overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
     overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
@@ -62,6 +104,7 @@ function openCart() {
       if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('signup');
       else showToast('Account access is loading. Please try again.');
     });
+    overlay.querySelector('.cart-wallet-refresh')?.addEventListener('click', () => loadCartWallet(overlay));
     overlay.querySelector('.cart-login-account')?.addEventListener('click', () => {
       overlay.hidden = true;
       if (typeof window.openUniCoAccount === 'function') window.openUniCoAccount('login');
@@ -99,6 +142,7 @@ function openCart() {
   });
   // Cart account actions are bound once when the dialog is created above.
   overlay.hidden = false;
+  loadCartWallet(overlay);
 }
 
 

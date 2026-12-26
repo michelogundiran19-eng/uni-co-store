@@ -19,23 +19,44 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
     clearTimeout(timer);
   }
 }
-try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
+try {
+  const savedCart = JSON.parse(localStorage.getItem('unico-cart') || '[]');
+  cartItems = Array.isArray(savedCart) ? savedCart.filter(item =>
+    item && typeof item.id === 'string' && item.id.length <= 220 &&
+    typeof item.name === 'string' && Number.isFinite(Number(item.price)) &&
+    Number(item.price) >= 0 && /^[A-Z]{3}$/.test(String(item.currency || '')) &&
+    Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0
+  ).map(item => ({
+    id: item.id, name: item.name.slice(0, 180), price: Number(item.price),
+    currency: item.currency, quantity: Math.min(Number(item.quantity), Math.max(1, Number(item.stock) || 1)),
+    stock: Math.max(1, Number(item.stock) || 1),
+    storeName: String(item.storeName || 'UNI-CO seller').slice(0, 120),
+    isExternalPartner: item.isExternalPartner === true
+  })) : [];
+} catch { cartItems = []; }
 
 function saveCart() {
+  cartItems = cartItems.filter(item => item && item.quantity > 0);
   try { localStorage.setItem('unico-cart', JSON.stringify(cartItems)); } catch {}
   const button = document.getElementById('cartBtn');
-  if (button) button.innerHTML = 'Cart <span>' + cartItems.reduce((n, item) => n + item.quantity, 0) + '</span>';
+  if (button) button.textContent = 'Cart (' + cartItems.reduce((n, item) => n + item.quantity, 0) + ')';
 }
 
 function addToCart(product) {
   if (!product || !product.id) return showToast('This product cannot be added right now.');
+  const stock = Math.max(0, Math.floor(Number(product.stock_quantity) || 0));
+  const price = Number(product.price);
+  if (!stock || !Number.isFinite(price) || price < 0) return showToast('This listing is not available right now.');
   const existing = cartItems.find(item => item.id === product.id);
-  if (existing) existing.quantity = Math.min(existing.quantity + 1, Number(product.stock_quantity) || 1);
-  else cartItems.push({
-    id: product.id, name: product.name || 'Product',
-    price: Number(product.price), currency: product.currency || 'NGN',
-    quantity: 1, stock: Number(product.stock_quantity) || 1,
-    storeName: product.original_seller_store?.name || product.store?.name || 'UNI-CO seller',
+  if (existing) {
+    existing.stock = stock;
+    existing.quantity = Math.min(existing.quantity + 1, stock);
+    if (existing.quantity === stock) showToast('You have reached the available stock for this item.');
+  } else cartItems.push({
+    id: String(product.id), name: String(product.name || 'Product').slice(0, 180),
+    price, currency: /^[A-Z]{3}$/.test(String(product.currency || '')) ? product.currency : 'USD',
+    quantity: 1, stock,
+    storeName: String(product.original_seller_store?.name || product.store?.name || 'UNI-CO seller').slice(0, 120),
     isExternalPartner: product.is_external_partner === true
   });
   saveCart();
@@ -126,8 +147,36 @@ function openCart() {
     const name = document.createElement('b');
     name.textContent = item.name;
     const price = document.createElement('span');
-    price.textContent = formatPrice(item.price, item.currency) + ' × ' + item.quantity;
-    details.append(name);
+    price.textContent = formatPrice(item.price, item.currency) + ' each · ' +
+      formatPrice(item.price * item.quantity, item.currency) + ' total';
+    details.append(name, price);
+    const controls = document.createElement('div');
+    controls.className = 'cart-quantity-controls';
+    const decrement = document.createElement('button');
+    decrement.type = 'button';
+    decrement.className = 'seller-secondary';
+    decrement.textContent = '−';
+    decrement.setAttribute('aria-label', 'Remove one ' + item.name);
+    decrement.disabled = item.quantity <= 1;
+    decrement.addEventListener('click', () => {
+      item.quantity = Math.max(1, item.quantity - 1);
+      saveCart();
+      openCart();
+    });
+    const quantity = document.createElement('span');
+    quantity.textContent = String(item.quantity);
+    quantity.setAttribute('aria-label', 'Quantity');
+    const increment = document.createElement('button');
+    increment.type = 'button';
+    increment.className = 'seller-secondary';
+    increment.textContent = '+';
+    increment.setAttribute('aria-label', 'Add one ' + item.name);
+    increment.disabled = item.quantity >= item.stock;
+    increment.addEventListener('click', () => {
+      item.quantity = Math.min(item.stock, item.quantity + 1);
+      saveCart();
+      openCart();
+    });
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'seller-secondary';
@@ -137,7 +186,8 @@ function openCart() {
       saveCart();
       openCart();
     });
-    row.append(details, price, remove);
+    controls.append(decrement, quantity, increment, remove);
+    row.append(details, controls);
     host.append(row);
   });
   // Cart account actions are bound once when the dialog is created above.

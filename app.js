@@ -57,7 +57,7 @@ async function loadCartWallet(overlay) {
   balance.textContent = 'Loading wallet…';
   history.textContent = 'Loading recent activity…';
   try {
-    const response = await fetch('/api/wallet', {
+    const response = await fetch('/api/seller-data?wallet=1', {
       headers: { Authorization: 'Bearer ' + session.access_token, Accept: 'application/json' },
       cache: 'no-store'
     });

@@ -183,7 +183,7 @@
       const providerMissing = /not connected yet|not connected to an AI provider|provider key|not configured/i.test(detail);
       if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
         const note = providerMissing
-          ? 'I can search the web, but my answer engine is not connected yet.'
+          ? 'The answer service is temporarily unavailable, but I found these web results:'
           : 'Here is a short web-search summary:';
         const rawSummary = String(fallbackWeb.answer || '').replace(/\s+/g, ' ').trim();
         const shortSummary = rawSummary
@@ -198,9 +198,9 @@
         const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\n');
         addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);
       } else if (/what can you help|what do you do|how can you help|your capabilities/i.test(q)) {
-        addMessage('I can help you find products listed on UNI-CO STORE, compare their displayed prices, check listing details, explain marketplace features, and search the public web for current information. Full open-ended AI conversations are not enabled until an AI provider is connected.', 'assistant');
+        addMessage('I can answer general questions, help you use UNI-CO STORE, find listed products, compare displayed prices, and search the public web for current information. If a service is temporarily unavailable, I will tell you clearly.', 'assistant');
       } else {
-        addMessage('I can help with UNI-CO product discovery and public-web research, but the full conversational AI provider is not connected yet. I have not searched unrelated websites for this question. Please try a product search or a current-information question.', 'assistant');
+        addMessage('UNI-CO AI could not complete that request just now. Please try again in a moment. I have not searched unrelated websites for this question.', 'assistant');
       }
     }
   };

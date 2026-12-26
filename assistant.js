@@ -39,10 +39,22 @@
       sources.slice(0, 6).forEach(source => {
         const card = document.createElement('div'); card.className = 'unico-ai-result unico-ai-web-result';
         const link = document.createElement('a');
-        link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-        link.textContent = source.title || 'Open source';
-        const snippet = document.createElement('span'); snippet.textContent = source.content || '';
-        card.append(link); if (snippet.textContent) card.append(snippet); node.append(card);
+        let safeUrl = '';
+        try {
+          const parsedUrl = new URL(String(source.url || ''));
+          if (parsedUrl.protocol === 'https:') safeUrl = parsedUrl.href;
+        } catch {}
+        if (!safeUrl) return;
+        link.href = safeUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.referrerPolicy = 'no-referrer';
+        link.textContent = String(source.title || 'Open source').slice(0, 180);
+        const snippet = document.createElement('span');
+        snippet.textContent = String(source.content || '').slice(0, 500);
+        card.append(link);
+        if (snippet.textContent) card.append(snippet);
+        node.append(card);
       });
     }
     messages.append(node); messages.scrollTop = messages.scrollHeight;

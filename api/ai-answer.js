@@ -186,7 +186,7 @@ export default async function handler(req, res) {
   try {
     const parsedGateway = new URL(gatewayUrl);
     if (parsedGateway.protocol !== 'https:') throw new Error('Invalid AI gateway URL');
-    const response = await fetch(parsedGateway.href.replace(/\\/$/, ''), {
+    const response = await fetch(parsedGateway.href.replace(/\/$/, ''), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-unico-ai-token': gatewayToken },
       signal: AbortSignal.timeout(28000),

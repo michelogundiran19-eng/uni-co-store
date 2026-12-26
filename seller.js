@@ -134,18 +134,15 @@
     const host=$('sellerSocialProviders');
     if(!host)return;
     try{
-      const c=await getConfig();
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/settings',{
-        headers:{apikey:c.anonKey,Accept:'application/json'},cache:'no-store'
-      },9000);
-      const settings=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error('Social sign-in settings could not be checked.');
+      const response=await fetchWithTimeout('/api/stores?auth-providers=1',{cache:'no-store'},9000);
+      const settings=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(settings.error||'Social sign-in settings could not be checked.');
       const available=getEnabledSocialProviders(settings.external||{});
       host.replaceChildren();
       if(!available.length){
         const note=document.createElement('p');
         note.className='seller-social-empty';
-        note.textContent='Social sign-in is not configured yet. Email sign-in is available; social buttons appear here after each provider is enabled in Supabase.';
+        note.textContent='Social sign-in providers are not enabled yet. You can still sign in securely by email.';
         host.append(note);
         return;
       }
@@ -161,7 +158,7 @@
     }catch(error){
       host.replaceChildren();
       const note=document.createElement('p');note.className='seller-social-empty';
-      note.textContent='Could not check social sign-in right now. Email sign-in is still available.';
+      note.textContent='Social sign-in could not be checked right now. Email sign-in is still available.';
       host.append(note);
     }
   }

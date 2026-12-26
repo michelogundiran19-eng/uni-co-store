@@ -21,12 +21,12 @@
   function authError(err){
     if(err?.name==='AbortError')return 'The connection took too long. Check your internet and try again.';
     const detail=String(err?.message||'');
-    if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. Check the email spelling and password, then try Sign in again. If you cannot remember the password, use Forgot password.';
+    if(/invalid login credentials|user not found|email not found/i.test(detail))return 'We could not verify that email. Check the address or request a new secure sign-in link.';
     if(/email not confirmed/i.test(detail))return 'Please open the confirmation link sent to your email before signing in.';
     if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
     if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';
-    if(/weak_password/i.test(detail))return 'Choose a stronger password that meets the account security requirements.';
-    if(/user_already_exists/i.test(detail))return 'An account already exists for this email. Switch to Sign in or use Forgot password.';
+    if(/weak_password/i.test(detail))return 'The sign-in service rejected this request. Please try again or use a social sign-in option.';
+    if(/user_already_exists/i.test(detail))return 'An account may already exist for this email. Switch to Sign in and request a secure link.';
     if(/networkerror|failed to fetch/i.test(detail))return 'Could not reach the sign-in service. Check your connection and try again.';
     return detail||'Sign-in could not be completed. Please try again.';
   }

@@ -109,15 +109,15 @@
   const SOCIAL_PROVIDER_NAMES = {
     apple:'Apple', azure:'Microsoft', bitbucket:'Bitbucket', discord:'Discord',
     facebook:'Facebook', figma:'Figma', github:'GitHub', gitlab:'GitLab',
-    google:'Google', kakao:'Kakao', keycloak:'Keycloak', linkedin_oidc:'LinkedIn',
-    notion:'Notion', slack_oidc:'Slack', spotify:'Spotify', twitch:'Twitch',
-    twitter:'X / Twitter', workos:'WorkOS', zoom:'Zoom'
+    google:'Google', kakao:'Kakao', keycloak:'Keycloak', linkedin:'LinkedIn', linkedin_oidc:'LinkedIn',
+    notion:'Notion', slack:'Slack', slack_oidc:'Slack', spotify:'Spotify', twitch:'Twitch',
+    twitter:'X / Twitter', workos:'WorkOS', zoom:'Zoom', snapchat:'Snapchat'
   };
   const SOCIAL_PROVIDER_MARKS = {
     apple:'A', azure:'M', bitbucket:'B', discord:'D', facebook:'f',
     figma:'F', github:'GH', gitlab:'GL', google:'G', kakao:'K',
-    keycloak:'K', linkedin_oidc:'in', notion:'N', slack_oidc:'S',
-    spotify:'S', twitch:'T', twitter:'X', workos:'W', zoom:'Z'
+    keycloak:'K', linkedin:'in', linkedin_oidc:'in', notion:'N', slack:'S', slack_oidc:'S',
+    spotify:'S', twitch:'T', twitter:'X', workos:'W', zoom:'Z', snapchat:'S'
   };
   function getEnabledSocialProviders(external){
     if(!external || typeof external!=='object')return [];

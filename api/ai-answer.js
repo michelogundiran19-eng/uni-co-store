@@ -213,49 +213,9 @@ export default async function handler(req, res) {
     }
   }
 
-  const paidEnabled = process.env.UNICO_AI_ALLOW_PAID_PROVIDERS === 'true';
-  const openAIKey = paidEnabled ? process.env.OPENAI_API_KEY : '';
-  const geminiKey = process.env.GEMINI_API_KEY;
-
-  if (!openAIKey && !geminiKey) {
-    return res.status(503).json({
-      error: 'UNI-CO AI is not connected yet. The project administrator must add CLOUDFLARE_API_TOKEN to the Vercel preview environment. The token must remain server-side.'
-    });
-  }
-
-  try {
-    if (openAIKey) {
-      const deep = needsDeepReasoning(query);
-      const model = deep
-        ? (process.env.OPENAI_REASONING_MODEL || 'gpt-6.3-astra')
-        : (process.env.OPENAI_FAST_MODEL || 'gpt-6.2-sol');
-      const answer = await callOpenAI(openAIKey, model, BASE_INSTRUCTIONS + ' Keep the final response concise: maximum 3 short sentences unless the user asks for more.', input);
-      return res.status(200).json({
-        answer,
-        provider: 'OpenAI',
-        model,
-        route: deep ? 'deep-reasoning' : 'fast-response',
-        models_consulted: 1,
-        synthesis: false,
-        paid_providers_enabled: true
-      });
-    }
-
-    const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-    const shouldSearch = needsWebSearch(query) && !parsedContext.web;
-    const result = await callGemini(geminiKey, geminiModel, BASE_INSTRUCTIONS + ' Keep the final response concise: maximum 3 short sentences unless the user asks for more.', input, shouldSearch);
-    return res.status(200).json({
-      answer: result.answer,
-      sources: result.sources,
-      provider: 'Google Gemini',
-      model: geminiModel,
-      route: shouldSearch ? 'google-search-grounded' : 'fast-response',
-      models_consulted: 1,
-      synthesis: false,
-      paid_providers_enabled: false
-    });
-  } catch (error) {
-    console.error('UNI-CO AI provider failure:', error?.name || 'Error');
-    return res.status(503).json({ error: publicProviderError(error) });
-  }
+  // UNI-CO STORE is intentionally free-only in this preview build.
+  // Do not silently call Gemini or paid OpenAI if Cloudflare is not configured.
+  return res.status(503).json({
+    error: 'UNI-CO AI is not connected yet. A project administrator must configure the approved free-tier Cloudflare AI connection in the preview environment.'
+  });
 }

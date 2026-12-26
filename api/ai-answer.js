@@ -141,21 +141,36 @@ export default async function handler(req, res) {
   }
 
   const context = req.body?.context && typeof req.body.context === 'object' ? req.body.context : {};
-  let safeContext = '';
+  let parsedContext;
   try {
-    safeContext = JSON.stringify({
-      products: Array.isArray(context.products) ? context.products.slice(0, 5) : [],
-      web: context.web && typeof context.web === 'object' ? context.web : null,
-      history: Array.isArray(context.history) ? context.history.slice(-8).map(turn => ({
-        role: turn?.role === 'assistant' ? 'assistant' : 'user',
-        text: String(turn?.text || '').slice(0, 1200)
-      })).filter(turn => turn.text) : []
-    }).slice(0, 14000);
+    const products = Array.isArray(context.products) ? context.products.slice(0, 5).map(item => ({
+      name: String(item?.name || '').slice(0, 180),
+      price: String(item?.price || '').slice(0, 60),
+      category: String(item?.category || '').slice(0, 80),
+      description: String(item?.description || '').slice(0, 240),
+      availability: String(item?.availability || '').slice(0, 60)
+    })) : [];
+    const web = context.web && typeof context.web === 'object' ? {
+      answer: String(context.web.answer || '').slice(0, 1800),
+      sources: (Array.isArray(context.web.sources) ? context.web.sources : []).slice(0, 6)
+        .filter(source => {
+          try { return new URL(String(source?.url || '')).protocol === 'https:'; }
+          catch { return false; }
+        })
+        .map(source => ({
+          title: String(source.title || 'Web source').slice(0, 180),
+          url: new URL(String(source.url)).href,
+          summary: String(source.summary || source.content || '').slice(0, 900)
+        }))
+    } : null;
+    const history = Array.isArray(context.history) ? context.history.slice(-8).map(turn => ({
+      role: turn?.role === 'assistant' ? 'assistant' : 'user',
+      text: String(turn?.text || '').slice(0, 900)
+    })).filter(turn => turn.text) : [];
+    parsedContext = { products, web, history };
   } catch {
     return res.status(400).json({ error: 'The supplied context could not be processed.' });
   }
-
-  const parsedContext = JSON.parse(safeContext);
   const priorTurns = parsedContext.history.map(turn => (turn.role === 'assistant' ? 'UNI-CO AI: ' : 'User: ') + turn.text).join('\n');
   const input = (priorTurns ? 'Recent conversation (for continuity only):\n' + priorTurns + '\n\n' : '') +
     'User question:\n' + query +

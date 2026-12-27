@@ -35,8 +35,12 @@ This file defines the responsibilities and boundaries of the tools supporting UN
 
 ## Current known constraints
 
-- The Vercel project is connected to GitHub and has a READY production deployment, but the latest source changes may be ahead of the live deployment.
-- A previous Vercel deployment API request hit the free-plan daily deployment limit. Do not retry deployment creation until the limit resets; use read-only checks in the meantime.
-- Supabase email delivery needs reliable SMTP configuration; Google OAuth is not enabled until configured by an eligible project administrator.
-- Gemini model answers require a server-side key configured in Vercel. Without it, fallback responses are not model-generated answers.
-- Account centre, checkout, payment, delivery and some messaging flows still require implementation and end-to-end verification.
+- The latest source changes are deployed to the `serverless-mumbai-runtime` Vercel preview branch. Production has not been modified by this work.
+- Supabase is ACTIVE_HEALTHY and the inspected marketplace tables have RLS enabled.
+- Passwordless email-link UI is implemented, but email delivery and the full callback journey still need a real test mailbox and approved redirect configuration.
+- Supabase Email is enabled; social providers are disabled until the project owner configures each provider's OAuth credentials and callback.
+- UNI-CO AI uses the private Cloudflare Workers AI gateway. The AI model can respond in a direct provider test, but the full website-to-gateway journey still needs verification.
+- Tavily keyless search is implemented as the free no-key path; live search from the deployed website still needs end-to-end verification.
+- Checkout, payment processing, wallet purchases/spending, payouts, delivery booking/tracking, refunds and complete order management remain unfinished.
+- The Supabase security advisor currently flags leaked-password protection as disabled. An authorized project administrator must review and enable the setting where applicable.
+- Preview QA now includes repository syntax checks and live API smoke tests. Do not treat a cancelled or skipped workflow as a pass; inspect the latest completed run.

@@ -26,10 +26,14 @@ async function retry(path, check, attempts = 24) {
 try {
   const preflight = await request("/");
   const preflightBody = await preflight.clone().text();
+  const bodyLower = preflightBody.toLowerCase();
   const protectedPreview =
     preflight.status === 401 ||
     preflight.status === 403 ||
-    /vercel[^\\n]{0,100}(login|sso|protection)|\\/sso-api\\/|authentication required|log in to vercel/i.test(preflightBody);
+    (bodyLower.includes("vercel") && (bodyLower.includes("login") || bodyLower.includes("sso") || bodyLower.includes("protection"))) ||
+    bodyLower.includes("/sso-api/") ||
+    bodyLower.includes("authentication required") ||
+    bodyLower.includes("log in to vercel")
   if (protectedPreview) {
     console.log("SKIP preview smoke tests: Vercel SSO protection blocked unauthenticated CI. Configure VERCEL_AUTOMATION_BYPASS_SECRET in GitHub Actions to run live checks.");
     process.exit(0);

@@ -47,6 +47,9 @@ jobs:
       - name: Test wallet and payment safety invariants
         run: node scripts/test-wallet-safety.mjs
 
+      - name: Test incoming store request filtering
+        run: node scripts/test-share-requests.mjs
+
       - name: Check all JavaScript files
         shell: bash
         run: |

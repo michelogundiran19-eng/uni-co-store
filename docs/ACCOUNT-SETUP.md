@@ -1,44 +1,51 @@
 # UNI-CO STORE — Account registration setup
 
-This document records the account setup for the existing UNI-CO STORE frontend and Supabase project. It does not replace provider-side configuration or a real signup test.
+This document describes the current passwordless email sign-in implementation and the provider settings still required before launch. It does not replace a real sign-in test.
 
-## Already present in the repository
+## Implemented in the preview branch
 
-- Seller workspace includes email/password registration and sign-in.
-- Password recovery, confirmation resend, magic-link sign-in, sign-out and session refresh are implemented.
-- OAuth buttons are discovered from Supabase Auth settings; a provider appears only when it is enabled.
-- The browser uses the public Supabase publishable/anon key. No service-role key belongs in browser code.
-- The frontend creates/uses the existing profile record through the existing database trigger and seller API flow.
-- The frontend expects the canonical site URL: `https://uni-co-store.vercel.app`.
+- Email registration and sign-in use Supabase's one-time email link flow; users do not create or store a password in the UNI-CO interface.
+- The same email form handles new-account creation and returning-user sign-in.
+- Session refresh, sign-out and seller-session restoration are implemented.
+- Social sign-in buttons are discovered from Supabase Auth settings and shown only when the provider is enabled.
+- No OAuth provider is currently enabled in the connected Supabase project.
+- The browser uses the public Supabase anon/publishable key. A service-role key must never be exposed to browser code.
+- The auth callback uses the active deployment origin. That origin must be allowed by Supabase Auth URL configuration.
 
-## Verified deployment configuration
+## Verified project configuration
 
 - Vercel project: `uni-co-store`.
-- The production environment has `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured.
-- The live public configuration endpoint reports Supabase as configured.
-- The Supabase project URL matches the existing UNI-CO STORE database project.
+- Preview branch: `serverless-mumbai-runtime`.
+- Supabase project: `uni-co-store`.
+- Email provider setting: enabled.
+- Phone and social providers: disabled.
+- The Supabase public configuration endpoint responds successfully.
+- The complete email-send → click-link → callback → authenticated seller-session journey has not yet been verified.
 
-## Required Supabase dashboard actions
+## Required owner-side configuration
 
 These steps require the project owner's Supabase dashboard access; they cannot safely be completed by committing code.
 
-1. In **Authentication → URL Configuration**, set the Site URL to `https://uni-co-store.vercel.app`.
-2. Add `https://uni-co-store.vercel.app/**` to the Redirect URLs allow list. Add only specific preview URLs if preview OAuth is intentionally needed.
-3. In **Authentication → Providers**, enable Email and keep email confirmation required.
-4. Configure a reliable custom SMTP provider under **Authentication → SMTP Settings** before public launch. Supabase's default email service is rate-limited and is not intended for production traffic.
-5. Enable Google only after configuring the Google OAuth client ID and client secret in Supabase. Use the callback URL shown by Supabase for the Google OAuth client. Do not put the Google client secret in GitHub or frontend code.
-6. Save the settings and test with a dedicated test mailbox before inviting real users.
+1. In **Authentication → URL Configuration**, set the production Site URL to the canonical production domain.
+2. Add the exact production callback URL and any intentionally used preview callback URLs to the Redirect URLs allow list. Avoid broad wildcard entries unless they are genuinely required.
+3. Keep Email enabled. The UNI-CO frontend uses one-time email links; no password is required in the UNI-CO interface.
+4. Configure reliable custom SMTP before public launch. Supabase's default email sender is rate-limited and is not intended for production traffic.
+5. Enable a social provider only after its OAuth application is created and its client credentials and callback URL are configured directly in the provider and Supabase dashboards.
+6. Never paste provider secrets, API keys, OTPs, or passwords into chat, source code, or browser JavaScript.
+7. Test with a dedicated test mailbox before inviting customers or sellers.
 
-## Test checklist
+## End-to-end test checklist
 
-- New email/password signup returns a confirmation-required state and sends an email.
-- The confirmation link returns to the canonical UNI-CO STORE URL.
-- An unconfirmed account cannot access the seller workspace.
-- Confirmed account can sign in, refresh its session, load only its own seller data, and sign out.
-- Password reset returns to the canonical URL and allows a new password.
-- Google sign-in button appears only after Google is enabled; OAuth returns to the canonical URL.
-- RLS prevents one seller from reading or changing another seller's private records.
+- A new email address can request a one-time sign-in link.
+- A returning email address can request a one-time sign-in link.
+- The link returns to the correct production or approved preview origin.
+- The callback establishes a valid Supabase session.
+- Session refresh works after the access token expires.
+- The seller workspace loads only the signed-in user's stores and products.
+- Signing out clears the local session.
+- Unauthenticated users cannot access seller data or protected seller APIs.
+- A social sign-in button appears only after its provider is genuinely enabled and has been tested.
 
 ## Current release status
 
-The frontend auth flows and Vercel Supabase connection are present. This does **not** prove that email delivery, Google OAuth, or a complete signup/login journey is working. Provider dashboard configuration and an end-to-end test with a test mailbox are still required. Do not collect real payment or sensitive identity data until the remaining production release gates in `SECURITY.md` are passed.
+Passwordless email UI and session-handling code are present. Email delivery and the complete callback journey are not yet verified. Social providers are disabled. The project must not be described as launch-ready until these tests pass and the remaining marketplace release gates in `SECURITY.md` are satisfied.

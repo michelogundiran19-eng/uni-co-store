@@ -44,6 +44,24 @@ for (const path of ["/api/ai-answer", "/api/ai-search", "/api/create-store", "/a
     if (r.status !== 405) throw new Error("Expected 405, got " + r.status);
   }, 1);
 }
+for (const path of ["/api/seller-data", "/api/share-requests"]) {
+  await test(path + " requires an authenticated session", async () => {
+    const r = await request(path);
+    if (r.status !== 401) throw new Error("Expected 401, got " + r.status);
+  });
+}
+for (const path of ["/api/create-store", "/api/create-product", "/api/publish-store", "/api/share-product", "/api/review-share"]) {
+  await test(path + " rejects unauthenticated writes", async () => {
+    const r = await request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (r.status !== 401) throw new Error("Expected 401, got " + r.status);
+  });
+}
+for (const path of ["/api/ai-answer", "/api/ai-search"]) {
+  await test(path + " validates POST input before provider use", async () => {
+    const r = await request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (r.status !== 400) throw new Error("Expected 400, got " + r.status);
+  });
+}
 if (failures.length) {
   console.error("\n" + failures.length + " preview smoke test(s) failed.");
   process.exitCode = 1;

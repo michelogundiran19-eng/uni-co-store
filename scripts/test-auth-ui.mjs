@@ -12,6 +12,6 @@ assert.match(seller, /\/auth\/v1\/otp/, 'email sign-in must use Supabase OTP/mag
 assert.match(seller, /create_user:\s*mode\s*===\s*['"]signup['"]/, 'signup and sign-in must be distinguished');
 assert.match(seller, /grant_type=refresh_token/, 'session refresh must be supported');
 assert.match(seller, /\/auth\/v1\/logout/, 'sign-out must revoke the auth session');
-assert.match(seller, /emailRedirectTo:\s*SITE_URL/, 'email link must return to the active deployment origin');
+assert.match(seller, /otpUrl\\.searchParams\\.set\\('redirect_to',SITE_URL\\)/, 'email-link callback must use Supabase GoTrue redirect_to query parameter');
 
 console.log('PASS passwordless email authentication UI and session checks');

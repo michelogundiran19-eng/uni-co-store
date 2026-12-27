@@ -5,8 +5,8 @@
 UNI-CO STORE is a responsive 2D marketplace preview hosted on Vercel, backed by an ACTIVE_HEALTHY Supabase project and a private Cloudflare Workers AI gateway.
 
 Verified on the `serverless-mumbai-runtime` preview branch:
-- The preview deployment is READY.
-- The homepage, store directory API, product catalogue API and partner-feed API return HTTP 200.
+- The latest preview deployment for the current source branch is READY.
+- Live homepage/API smoke checks are currently blocked by Vercel SSO protection: unauthenticated CI receives the Vercel login interstitial. The smoke script now detects this and reports SKIP instead of recording false route failures. Actual live route behaviour remains unverified until a protected-preview bypass secret is configured or an authenticated browser test is completed.
 - The store and product catalogues currently contain no published records; this is an empty real catalogue, not seeded demo data.
 - Supabase reports RLS enabled on the 13 inspected marketplace tables.
 - The seller store-creation, product-publishing and cross-store approval endpoints exist and enforce Supabase user sessions/RLS.
@@ -15,7 +15,7 @@ Verified on the `serverless-mumbai-runtime` preview branch:
 - Email delivery and the complete email-link callback/session journey have not yet been verified.
 - A private Cloudflare Workers AI gateway is configured for `@cf/zai-org/glm-4.7-flash`. A direct model invocation returned a response; the full website-to-gateway flow still needs an authenticated end-to-end test.
 - Tavily search is configured for keyless mode when no server-side API key is present. A real search request from the deployed site still needs an end-to-end test.
-- Automated repository syntax checks pass. A live-preview API smoke-test job has been added to CI.
+- Automated repository syntax checks pass. Live-preview smoke tests are configured but currently skip when Vercel SSO blocks CI; this is not a runtime pass.
 - The latest inspected Supabase security warning is leaked-password protection disabled. This setting must be reviewed and enabled by an authorized project administrator where applicable.
 
 ## Implemented capabilities
@@ -33,7 +33,7 @@ Verified on the `serverless-mumbai-runtime` preview branch:
 - Tavily server-side web search endpoint with API keys restricted to server-side authorization headers and keyless fallback.
 - Per-instance request limits on AI answer and search endpoints.
 - GitHub quality gate checks JavaScript and MJS syntax and required project documentation.
-- GitHub preview smoke-test script checks the deployed homepage, catalogue endpoints, auth provider settings and POST-only route behavior.
+- GitHub preview smoke-test script checks the deployed homepage, catalogue endpoints, auth provider settings and POST-only route behavior when Vercel allows CI access; otherwise it explicitly skips protected-preview checks.
 
 ## Not production-ready
 

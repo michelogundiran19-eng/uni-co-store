@@ -24,11 +24,10 @@ export default async function handler(req, res) {
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: apiKey
-        ? { 'Content-Type': 'application/json' }
-        : { 'Content-Type': 'application/json', 'X-Tavily-Access-Mode': 'keyless' },
+        ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey }
+        : { 'Content-Type': 'application/json', 'X-Tavily-Access-Mode': 'keyless', 'X-Client-Source': 'uni-co-store' },
       signal: controller.signal,
       body: JSON.stringify({
-        ...(apiKey ? { api_key: apiKey } : {}),
         query,
         search_depth: 'basic',
         topic: 'general',

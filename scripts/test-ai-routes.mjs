@@ -25,7 +25,7 @@ try {
   process.env.UNICO_AI_GATEWAY_URL = "https://gateway.example/";
   process.env.UNICO_AI_GATEWAY_TOKEN = "test-gateway-token";
   globalThis.fetch = async (url, options) => {
-    assert.equal(url, "https://gateway.example/");
+    assert.equal(url, "https://gateway.example");
     assert.equal(options.headers["x-unico-ai-token"], "test-gateway-token");
     const sent = JSON.parse(options.body);
     assert.equal(sent.query, "Hello from test");

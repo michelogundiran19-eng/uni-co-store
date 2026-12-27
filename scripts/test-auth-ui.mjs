@@ -14,4 +14,9 @@ assert.match(seller, /grant_type=refresh_token/, 'session refresh must be suppor
 assert.match(seller, /\/auth\/v1\/logout/, 'sign-out must revoke the auth session');
 assert.ok(seller.includes("otpUrl.searchParams.set('redirect_to',SITE_URL)"), 'email-link callback must use Supabase GoTrue redirect_to query parameter');
 
-console.log('PASS passwordless email authentication UI and session checks');
+
+assert.match(seller, /Google.*Apple.*Facebook/s, 'common social providers must be listed for setup');
+assert.match(seller, /button\.disabled=true/, 'unconfigured social providers must never appear clickable');
+assert.match(seller, /setup required/, 'unconfigured providers must be clearly labelled');
+
+console.log('PASS passwordless email and social-provider setup UI checks');

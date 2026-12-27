@@ -27,7 +27,7 @@ The current preview is not yet a production marketplace. Do not enter real payme
 ## Repository structure
 
 - `index.html` — storefront markup
-- `styles.css` — responsive black-and-gold visual system
+- `styles.css` — responsive base styling; `velqora-theme.css` and `marketplace-refresh.css` — current charcoal, white and muted-sage design system
 - `app.js` — catalogue client and frontend interactions
 - `api/products.js` — public read-only Supabase catalogue API\n- `api/ai-search.js` — server-side public internet search for UNI-CO AI (Tavily provider; API key stays server-side)
 - `supabase/migrations/` — database schema and row-level security

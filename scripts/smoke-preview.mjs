@@ -1,0 +1,52 @@
+const base = process.env.UNICO_PREVIEW_URL || "https://uni-co-store-git-serverless-mumba-b03665-michelogundiran19-4287.vercel.app";
+const failures = [];
+async function request(path, options = {}) {
+  const response = await fetch(base + path, { ...options, signal: AbortSignal.timeout(15000) });
+  return response;
+}
+async function retry(path, check, attempts = 24) {
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const response = await request(path);
+      if (check(response)) return response;
+      last = new Error(path + " returned HTTP " + response.status);
+    } catch (error) { last = error; }
+    await new Promise(resolve => setTimeout(resolve, 5000));
+  }
+  throw last || new Error(path + " did not become ready");
+}
+async function test(name, fn) {
+  try { await fn(); console.log("PASS " + name); }
+  catch (error) { failures.push(name + ": " + String(error.message || error)); console.error("FAIL " + name + " — " + (error.message || error)); }
+}
+
+await test("homepage serves the marketplace", async () => {
+  const r = await retry("/", r => r.status === 200);
+  const html = await r.text();
+  if (!/UNI-CO STORE/i.test(html)) throw new Error("Expected marketplace title was not found");
+});
+for (const [path, field] of [["/api/stores", "stores"], ["/api/products", "products"], ["/api/partner-products", "products"]]) {
+  await test(path + " returns valid catalogue JSON", async () => {
+    const r = await retry(path, r => r.status === 200);
+    const data = await r.json();
+    if (!Array.isArray(data[field])) throw new Error("Expected " + field + " array");
+  });
+}
+await test("authentication provider settings are readable", async () => {
+  const r = await retry("/api/stores?auth-providers=1", r => r.status === 200);
+  const data = await r.json();
+  if (!data.external || typeof data.external.email !== "boolean") throw new Error("Provider settings schema is invalid");
+});
+for (const path of ["/api/ai-answer", "/api/ai-search", "/api/create-store", "/api/create-product", "/api/publish-store", "/api/share-product", "/api/review-share"]) {
+  await test(path + " rejects GET requests", async () => {
+    const r = await retry(path, r => r.status === 405);
+    if (r.status !== 405) throw new Error("Expected 405, got " + r.status);
+  }, 1);
+}
+if (failures.length) {
+  console.error("\n" + failures.length + " preview smoke test(s) failed.");
+  process.exitCode = 1;
+} else {
+  console.log("\nAll UNI-CO preview smoke tests passed.");
+}

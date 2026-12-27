@@ -37,6 +37,10 @@ await test("homepage serves the marketplace", async () => {
   const r = await retry("/", r => r.status === 200);
   const html = await r.text();
   if (!/UNI-CO STORE/i.test(html)) throw new Error("Expected marketplace title was not found");
+  if (!/name="theme-color" content="#101416"/i.test(html)) throw new Error("Mobile browser theme color is not aligned with VELQORA");
+  const refresh = html.indexOf('href="marketplace-refresh.css"');
+  const theme = html.indexOf('href="velqora-theme.css"');
+  if (refresh < 0 || theme <= refresh) throw new Error("VELQORA stylesheet must load after the base refresh stylesheet");
 });
 for (const [path, field] of [["/api/stores", "stores"], ["/api/products", "products"], ["/api/partner-products", "products"]]) {
   await test(path + " returns valid catalogue JSON", async () => {

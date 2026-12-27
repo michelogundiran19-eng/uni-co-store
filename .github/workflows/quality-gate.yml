@@ -41,6 +41,9 @@ jobs:
       - name: Test passwordless authentication UI
         run: node scripts/test-auth-ui.mjs
 
+      - name: Test partner feed security and catalogue ordering
+        run: node scripts/test-partner-feed-security.mjs
+
       - name: Check all JavaScript files
         shell: bash
         run: |

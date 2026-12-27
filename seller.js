@@ -185,10 +185,15 @@
     message('sellerAuthMessage','Connecting securely to send your one-time sign-in link…');
     try{
       const c=await getConfig();
-      const response=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/otp',{
+      // Supabase GoTrue accepts the email-link callback as the redirect_to
+      // query parameter on /otp. Putting emailRedirectTo inside the JSON body
+      // is not part of the REST contract and can send users to the wrong site.
+      const otpUrl=new URL(c.url.replace(/\/$/,'')+'/auth/v1/otp');
+      otpUrl.searchParams.set('redirect_to',SITE_URL);
+      const response=await fetchWithTimeout(otpUrl.toString(),{
         method:'POST',
         headers:{apikey:c.anonKey,'Content-Type':'application/json'},
-        body:JSON.stringify({email,create_user:mode==='signup',options:{emailRedirectTo:SITE_URL}})
+        body:JSON.stringify({email,create_user:mode==='signup'})
       },15000);
       const data=await response.json().catch(()=>({}));
       if(!response.ok){

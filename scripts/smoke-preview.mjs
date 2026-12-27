@@ -33,7 +33,7 @@ try {
     (bodyLower.includes("vercel") && (bodyLower.includes("login") || bodyLower.includes("sso") || bodyLower.includes("protection"))) ||
     bodyLower.includes("/sso-api/") ||
     bodyLower.includes("authentication required") ||
-    bodyLower.includes("log in to vercel")
+    bodyLower.includes("log in to vercel");
   if (protectedPreview) {
     console.log("SKIP preview smoke tests: Vercel SSO protection blocked unauthenticated CI. Configure VERCEL_AUTOMATION_BYPASS_SECRET in GitHub Actions to run live checks.");
     process.exit(0);
@@ -95,8 +95,8 @@ for (const path of ["/api/ai-answer", "/api/ai-search"]) {
   });
 }
 if (failures.length) {
-  console.error("\n" + failures.length + " preview smoke test(s) failed.");
+  console.error("\\n" + failures.length + " preview smoke test(s) failed.");
   process.exitCode = 1;
 } else {
-  console.log("\nAll UNI-CO preview smoke tests passed.");
+  console.log("\\nAll UNI-CO preview smoke tests passed.");
 }

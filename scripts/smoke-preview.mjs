@@ -1,8 +1,13 @@
 const base = process.env.UNICO_PREVIEW_URL || "https://uni-co-store-git-serverless-mumba-b03665-michelogundiran19-4287.vercel.app";
 const failures = [];
 async function request(path, options = {}) {
-  const response = await fetch(base + path, { ...options, signal: AbortSignal.timeout(15000) });
-  return response;
+  const headers = { ...(options.headers || {}) };
+  // Optional Vercel protection bypass belongs in GitHub Actions secrets only.
+  // Never commit the bypass value or expose it to browser code.
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+    headers["x-vercel-protection-bypass"] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  }
+  return fetch(base + path, { ...options, headers, signal: AbortSignal.timeout(15000) });
 }
 async function retry(path, check, attempts = 24) {
   let last;
@@ -16,16 +21,23 @@ async function retry(path, check, attempts = 24) {
   }
   throw last || new Error(path + " did not become ready");
 }
-// Vercel preview protection may require an authenticated share link. CI has
-// no personal Vercel session; report this as SKIPPED rather than a false failure.
+// Vercel protection can return a 200 HTML login page, so inspect both
+// status and body before treating the preview as the actual application.
 try {
   const preflight = await request("/");
-  if (preflight.status === 401 || preflight.status === 403) {
-    console.log("SKIP preview smoke tests: this Vercel preview requires an authenticated share link.");
+  const preflightBody = await preflight.clone().text();
+  const protectedPreview =
+    preflight.status === 401 ||
+    preflight.status === 403 ||
+    /vercel[^\\n]{0,100}(login|sso|protection)|\\/sso-api\\/|authentication required|log in to vercel/i.test(preflightBody);
+  if (protectedPreview) {
+    console.log("SKIP preview smoke tests: Vercel SSO protection blocked unauthenticated CI. Configure VERCEL_AUTOMATION_BYPASS_SECRET in GitHub Actions to run live checks.");
     process.exit(0);
   }
+  if (!preflight.ok) throw new Error("Preview homepage returned HTTP " + preflight.status);
 } catch (error) {
-  console.warn("Preview preflight could not be completed; route checks will retry:", error.message);
+  console.error("Preview preflight failed:", error.message);
+  process.exit(1);
 }
 
 async function test(name, fn) {

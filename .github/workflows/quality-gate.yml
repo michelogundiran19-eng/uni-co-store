@@ -38,6 +38,9 @@ jobs:
       - name: Test VELQORA theme consistency
         run: node scripts/test-theme.mjs
 
+      - name: Test passwordless authentication UI
+        run: node scripts/test-auth-ui.mjs
+
       - name: Check all JavaScript files
         shell: bash
         run: |

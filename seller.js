@@ -8,7 +8,6 @@
   // same environment (production or preview). That origin must be allow-listed
   // in Supabase Auth's redirect URL settings before preview sign-in is tested.
   const SITE_URL=window.location.origin;
-  let resendCooldownUntil=0;
   const $=id=>document.getElementById(id);
   const message=(id,text)=>{$(id).textContent=text;};
   const authHeaders=()=>({Authorization:'Bearer '+accessToken,Accept:'application/json'});
@@ -174,26 +173,6 @@
     }
   }
   loadSocialProviders();
-  $('sellerResendConfirmation').addEventListener('click',async()=>{
-    const email=$('sellerEmail').value.trim();
-    if(!email){message('sellerAuthMessage','Enter your email address first, then tap Resend confirmation.');$('sellerEmail').focus();return;}
-    const remaining=Math.ceil((resendCooldownUntil-Date.now())/1000);
-    if(remaining>0){message('sellerAuthMessage','Please wait '+remaining+' seconds before requesting another email.');return;}
-    const button=$('sellerResendConfirmation');button.disabled=true;
-    try{
-      const c=await getConfig();
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})},12000);
-      const data=await r.json().catch(()=>({}));
-      if(!r.ok){
-        const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
-        if(r.status===429||/rate limit|too many/i.test(String(detail)))throw new Error('Email limit reached. Please wait before trying again, and check your inbox and spam folder.');
-        throw new Error(detail);
-      }
-      resendCooldownUntil=Date.now()+60000;
-      message('sellerAuthMessage','If this account still needs confirmation, a new email has been requested. Check your inbox and spam folder.');
-    }catch(err){message('sellerAuthMessage',err.message);}
-    finally{button.disabled=false;}
-  });
   $('sellerAuthForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const submitButton=$('sellerAuthSubmit');

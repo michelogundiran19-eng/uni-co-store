@@ -91,17 +91,16 @@ The server-side endpoint automatically prefers authenticated Tavily access when 
 
 ## UNI-CO AI model routing
 
-The answer endpoint is a single-answer model router:
-- If an authorised administrator configures `OPENAI_API_KEY` and explicitly sets `UNICO_AI_ALLOW_PAID_PROVIDERS=true`, ordinary questions use `gpt-6.2-sol` by default and clearly complex reasoning/coding/architecture questions use `gpt-6.3-astra`.
-- Model IDs can be overridden with `OPENAI_FAST_MODEL` and `OPENAI_REASONING_MODEL` after checking current provider availability.
-- The router calls one OpenAI model per request; it does not fan out to several paid models, helping limit unnecessary usage.
-- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-2.5-flash`) when configured.
-- If neither provider key is configured, the endpoint returns a clear not-connected message. No model-generated answer is claimed.
-- All keys stay in encrypted server-side Vercel environment variables. Never put keys in browser JavaScript, HTML, chat, or GitHub.
-- Paid OpenAI usage remains disabled until an authorised project administrator explicitly enables it. Set provider budget/usage alerts before activation.
-- Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to third-party AI APIs.
+The current answer path is a private Cloudflare Worker using Cloudflare Workers AI:
+- Vercel calls the Worker server-to-server using `UNICO_AI_GATEWAY_URL` and `UNICO_AI_GATEWAY_TOKEN`.
+- The Worker owns the model binding and private token. Browser code never receives the gateway token.
+- The configured model is `@cf/zai-org/glm-4.7-flash`; the answer endpoint returns one concise response and does not call paid OpenAI, Gemini or Anthropic providers.
+- The direct model invocation has been tested. The complete browser-to-Vercel-to-Worker journey still requires a live end-to-end test.
+- The public web-search endpoint uses Tavily keyless mode when `TAVILY_API_KEY` is absent. This is rate-limited and may not be suitable for high-volume production use.
+- Never put gateway tokens, API keys, service-role keys, passwords, OTPs, bank details or identity numbers in frontend code, chat, or GitHub.
 
-The AI router code is implemented, but the model service is not active until a valid provider key is configured and a deployment is tested. A code change alone does not activate an AI provider.
+## Preview QA and release checks
 
-For current model IDs and prices, check the [OpenAI model documentation](https://platform.openai.com/docs/models) and [API pricing](https://platform.openai.com/pricing). The Responses API is used for new integrations: [Responses API](https://platform.openai.com/docs/api-reference/responses).
+The GitHub Actions quality workflow checks JavaScript syntax, AI route tests, gateway tests, theme consistency and required project documentation. Its live preview smoke test checks the deployed routes only when it can reach the application. If Vercel SSO returns a login page, the script reports an explicit **SKIP** rather than pretending that the protected routes passed.
 
+To run the live smoke tests against a protected Vercel preview, an authorized project administrator can add `VERCEL_AUTOMATION_BYPASS_SECRET` as a GitHub Actions repository secret. The script sends it only as the Vercel protection-bypass header. Never commit or print that secret. Without it, live preview checks remain unverified; repository syntax tests do not substitute for runtime testing.

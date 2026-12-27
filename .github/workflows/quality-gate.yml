@@ -32,6 +32,9 @@ jobs:
       - name: Test UNI-CO AI gateway behavior
         run: node scripts/test-ai-gateway.mjs
 
+      - name: Test VELQORA theme consistency
+        run: node scripts/test-theme.mjs
+
       - name: Check all JavaScript files
         shell: bash
         run: |

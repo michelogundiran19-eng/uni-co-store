@@ -1,75 +1,72 @@
 # UNI-CO STORE implementation roadmap
 
-## Verified current baseline — 20 December 2026
+## Verified preview baseline — 27 December 2026
 
-The live project is a lightweight, responsive 2D marketplace hosted on Vercel and backed by an ACTIVE_HEALTHY Supabase project.
+UNI-CO STORE is a responsive 2D marketplace preview hosted on Vercel, backed by an ACTIVE_HEALTHY Supabase project and a private Cloudflare Workers AI gateway.
 
-Verified:
-- The latest production deployment is READY and serves the public website.
-- The production website's Supabase-backed read-only endpoints respond successfully.
-- The Supabase project is active in the Mumbai region.
-- Marketplace migrations are applied through the multi-store distribution and RLS policy fixes.
-- Core tables have row-level security enabled.
-- Current published store count: 0.
-- Current product count: 0.
-- The Companies page is being upgraded to display real published stores from the existing directory API.
-- The project has no configured OpenAI API key. The conversational AI answer endpoint therefore cannot provide model-generated answers until a server-side provider key is configured.
-- Public web search uses the existing server-side Tavily integration in keyless mode unless a Tavily key is configured.
-- Supabase Auth's leaked-password protection is currently disabled and should be enabled before public account growth.
-
-
-## UNI-CO AI provider policy update — 21 December 2026
-
-- The answer endpoint now defaults to Gemini only, with a free-tier-eligible model selection.
-- OpenAI and Anthropic are not called unless `UNICO_AI_ALLOW_PAID_PROVIDERS=true` is deliberately configured by an authorised project administrator.
-- No AI provider key is currently configured in Vercel. Model-generated answers therefore remain unavailable until a Gemini key from a free-tier-eligible project is entered directly into Vercel's encrypted environment settings.
-- Do not send confidential or sensitive personal information to an unpaid AI API. Provider free-tier eligibility, models and quotas can change.
-- Paid provider use remains disabled; no billing setting was enabled.
+Verified on the `serverless-mumbai-runtime` preview branch:
+- The preview deployment is READY.
+- The homepage, store directory API, product catalogue API and partner-feed API return HTTP 200.
+- The store and product catalogues currently contain no published records; this is an empty real catalogue, not seeded demo data.
+- Supabase reports RLS enabled on the 13 inspected marketplace tables.
+- The seller store-creation, product-publishing and cross-store approval endpoints exist and enforce Supabase user sessions/RLS.
+- Email sign-in is configured as a passwordless one-time-link flow in the UNI-CO UI.
+- Supabase reports Email enabled; phone and all inspected social providers are disabled.
+- Email delivery and the complete email-link callback/session journey have not yet been verified.
+- A private Cloudflare Workers AI gateway is configured for `@cf/zai-org/glm-4.7-flash`. A direct model invocation returned a response; the full website-to-gateway flow still needs an authenticated end-to-end test.
+- Tavily search is configured for keyless mode when no server-side API key is present. A real search request from the deployed site still needs an end-to-end test.
+- Automated repository syntax checks pass. A live-preview API smoke-test job has been added to CI.
+- The latest inspected Supabase security warning is leaked-password protection disabled. This setting must be reviewed and enabled by an authorized project administrator where applicable.
 
 ## Implemented capabilities
 
-- Responsive black-and-gold glass-inspired marketplace shell.
-- Home, Discover, Companies, Connect a store, Global Cart, Seller Dashboard, Account and UNI-CO AI routes.
+- Responsive 2D VELQORA-inspired charcoal, white and muted-sage interface.
+- Home, Discover, Companies, Connect a store, Global Cart, Seller Dashboard, Account and UNI-CO AI areas.
 - Product search, filtering and price sorting.
-- Public read-only catalogue endpoint backed by Supabase.
-- Public read-only published-store directory endpoint.
-- Seller authentication UI and seller workspace for store creation and product publishing.
-- Explicit seller approval workflow for cross-store product placement.
+- Public read-only product catalogue and published-store directory APIs.
+- Passwordless email-link UI and Supabase session refresh/sign-out handling.
+- Seller store creation and product publishing APIs.
+- Explicit cross-store distribution request and destination-owner approval workflow.
 - Original seller remains the source of truth for product ownership, price and stock.
-- Initial SQL schema and row-level security for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
-- Public web search endpoint for UNI-CO AI.
-- Black-and-gold mobile interaction and focus styling.
+- Supabase schema and row-level security for profiles, stores, store members, products, product shares, orders, delivery agreements, messaging and wallet records.
+- Private Cloudflare Workers AI gateway with request authentication, short-answer instructions and per-client abuse guard.
+- Tavily server-side web search endpoint with API keys restricted to server-side authorization headers and keyless fallback.
+- Per-instance request limits on AI answer and search endpoints.
+- GitHub quality gate checks JavaScript and MJS syntax and required project documentation.
+- GitHub preview smoke-test script checks the deployed homepage, catalogue endpoints, auth provider settings and POST-only route behavior.
 
-## Current production blockers
+## Not production-ready
 
 - No stores or products have been published yet, so the public catalogue and company directory are correctly empty.
-- Google OAuth and email-link sign-in depend on provider and email settings in Supabase Auth; verify those settings and test the full confirmation/callback flow.
-- Enable Supabase leaked-password protection before onboarding a wider public audience.
-- Add a server-side OpenAI-compatible provider key only if model-generated conversational AI answers are required. Never expose provider keys in browser code.
-- Checkout, payment collection, wallet balances, payouts, partner order placement, private messaging, delivery tracking, refunds and live AI actions are not production-ready.
+- Passwordless email sending, clicking the email link and establishing the final authenticated session need a real test mailbox and approved redirect configuration.
+- Social sign-in is unavailable until each provider is configured with its own OAuth application credentials and callback settings.
+- Supabase leaked-password protection remains flagged by the security advisor and needs authorized dashboard review.
+- The complete browser-to-AI gateway flow and live Tavily search must pass end-to-end tests.
+- Checkout, payment collection, wallet purchases/spending, payouts, partner order placement, delivery booking/tracking, refunds and order management are not implemented as a complete working transaction flow.
+- Admin moderation and management are not verified as a complete workflow.
 - Do not accept real payment details, identity documents or sensitive customer data until the corresponding feature has been implemented, secured and tested.
 
 ## Delivery stages
 
-### Stage 1 — Authentication and release hardening
-- Verify email/password registration, confirmation, sign-in, sign-out, password recovery and session refresh.
-- Configure and test Google OAuth redirect URLs and email delivery.
-- Enable leaked-password protection.
-- Add account recovery and abuse/rate-limit controls.
-- Add automated authentication and row-level security tests.
+### Stage 1 — Account and release hardening
+- Test new and returning passwordless email sign-in using a dedicated test mailbox.
+- Configure the production Site URL and exact allowed callback URLs in Supabase Auth.
+- Configure reliable SMTP before public onboarding.
+- Configure social providers only when their OAuth credentials are available and securely stored.
+- Review and enable leaked-password protection where applicable.
+- Add automated authentication and row-level security integration tests.
 
 ### Stage 2 — Marketplace core
 - Complete customer and seller account experiences.
-- Build store profiles, public company directory and product detail pages.
-- Add image uploads using controlled storage policies.
-- Add robust product search, categories, filters and seller profiles.
+- Publish real store profiles and products through authenticated seller journeys.
+- Build product detail pages, image uploads using controlled storage policies, categories, filters and seller profiles.
 - Complete cart grouping by original seller and package.
 - Preserve explicit approval for all cross-store product placements.
 - Add inventory reservation and server-authoritative seller publishing.
 
 ### Stage 3 — Orders, payments and delivery
 - Implement server-authoritative checkout and order splitting.
-- Verify payment-provider availability country by country.
+- Select payment providers only after their supported-country, age, account and compliance requirements are reviewed by the authorized business owner.
 - Add signed webhooks, idempotency, reconciliation and refunds.
 - Add delivery quotes, tracking, dispute workflows and buyer/seller cost agreement.
 - Propose a 50/50 delivery split by default, but require both parties to accept the final split.
@@ -77,9 +74,10 @@ Verified:
 
 ### Stage 4 — Messaging and UNI-CO AI
 - Implement private buyer/seller messaging with strict access controls.
-- Ground AI shopping answers in live marketplace data and cited public web sources.
+- Verify AI responses and live search from the actual website UI.
+- Ground shopping answers in live marketplace data and cited public web sources.
 - Use permission-scoped AI tools and require confirmation for consequential actions.
-- Add audit trails, rate limits, abuse controls and prompt-injection protections.
+- Add audit trails, abuse controls and prompt-injection protections.
 
 ### Stage 5 — International readiness
 - Add localisation, supported currencies, tax and shipping rules.

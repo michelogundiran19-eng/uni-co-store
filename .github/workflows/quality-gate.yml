@@ -2,7 +2,7 @@ name: UNI-CO quality gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, serverless-mumbai-runtime]
   pull_request:
     branches: [main]
   workflow_dispatch:

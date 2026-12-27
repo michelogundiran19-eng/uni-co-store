@@ -36,7 +36,7 @@ jobs:
           while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check "$file"
-          done < <(find . -type f -name '*.js' \
+          done < <(find . -type f \( -name '*.js' -o -name '*.mjs' \) \
             -not -path './.git/*' \
             -not -path './node_modules/*' \
             -print0)

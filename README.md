@@ -1,6 +1,6 @@
 # UNI-CO STORE
 
-A lightweight, responsive 2D worldwide marketplace frontend with a staged backend foundation. The visual system uses the approved black-and-gold glass-inspired style.
+A responsive 2D worldwide marketplace built around the UNI-CO STORE catalogue, seller workspaces and serverless APIs. The current interface uses the charcoal, white and muted-sage VELQORA-inspired visual system; it is not a 3D site.
 
 ## Current implementation
 
@@ -22,7 +22,7 @@ A lightweight, responsive 2D worldwide marketplace frontend with a staged backen
 - The partner feed format is documented below. Feed products can be displayed in UNI-CO, but partner checkout/order placement remains disabled until a commercial and technical order integration is approved and implemented.
 - Jumia seller APIs are intended for authorized sellers' own catalogues, not an unrestricted copy of every Jumia listing. Amazon product data access requires approved Amazon Creators API/Associates access. Konga has no documented open product-catalogue API at this time.
 
-The current website is not yet a production marketplace. Do not enter real payment or identity information into the preview. Authentication and seller publishing are connected to the staged Supabase backend; checkout, payment collection, wallet balances, payouts, partner order placement, messaging, delivery tracking, refunds and live AI actions still require production implementation and testing.
+The current preview is not yet a production marketplace. Do not enter real payment or identity information into the preview. The passwordless email sign-in UI, seller store/product publishing APIs, explicit cross-store approval flow, read-only catalogue, wallet ledger foundation and private Cloudflare AI gateway are present. However, complete end-to-end email authentication, the AI POST journey, reliable internet search, checkout, payment collection, payouts, partner order placement, messaging, delivery tracking and refunds have not been verified as operational. Wallet purchases and spending are intentionally disabled until verified payment and order workflows exist. Social sign-in providers are disabled until their OAuth credentials and redirect settings are configured. No sample products or stores are fabricated; the live catalogue will remain empty until sellers publish real listings.
 
 ## Repository structure
 

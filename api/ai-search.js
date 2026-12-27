@@ -1,3 +1,18 @@
+// Per-instance abuse guard. The upstream provider remains the authoritative quota.
+const requestWindows = new Map();
+function isRateLimited(req, limit) {
+  const ip = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown').split(',')[0].trim().slice(0, 80);
+  const now = Date.now();
+  let bucket = requestWindows.get(ip);
+  if (!bucket || now - bucket.startedAt >= 60000) {
+    if (requestWindows.size > 2000) requestWindows.clear();
+    requestWindows.set(ip, { startedAt: now, count: 1 });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > limit;
+}
+
 // Server-side public web search for UNI-CO AI.
 // Configure TAVILY_API_KEY in Vercel. The key is never sent to the browser.
 export default async function handler(req, res) {
@@ -7,6 +22,10 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+  if (isRateLimited(req, 12)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
   }
 
   const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';

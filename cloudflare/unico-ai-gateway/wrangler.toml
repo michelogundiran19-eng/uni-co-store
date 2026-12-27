@@ -1,0 +1,10 @@
+name = "unico-ai-gateway"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+workers_dev = false
+
+[ai]
+binding = "AI"
+
+# Configure UNICO_AI_TOKEN separately with:
+# wrangler secret put UNICO_AI_TOKEN

@@ -139,10 +139,31 @@
       const available=getEnabledSocialProviders(settings.external||{});
       host.replaceChildren();
       if(!available.length){
-        const note=document.createElement('p');
-        note.className='seller-social-empty';
-        note.textContent='Social sign-in providers are not enabled yet. You can still sign in securely by email.';
-        host.append(note);
+        const heading=document.createElement('p');
+        heading.className='seller-social-empty';
+        heading.textContent='Choose a social platform. These options will become active as each provider is securely connected by the UNI-CO project owner.';
+        host.append(heading);
+        const planned=[
+          ['google','Google','G'],['apple','Apple','A'],['facebook','Facebook','f'],
+          ['azure','Microsoft','M'],['github','GitHub','GH'],['twitter','X','X'],
+          ['discord','Discord','D'],['linkedin_oidc','LinkedIn','in'],
+          ['spotify','Spotify','S'],['gitlab','GitLab','GL']
+        ];
+        planned.forEach(([provider,name,mark])=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='seller-auth-provider seller-auth-provider-pending';
+          button.disabled=true;
+          button.dataset.provider=provider;
+          button.setAttribute('aria-label',name+' sign-in setup required');
+          const icon=document.createElement('span');
+          icon.setAttribute('aria-hidden','true');
+          icon.textContent=mark;
+          const label=document.createElement('span');
+          label.textContent=name+' · setup required';
+          button.append(icon,label);
+          host.append(button);
+        });
         return;
       }
       available.forEach(({id:provider,name,mark})=>{

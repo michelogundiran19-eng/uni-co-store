@@ -29,7 +29,8 @@ The current preview is not yet a production marketplace. Do not enter real payme
 - `index.html` — storefront markup
 - `styles.css` — responsive base styling; `velqora-theme.css` and `marketplace-refresh.css` — current charcoal, white and muted-sage design system
 - `app.js` — catalogue client and frontend interactions
-- `api/products.js` — public read-only Supabase catalogue API\n- `api/ai-search.js` — server-side public internet search for UNI-CO AI (Tavily provider; API key stays server-side)
+- `api/products.js` — public read-only Supabase catalogue API
+- `api/ai-search.js` — server-side public internet search for UNI-CO AI (Tavily provider; API key stays server-side)
 - `supabase/migrations/` — database schema and row-level security
 - `SECURITY.md` — production security release gates
 - `ROADMAP.md` — staged implementation plan
@@ -101,6 +102,6 @@ The current answer path is a private Cloudflare Worker using Cloudflare Workers 
 
 ## Preview QA and release checks
 
-The GitHub Actions quality workflow checks JavaScript syntax, AI route tests, gateway tests, theme consistency and required project documentation. Its live preview smoke test checks the deployed routes only when it can reach the application. If Vercel SSO returns a login page, the script reports an explicit **SKIP** rather than pretending that the protected routes passed.
+The GitHub Actions quality workflow checks JavaScript syntax, AI route tests, gateway tests, theme consistency, partner-feed validation, wallet safety invariants and required project documentation. Its live preview smoke test checks the deployed routes only when it can reach the application. If Vercel SSO returns a login page, the script reports an explicit **SKIP** rather than pretending that the protected routes passed.
 
 To run the live smoke tests against a protected Vercel preview, an authorized project administrator can add `VERCEL_AUTOMATION_BYPASS_SECRET` as a GitHub Actions repository secret. The script sends it only as the Vercel protection-bypass header. Never commit or print that secret. Without it, live preview checks remain unverified; repository syntax tests do not substitute for runtime testing.

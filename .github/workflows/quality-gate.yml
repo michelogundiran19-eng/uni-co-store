@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Test UNI-CO AI gateway and API routes
+        run: node --test tests/ai-api.test.mjs
+
       - name: Check all JavaScript files
         shell: bash
         run: |

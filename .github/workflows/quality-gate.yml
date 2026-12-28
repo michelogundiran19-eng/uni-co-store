@@ -47,3 +47,6 @@ jobs:
           test -s SECURITY.md
           test -s ROADMAP.md
           test -s TEAM_ROLES.md
+
+      - name: Run API unit tests
+        run: node --test tests/*.test.mjs

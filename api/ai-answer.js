@@ -82,10 +82,12 @@ export default async function handler(req, res) {
           summary: String(source.summary || source.content || '').slice(0, 900)
         }))
     } : null;
-    const history = Array.isArray(context.history) ? context.history.slice(-8).map(turn => ({
-      role: turn?.role === 'assistant' ? 'assistant' : 'user',
-      text: String(turn?.text || '').slice(0, 900)
-    })).filter(turn => turn.text) : [];
+    const history = Array.isArray(context.history) ? context.history.slice(-8)
+      .filter(turn => turn && (turn.role === 'assistant' || turn.role === 'user') && typeof turn.text === 'string')
+      .map(turn => ({
+        role: turn.role,
+        text: turn.text.slice(0, 900)
+      })).filter(turn => turn.text) : [];
     parsedContext = { products, web, history };
   } catch {
     return res.status(400).json({ error: 'The supplied context could not be processed.' });

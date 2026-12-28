@@ -26,8 +26,9 @@ _Last verified: 27 December 2026. This document distinguishes code that exists f
 - Authenticated store creation, store publishing and product creation endpoints.
 - Seller ownership checks enforced through Supabase identity and RLS.
 - Product distribution requests with destination-store approval; original seller remains source of truth for product, price and stock.
-- Partner feed host allowlisting, redirect rejection, safe HTTPS listing validation and explicit outbound-only partner product links.
+- Partner feed host allowlisting, redirect rejection, safe HTTPS listing validation, 2 MB response cap and explicit outbound-only partner product links.
 - Cart local-state validation, multi-currency estimate grouping, duplicate account-handler fix and safer product image rendering.
+- Automated API tests for cross-store distribution authentication/RLS token forwarding and partner-feed SSRF/response-size safeguards (29 tests passing locally).
 - Marketplace schema and RLS migrations for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
 - Server-side public web search endpoint and one-provider UNI-CO AI answer router.
 - Password-free email-link seller sign-in proposed in PR #26; not production until merged and verified with a real mailbox.

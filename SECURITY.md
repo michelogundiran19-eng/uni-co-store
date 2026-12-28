@@ -7,7 +7,7 @@ UNI-CO STORE is a partially integrated marketplace application, not yet a produc
 - Production catalogue and store-directory endpoints currently return no published stores or products.
 - Seller authentication and store/product management code exist. Password-free email-link changes are proposed in PR #26 and require provider configuration and end-to-end mailbox testing before release.
 - The cart is browser-local and is not an order or inventory reservation. Client-side price and stock values are display-only and must never be trusted for payment.
-- Partner feed URLs are admin-configured, require an explicit hostname allowlist, reject redirects and remain display/outbound-link only.
+- Partner feed URLs are admin-configured, require an explicit hostname allowlist, reject redirects, block local/IP-style hosts, cap JSON responses at 2 MB and remain display/outbound-link only.
 - No production checkout, payment collection, wallet ledger, seller payout, refund, shipment tracking, private messaging or live model-generated AI answer has been verified.
 - The preview deployment is protected by Vercel SSO; a READY build does not mean a public customer journey has passed end-to-end testing.
 

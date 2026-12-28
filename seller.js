@@ -1,4 +1,4 @@
-/* UNI-CO STORE seller workspace. Access tokens remain in memory only. */
+/* UNI-CO STORE seller workspace. Access tokens remain in memory only. */
 (() => {
   const overlay=document.getElementById('sellerOverlay');
   if(!overlay)return;
@@ -26,7 +26,7 @@
     if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
     if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';
 
-    if(/user_already_exists/i.test(detail))return 'An account already exists for this email. Switch to Sign in or use Forgot password.';
+    if(/user_already_exists/i.test(detail))return 'An account already exists for this email. Switch to Sign in and request a fresh email link.';
     if(/networkerror|failed to fetch/i.test(detail))return 'Could not reach the sign-in service. Check your connection and try again.';
     return detail||'Sign-in could not be completed. Please try again.';
   }
@@ -138,7 +138,7 @@
     const host=$('sellerSocialProviders');
     if(!host)return;
     try{
-      const c=await getConfig();
+      const c=await getConfig();
       const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/settings',{
         headers:{apikey:c.anonKey,Accept:'application/json'},cache:'no-store'
       },9000);
@@ -276,7 +276,7 @@
       row.append(label);
       if(!s.is_published){
         const publish=document.createElement('button');publish.type='button';publish.className='seller-secondary';publish.textContent='Publish store';
-        publish.addEventListener('click',async()=>{publish.disabled=true;try{await api('/api/publish-store',{method:'POST',body:JSON.stringify({storeId:s.id})});await refreshDashboard();showToast('Your store is now published.');}catch(err){showToast(err.message);publish.disabled=false;}});
+        publish.addEventListener('click',async()=>{publish.disabled=true;try{await api('/api/publish-store',{method:'POST',body:JSON.stringify({storeId:s.id})});await refreshDashboard();showToast('Your store is now published.');}catch(err){showToast(err.message);publish.disabled=false;}});
         row.append(publish);
       }
       host.append(row);
@@ -352,4 +352,3 @@
   }
   function showToast(text){const toast=document.getElementById('toast');toast.textContent=text;toast.classList.add('show');window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.classList.remove('show'),3000);}
 })();
- 

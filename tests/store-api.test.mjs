@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const source = await readFile(new URL('../api/stores.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../api/create-store.js', import.meta.url), 'utf8');
 const handler = (await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))).default;
 
 function responseMock() {
@@ -108,14 +108,12 @@ test('store creation reports a duplicate slug clearly', async () => {
     body: { name: 'My Store', slug: 'my-store', description: '', countryCode: 'NG', currency: 'NGN' }
   }, res);
   assert.equal(res.statusCode, 409);
-  assert.match(res.body.error, /already in use/i);
+  assert.match(res.body.error, /already taken/i);
 });
 
-test('store config remains available through the same GET endpoint', async () => {
+test('store creation rejects unexpected methods', async () => {
   const res = responseMock();
-  await handler({ method: 'GET', query: { config: '1' }, headers: {} }, res);
-  assert.equal(res.statusCode, 200);
-  assert.equal(res.body.configured, true);
-  assert.equal(res.body.url, 'https://example-project.supabase.co');
-  assert.equal(res.headers['Cache-Control'], 'no-store');
+  await handler({ method: 'GET', headers: {}, body: {} }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.Allow, 'POST');
 });

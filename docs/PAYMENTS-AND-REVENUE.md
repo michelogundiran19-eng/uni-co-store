@@ -4,11 +4,14 @@ _Last reviewed: 28 December 2026. This is an implementation and release plan, no
 
 ## Release status
 
-- The production account page now links to the existing Supabase account workspace.
-- The existing wallet schema stores internal token balances and an append-only-style ledger; it is not a bank account or a payment processor.
-- The production project has no configured Paystack or Flutterwave secret, payment initialization endpoint, verified payment webhook, token-purchase settlement or refund integration.
-- No real-money checkout, token top-up, subscription charge or seller payout must be advertised as available until sandbox and live-provider tests pass.
-- There are no published stores or active products in the production database today. Payment launch also depends on a real catalogue and a tested order-creation/inventory workflow.
+- The production account page links to the existing Supabase account workspace. Email confirmation delivery still needs a production SMTP provider and a real mailbox callback test.
+- The wallet remains an internal platform-credit ledger, not a bank account or stored-value payment account.
+- A Paystack token-top-up backend has been merged. It creates server-priced pending attempts, verifies signed webhooks and the provider transaction, checks amount/currency/reference, and credits the ledger through an idempotent server-only database function.
+- The additive Supabase migration for token payment attempts and the wallet-credit function is applied. The table has RLS enabled; the wallet-credit function is executable by `service_role` only.
+- Token top-ups are deliberately disabled: Vercel has no Paystack API secret, webhook signing secret or Supabase service-role key configured; there are no published token packs/prices and no customer-facing token purchase UI. The endpoint returns a disabled/configuration response rather than taking money.
+- Paystack routing is limited to NGN/USD only when the Nigerian merchant account has the corresponding currency enabled. Other currencies are not currently enabled in code. Flutterwave remains a planned secondary provider, not a live integration.
+- There is no live product checkout, order payment collection, split settlement, seller payout, subscription billing, refund or chargeback workflow.
+- There are no published stores, active products or customer orders in the production database today. Marketplace payment launch also depends on real seller listings and a tested order/inventory workflow.
 
 ## Currency policy
 
@@ -61,8 +64,8 @@ If UNI-CO later wants tokens to pay merchants, be transferable, or be cashed out
 
 Token purchase flow:
 1. The signed-in customer chooses a published token pack and a supported currency.
-2. The server calculates the price and locks a short-lived quote.
-3. The server creates a pending payment attempt with a unique reference and idempotency key.
+2. The server selects a price from the administrator-configured token-pack list; no browser-submitted price or token quantity is trusted.
+3. The server stores a pending payment attempt with a unique reference. The database credit function locks that attempt and makes repeat settlements idempotent.
 4. The server initializes the hosted provider checkout using a private secret.
 5. The provider sends a signed webhook. The server validates the signature and independently verifies the transaction with the provider API.
 6. A database transaction records the provider event exactly once and credits the published token amount to the user's wallet ledger.

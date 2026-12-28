@@ -375,3 +375,10 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .cart-account-actions .cart-login-account{background:transparent;color:var(--gold2)}
 .cart-account-actions button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 @media(max-width:420px){.cart-account-step{padding:12px}.cart-account-actions{grid-template-columns:1fr}}
+
+/* Safer catalogue imagery and clearer cart estimates. */
+.product-image-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.cart-summary{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:9px;background:rgba(215,181,109,.055)}
+.cart-summary>b{display:block;color:var(--gold2);font-size:12px}
+.cart-summary p{margin:8px 0 0;color:var(--text);font-size:13px;font-weight:700}
+.cart-summary small{display:block;margin-top:10px;color:var(--muted);font-size:10px;line-height:1.55}

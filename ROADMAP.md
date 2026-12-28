@@ -1,97 +1,78 @@
 # UNI-CO STORE implementation roadmap
 
-## Verified current baseline — 20 December 2026
+Last verified: 28 December 2026. Code being deployed, backend foundations, and fully operational customer services are reported separately.
 
-The live project is a lightweight, responsive 2D marketplace hosted on Vercel and backed by an ACTIVE_HEALTHY Supabase project.
+## Verified production baseline
 
-Verified:
-- The latest production deployment is READY and serves the public website.
-- The production website's Supabase-backed read-only endpoints respond successfully.
-- The Supabase project is active in the Mumbai region.
-- Marketplace migrations are applied through the multi-store distribution and RLS policy fixes.
-- Core tables have row-level security enabled.
-- Current published store count: 0.
-- Current product count: 0.
-- The Companies page is being upgraded to display real published stores from the existing directory API.
-- The project has no configured OpenAI API key. The conversational AI answer endpoint therefore cannot provide model-generated answers until a server-side provider key is configured.
-- Public web search uses the existing server-side Tavily integration in keyless mode unless a Tavily key is configured.
-- Supabase Auth's leaked-password protection is currently disabled and should be enabled before public account growth.
+- Production domain: https://uni-co-store.vercel.app/
+- Latest production deployment for the current main commit is READY.
+- Supabase project is ACTIVE_HEALTHY in the Mumbai region.
+- The production account page now has Create account and Sign in entry points that open the existing Supabase account workspace.
+- Supabase email authentication is enabled, but auto-confirm remains off. A real custom SMTP provider and a real mailbox/callback test are still required before public signup can be called complete. No external OAuth provider is currently enabled.
+- Supabase Auth leaked-password protection is still disabled; this is the remaining security-advisor warning.
+- The production database currently has one confirmed auth user and one wallet, but zero published stores, active products, orders, seller orders and wallet-ledger entries.
+- Public store and product APIs respond, but the catalogue is correctly empty until real sellers publish products.
 
+## UNI-CO AI
 
-## UNI-CO AI provider policy update — 21 December 2026
+- Production /api/ai-answer is routed through the private Cloudflare Workers AI gateway.
+- Gateway URL and secret are configured server-side in Vercel and Cloudflare; credentials are not sent to the browser.
+- Public internet search uses the server-side Tavily adapter. Keyless access is rate-limited and may return upstream throttling; it is not guaranteed unlimited search.
+- The code and automated checks are deployed. A complete signed-in browser test of the live AI chat and all search paths remains outstanding.
 
-- The answer endpoint now defaults to Gemini only, with a free-tier-eligible model selection.
-- OpenAI and Anthropic are not called unless `UNICO_AI_ALLOW_PAID_PROVIDERS=true` is deliberately configured by an authorised project administrator.
-- No AI provider key is currently configured in Vercel. Model-generated answers therefore remain unavailable until a Gemini key from a free-tier-eligible project is entered directly into Vercel's encrypted environment settings.
-- Do not send confidential or sensitive personal information to an unpaid AI API. Provider free-tier eligibility, models and quotas can change.
-- Paid provider use remains disabled; no billing setting was enabled.
+## Implemented marketplace foundations
 
-## Implemented capabilities
-
-- Responsive black-and-gold glass-inspired marketplace shell.
+- Responsive 2D black-and-gold glass-inspired storefront and account workspace.
 - Home, Discover, Companies, Connect a store, Global Cart, Seller Dashboard, Account and UNI-CO AI routes.
-- Product search, filtering and price sorting.
-- Public read-only catalogue endpoint backed by Supabase.
-- Public read-only published-store directory endpoint.
-- Seller authentication UI and seller workspace for store creation and product publishing.
-- Explicit seller approval workflow for cross-store product placement.
-- Original seller remains the source of truth for product ownership, price and stock.
-- Initial SQL schema and row-level security for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
-- Public web search endpoint for UNI-CO AI.
-- Black-and-gold mobile interaction and focus styling.
+- Supabase-backed store/product directory APIs and seller-authorized store/product creation.
+- Marketplace tables and RLS policies for profiles, stores, memberships, products, shares, orders, seller orders, delivery agreements, messaging and wallet balances.
+- Explicit seller permission for cross-store product placement; original seller retains product ownership, pricing and stock authority.
+- Partner feed adapter with explicit hostname allowlisting, redirect rejection, response-size limits and safe external listing handling.
+- Cart input validation and multi-currency subtotal estimates. It is not yet a checkout or order record.
+- Customer account page wired to the existing signup/sign-in panel; passwordless-only auth was not released because public email delivery is not configured.
 
-## Current production blockers
+## Token top-up backend — implemented, not activated
 
-- No stores or products have been published yet, so the public catalogue and company directory are correctly empty.
-- Google OAuth and email-link sign-in depend on provider and email settings in Supabase Auth; verify those settings and test the full confirmation/callback flow.
-- Enable Supabase leaked-password protection before onboarding a wider public audience.
-- Add a server-side OpenAI-compatible provider key only if model-generated conversational AI answers are required. Never expose provider keys in browser code.
-- Checkout, payment collection, wallet balances, payouts, partner order placement, private messaging, delivery tracking, refunds and live AI actions are not production-ready.
-- Do not accept real payment details, identity documents or sensitive customer data until the corresponding feature has been implemented, secured and tested.
+- Paystack token top-up server code is merged into main and deployed through the existing Vercel function to stay within the free Hobby plan's 12-function limit.
+- Supabase migration 202612280001_secure_token_payments is applied. It creates a server-only payment-attempt table with RLS and an idempotent wallet-credit function.
+- The webhook verifies Paystack's signature and independently verifies the transaction, reference, amount and currency before crediting the wallet ledger.
+- The server accepts only administrator-configured token packs; client-submitted prices or token quantities are ignored.
+- The live feature remains disabled. No Paystack key, webhook secret, Supabase service-role key, pack prices or approved currency list is configured in Vercel. A customer-facing token purchase UI and end-to-end provider test are still required.
+- For a Nigerian merchant, Paystack's current documented currency support is NGN and USD, subject to account activation and international-payment approval. Do not represent this as support for every global currency.
+- Tokens are intended as non-cash, non-transferable platform credits only. They must not be presented as money or as a way to pay independent sellers.
 
-## Delivery stages
+## Release blockers
 
-### Stage 1 — Authentication and release hardening
-- Verify email/password registration, confirmation, sign-in, sign-out, password recovery and session refresh.
-- Configure and test Google OAuth redirect URLs and email delivery.
-- Enable leaked-password protection.
-- Add account recovery and abuse/rate-limit controls.
-- Add automated authentication and row-level security tests.
+### Authentication and account security
+- Configure production custom SMTP using a verified sender and perform signup, confirmation, sign-in, sign-out, refresh and recovery tests with a real mailbox.
+- Configure social login only after the provider and redirect settings are verified.
+- Enable leaked-password protection in Supabase Auth.
+- Keep recovery and session controls rate-limited and test seller row-level access.
 
-### Stage 2 — Marketplace core
-- Complete customer and seller account experiences.
-- Build store profiles, public company directory and product detail pages.
-- Add image uploads using controlled storage policies.
-- Add robust product search, categories, filters and seller profiles.
-- Complete cart grouping by original seller and package.
-- Preserve explicit approval for all cross-store product placements.
-- Add inventory reservation and server-authoritative seller publishing.
+### Marketplace operations
+- Publish real seller-owned stores and products; do not seed fake businesses or inventory.
+- Add controlled image uploads and product-detail experiences.
+- Implement a server-authoritative cart-to-order workflow, stock reservation and order splitting by seller.
+- Test customer purchase and seller fulfilment journeys with real seller-owned catalogue rows.
 
-### Stage 3 — Orders, payments and delivery
-- Implement server-authoritative checkout and order splitting.
-- Verify payment-provider availability country by country.
-- Add signed webhooks, idempotency, reconciliation and refunds.
-- Add delivery quotes, tracking, dispute workflows and buyer/seller cost agreement.
-- Propose a 50/50 delivery split by default, but require both parties to accept the final split.
-- Never simulate real balances or payouts.
+### Payments and delivery
+- Complete the authorised legal merchant owner's provider onboarding, eligibility, settlement and compliance checks.
+- Configure payment secrets only in server-side secret settings; do not place them in GitHub or browser JavaScript.
+- Publish approved token-pack amounts and prices before enabling token purchases; test successful, failed, expired, duplicate and refunded payment cases.
+- Implement marketplace product checkout, seller settlement/splits, refunds, chargebacks and reconciliation separately from UNI-CO token sales.
+- Integrate delivery quotes and tracking. Buyer/seller delivery sharing remains a proposed 50/50 starting point that both sides must accept.
 
-### Stage 4 — Messaging and UNI-CO AI
-- Implement private buyer/seller messaging with strict access controls.
-- Ground AI shopping answers in live marketplace data and cited public web sources.
-- Use permission-scoped AI tools and require confirmation for consequential actions.
-- Add audit trails, rate limits, abuse controls and prompt-injection protections.
-
-### Stage 5 — International readiness
-- Add localisation, supported currencies, tax and shipping rules.
-- Complete accessibility, privacy and legal review.
-- Run load, integration, security and recovery testing.
-- Add monitoring, alerting, backups and incident response procedures.
+### Business revenue and governance
+- Preserve no compulsory commission on ordinary marketplace sales.
+- Add optional Premium store plans, clear subscription terms and optional platform-only token/feature packs only after purchase, support and refund workflows are ready.
+- Separate company revenue from seller funds, customer refunds, payment-provider balances and unused token credits.
+- Publish terms, privacy, returns/refunds, tax and support processes before public commercial launch.
 
 ## Business rules to preserve
 
-- No compulsory marketplace commission.
-- Basic stores remain free; premium features are optional and clearly priced.
+- Basic stores remain free; premium upgrades are optional and explicitly priced.
+- No compulsory marketplace transaction commission.
 - Original sellers retain ownership and control of products.
 - A product may appear in another store only with explicit authorization from its original seller.
-- Shared delivery costs are negotiated and accepted by both parties; 50/50 is the default proposal, not an imposed charge.
-- Never label unverified payment, delivery, rating, review, inventory or AI capability as live.
+- Shared delivery cost remains negotiable and accepted by both buyer and seller; 50/50 is the default proposal, not an imposed charge.
+- Never label unverified payments, payouts, delivery, inventory, ratings, reviews or AI actions as live.

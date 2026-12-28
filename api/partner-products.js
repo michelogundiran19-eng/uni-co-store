@@ -10,7 +10,7 @@ function validHttpsUrl(value) {
     const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
     const isIpAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
     return url.protocol === 'https:' && !url.username && !url.password &&
-      !isIpAddress && host !== 'localhost' && !host.endsWith('.local') && !host.endsWith('.internal');
+      !isIpAddress && host !== 'localhost' && !host.endsWith('.localhost') && !host.endsWith('.local') && !host.endsWith('.internal');
   } catch { return false; }
 }
 
@@ -20,6 +20,44 @@ function isAllowedFeedUrl(value, allowedHosts) {
     const host = new URL(value).hostname.toLowerCase().replace(/\.$/, '');
     return allowedHosts.some(allowed => host === allowed || host.endsWith('.' + allowed));
   } catch { return false; }
+}
+
+async function readPartnerFeed(response, maxBytes = 2_000_000) {
+  const declaredLength = Number(response.headers?.get?.('content-length') || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error('Partner feed exceeds the maximum response size.');
+  }
+  if (response.body && typeof response.body.getReader === 'function') {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error('Partner feed exceeds the maximum response size.');
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  const payload = await response.json();
+  if (JSON.stringify(payload).length > maxBytes) {
+    throw new Error('Partner feed exceeds the maximum response size.');
+  }
+  return payload;
 }
 
 function normalizeProduct(item, partner) {
@@ -83,7 +121,11 @@ export default async function handler(req, res) {
         signal: AbortSignal.timeout(8000)
       });
       if (!response.ok) throw new Error('Feed returned HTTP ' + response.status);
-      const payload = await response.json();
+      const contentType = response.headers?.get?.('content-type');
+      if (contentType && !/(?:application\/(?:[a-z0-9.+-]*\+)?json)(?:;|$)/i.test(contentType)) {
+        throw new Error('Feed response must use a JSON content type.');
+      }
+      const payload = await readPartnerFeed(response);
       const rows = Array.isArray(payload) ? payload : payload.products;
       if (!Array.isArray(rows)) throw new Error('Feed must contain a products array.');
       return {

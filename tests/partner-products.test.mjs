@@ -80,6 +80,7 @@ test('partner feed configuration blocks IP, localhost and embedded-credential UR
   process.env.UNICO_PARTNER_FEEDS = JSON.stringify([
     { id: 'one', name: 'IP', feed_url: 'https://127.0.0.1/feed' },
     { id: 'two', name: 'Local', feed_url: 'https://localhost/feed' },
+    { id: 'four', name: 'Subdomain local', feed_url: 'https://service.localhost/feed' },
     { id: 'three', name: 'Credentials', feed_url: 'https://user:pass@partner.example/feed' }
   ]);
   let called = false;
@@ -89,4 +90,20 @@ test('partner feed configuration blocks IP, localhost and embedded-credential UR
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.configured_partners, 0);
   assert.equal(called, false);
+});
+
+
+test('partner catalogue rejects oversized declared feed responses', async () => {
+  process.env.UNICO_PARTNER_ALLOWED_HOSTS = 'partner.example';
+  process.env.UNICO_PARTNER_FEEDS = JSON.stringify([{ id: 'partner-a', name: 'Partner A', feed_url: 'https://catalog.partner.example/feed.json', currency: 'USD' }]);
+  globalThis.fetch = async () => ({
+    ok: true,
+    headers: { get(name) { return name === 'content-length' ? '3000000' : 'application/json'; } },
+    json: async () => ({ products: [] })
+  });
+  const res = responseMock();
+  await handler({ method: 'GET' }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.products.length, 0);
+  assert.equal(res.body.partners[0].error, 'Feed temporarily unavailable.');
 });

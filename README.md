@@ -89,19 +89,18 @@ Public internet search works in rate-limited Tavily keyless mode when no API key
 The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
 
 
-## UNI-CO AI model routing
+## UNI-CO AI answer service
 
-The answer endpoint is a single-answer model router:
-- If an authorised administrator configures `OPENAI_API_KEY` and explicitly sets `UNICO_AI_ALLOW_PAID_PROVIDERS=true`, ordinary questions use `gpt-6.2-sol` by default and clearly complex reasoning/coding/architecture questions use `gpt-6.3-astra`.
-- Model IDs can be overridden with `OPENAI_FAST_MODEL` and `OPENAI_REASONING_MODEL` after checking current provider availability.
-- The router calls one OpenAI model per request; it does not fan out to several paid models, helping limit unnecessary usage.
-- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-3.8-flash`, the current stable Gemini Flash model in the provider lifecycle docs checked on 28 December 2026) when configured.
-- If neither provider key is configured, the endpoint returns a clear not-connected message. No model-generated answer is claimed.
-- All keys stay in encrypted server-side Vercel environment variables. Never put keys in browser JavaScript, HTML, chat, or GitHub.
-- Paid OpenAI usage remains disabled until an authorised project administrator explicitly enables it. Set provider budget/usage alerts before activation.
-- Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to third-party AI APIs.
+The browser sends questions to the same-origin `/api/ai-answer` endpoint. On the fix branch, that serverless endpoint forwards a sanitized request to the private Cloudflare Worker `unico-ai-gateway`, which uses its Cloudflare Workers AI binding. Provider credentials remain on the server and inside Cloudflare; they are not sent to the browser.
 
-The AI router code is implemented, but the model service is not active until a valid provider key is configured and a deployment is tested. A code change alone does not activate an AI provider.
+- The active answer route is a single Cloudflare Workers AI provider. Paid OpenAI, Gemini and Anthropic fallback calls are not enabled by this branch.
+- The assistant is instructed to answer in simple, friendly English, usually in 1–3 short sentences unless the user asks for more detail.
+- Recent conversation context and a limited product/web context are sanitized before being forwarded. Untrusted context is treated as data, not instructions.
+- The server-side `/api/ai-search` endpoint separately calls Tavily Search in rate-limited keyless mode when no `TAVILY_API_KEY` is configured. Availability and request limits depend on Tavily; web search is not guaranteed to be unlimited.
+- The answer endpoint can use current web-search context when the frontend search step succeeds. When search is unavailable, the assistant must not pretend it verified current facts.
+- The Vercel gateway URL and private shared token are configured as Preview-only environment variables scoped to `fix/unico-ai-cloudflare-bridge`. The current draft change has not been merged into `main` or activated in Production.
+- Workers Logs are enabled on the Cloudflare gateway with 10% sampling, invocation logging and persistence enabled. Query strings are redacted. Do not log passwords, OTPs, payment details, or other private user data.
 
-For current model IDs and prices, check the [OpenAI model documentation](https://platform.openai.com/docs/models) and [API pricing](https://platform.openai.com/pricing). The Responses API is used for new integrations: [Responses API](https://platform.openai.com/docs/api-reference/responses).
+A READY Preview deployment and passing automated quality gate do not replace an authenticated, end-to-end live AI test. The Preview is protected by Vercel SSO. Do not disable that protection merely to make an unauthenticated test pass.
 
+For deployment and troubleshooting, see `ROADMAP.md` and `SECURITY.md`. Never place provider keys, gateway tokens, or other secrets in frontend files, chat, or GitHub.

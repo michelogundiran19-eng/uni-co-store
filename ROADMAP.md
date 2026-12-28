@@ -1,6 +1,6 @@
 # UNI-CO STORE implementation roadmap
 
-_Last verified: 27 December 2026. This document distinguishes code that exists from features verified against live providers._
+_Last verified: 28 December 2026. This document distinguishes code that exists from features verified against live providers._
 
 ## Current verified baseline
 
@@ -13,8 +13,10 @@ _Last verified: 27 December 2026. This document distinguishes code that exists f
 - Password-free Supabase email-link seller sign-in is proposed in PR #26 and is not yet merged into production. Google OAuth depends on Supabase provider configuration.
 - The preview deployment reports READY, but preview SSO protection blocks unauthenticated public smoke tests. Production remains on main.
 - The public Supabase configuration endpoint returns only the project URL and publishable key; it does not expose a service-role key.
-- The AI answer endpoint requires a configured provider key. No production Gemini/OpenAI key is configured; model-generated answers are not live. OpenAI remains explicitly opt-in.
-- Tavily web search supports keyless mode in code; availability and rate limits depend on the upstream provider.
+- Production remains on `main`; the draft fix branch routes `/api/ai-answer` through the private Cloudflare Worker `unico-ai-gateway` and its Workers AI binding. Its Vercel gateway settings are Preview-only and scoped to `fix/unico-ai-cloudflare-bridge`; this is not a production AI release.
+- The latest checked fix-branch commit passed the GitHub JavaScript/repository quality gate and its Vercel Preview deployment is `READY`. The draft PR is still open and unmerged. A live AI call has not been independently verified because Preview SSO is enabled.
+- The Cloudflare gateway has Workers Logs and invocation logs enabled at 10% sampling, with log persistence and query-string redaction enabled. A recent telemetry query returned no matching events, so live log emission has not yet been confirmed.
+- Tavily web search supports keyless mode in code; availability and request limits depend on the upstream provider.
 - No authorised partner product feeds are configured. No real payment, wallet, payout, delivery tracking, refund, or customer order workflow has been verified.
 
 ## Implemented in code (not equivalent to production launch)
@@ -30,8 +32,8 @@ _Last verified: 27 December 2026. This document distinguishes code that exists f
 - Cart local-state validation, multi-currency estimate grouping, duplicate account-handler fix and safer product image rendering.
 - Automated API tests for cross-store distribution authentication/RLS token forwarding and partner-feed SSRF/response-size safeguards (29 tests passing locally).
 - Marketplace schema and RLS migrations for profiles, stores, store members, products, product shares, orders, delivery agreements and messaging.
-- Server-side public web search endpoint and one-provider UNI-CO AI answer router.
-- Password-free email-link seller sign-in proposed in PR #26; not production until merged and verified with a real mailbox.
+- Server-side public web search endpoint and, on the current fix branch, a single-provider UNI-CO AI answer route through the private Cloudflare Workers AI gateway. This Preview-only change is not in Production.
+- Password-free email-link seller sign-in is present in the base feature branch but still needs a real-mailbox and session test before it is released to Production.
 
 ## Release blockers and remaining work
 

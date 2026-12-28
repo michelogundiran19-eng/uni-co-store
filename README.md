@@ -56,7 +56,7 @@ The current website is not yet a production marketplace. Do not enter real payme
 
 ## Authorized partner feed format
 
-Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appropriate) to a JSON array. Example shape:
+Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appropriate) to a JSON array. Also set `UNICO_PARTNER_ALLOWED_HOSTS` to a comma-separated allowlist of the exact partner feed hostnames (for example, `catalog.partner.example,feeds.second-partner.example`). Subdomains of an allowed hostname are accepted; redirects are rejected. Example feed configuration:
 
 ```json
 [
@@ -95,7 +95,7 @@ The answer endpoint is a single-answer model router:
 - If an authorised administrator configures `OPENAI_API_KEY` and explicitly sets `UNICO_AI_ALLOW_PAID_PROVIDERS=true`, ordinary questions use `gpt-6.2-sol` by default and clearly complex reasoning/coding/architecture questions use `gpt-6.3-astra`.
 - Model IDs can be overridden with `OPENAI_FAST_MODEL` and `OPENAI_REASONING_MODEL` after checking current provider availability.
 - The router calls one OpenAI model per request; it does not fan out to several paid models, helping limit unnecessary usage.
-- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-2.5-flash`) when configured.
+- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-3.8-flash`, the current stable Gemini Flash model in the provider lifecycle docs checked on 28 December 2026) when configured.
 - If neither provider key is configured, the endpoint returns a clear not-connected message. No model-generated answer is claimed.
 - All keys stay in encrypted server-side Vercel environment variables. Never put keys in browser JavaScript, HTML, chat, or GitHub.
 - Paid OpenAI usage remains disabled until an authorised project administrator explicitly enables it. Set provider budget/usage alerts before activation.

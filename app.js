@@ -19,7 +19,24 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
     clearTimeout(timer);
   }
 }
-try { cartItems = JSON.parse(localStorage.getItem('unico-cart') || '[]'); } catch { cartItems = []; }
+function normalizeCartItems(value) {
+  if (!Array.isArray(value)) return [];
+  const normalized = new Map();
+  for (const item of value.slice(0, 100)) {
+    if (!item || typeof item !== 'object') continue;
+    const id = String(item.id || '').trim();
+    const name = String(item.name || '').trim().slice(0, 180);
+    const currency = String(item.currency || '').trim().toUpperCase();
+    const price = Number(item.price);
+    const stock = Math.floor(Number(item.stock));
+    const quantity = Math.floor(Number(item.quantity));
+    if (!id || id.length > 120 || !name || !/^[A-Z]{3}$/.test(currency) || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 1 || !Number.isInteger(quantity) || quantity < 1) continue;
+    const previous = normalized.get(id);
+    normalized.set(id, { id, name, currency, price, stock, quantity: Math.min(999, stock, quantity + (previous?.quantity || 0)), storeName: String(item.storeName || 'UNI-CO seller').slice(0, 120) });
+  }
+  return [...normalized.values()];
+}
+try { cartItems = normalizeCartItems(JSON.parse(localStorage.getItem('unico-cart') || '[]')); } catch { cartItems = []; }
 
 function saveCart() {
   try { localStorage.setItem('unico-cart', JSON.stringify(cartItems)); } catch {}
@@ -29,15 +46,17 @@ function saveCart() {
 
 function addToCart(product) {
   if (!product || !product.id) return showToast('This product cannot be added right now.');
+  if (product.is_external_partner === true) return showToast('Open partner listings on the partner website; UNI-CO checkout is not connected for them.');
+  const price = Number(product.price);
+  const stock = Math.floor(Number(product.stock_quantity));
+  const currency = String(product.currency || '').trim().toUpperCase();
+  if (!Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 1 || !/^[A-Z]{3}$/.test(currency)) return showToast('This listing does not have valid price or stock details.');
   const existing = cartItems.find(item => item.id === product.id);
-  if (existing) existing.quantity = Math.min(existing.quantity + 1, Number(product.stock_quantity) || 1);
-  else cartItems.push({
-    id: product.id, name: product.name || 'Product',
-    price: Number(product.price), currency: product.currency || 'NGN',
-    quantity: 1, stock: Number(product.stock_quantity) || 1,
-    storeName: product.original_seller_store?.name || product.store?.name || 'UNI-CO seller',
-    isExternalPartner: product.is_external_partner === true
-  });
+  if (existing) {
+    if (existing.quantity >= Math.min(existing.stock, stock)) return showToast('You have reached the available quantity for this item.');
+    existing.quantity += 1;
+    existing.stock = Math.min(existing.stock, stock);
+  } else cartItems.push({ id:String(product.id), name:String(product.name || 'Product').slice(0,180), price, currency, quantity:1, stock, storeName:product.original_seller_store?.name || product.store?.name || 'UNI-CO seller' });
   saveCart();
   showToast('Added to your UNI-CO cart.');
 }
@@ -52,10 +71,14 @@ function openCart() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Your UNI-CO shopping cart');
-    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><div class="cart-account-step"><h3>Continue with your UNI-CO account</h3><p>Create one account to shop and sell, or log in if you already have one.</p><div class="cart-account-actions"><button type="button" class="cart-create-account">Create account</button><button type="button" class="cart-login-account">Log in</button></div><p class="cart-checkout-note">Account access is available through the existing sign-in service. Secure four-word login and payment checkout are still being built; no order or payment will be placed from this screen.</p></div></div>';
+    overlay.innerHTML = '<div class="detail-panel cart-panel"><button class="detail-close" type="button" aria-label="Close">×</button><div class="eyebrow">YOUR UNI-CO BAG</div><h2>Your cart</h2><div class="cart-items"></div><div class="cart-account-step"><h3>Continue with your UNI-CO account</h3><p>Create one account to shop and sell, or log in if you already have one.</p><div class="cart-account-actions"><button type="button" class="cart-create-account">Create account</button><button type="button" class="cart-login-account">Log in</button></div><p class="cart-checkout-note">Sign in to manage your account. Checkout is not connected, so this cart cannot place an order or collect payment yet.</p></div></div>';
     document.body.appendChild(overlay);
-    overlay.querySelector('.detail-close').addEventListener('click', () => { overlay.hidden = true; });
-    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.hidden = true; });
+    const closeCart = () => { overlay.hidden = true; document.getElementById('cartBtn')?.focus(); };
+    overlay.querySelector('.detail-close').addEventListener('click', closeCart);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeCart(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !overlay.hidden) closeCart();
+    });
     // Register these once when the cart dialog is created, not on every render.
     overlay.querySelector('.cart-create-account')?.addEventListener('click', () => {
       overlay.hidden = true;
@@ -82,9 +105,11 @@ function openCart() {
     const details = document.createElement('div');
     const name = document.createElement('b');
     name.textContent = item.name;
+    const store = document.createElement('small');
+    store.textContent = item.storeName || 'UNI-CO seller';
     const price = document.createElement('span');
     price.textContent = formatPrice(item.price, item.currency) + ' × ' + item.quantity;
-    details.append(name);
+    details.append(name, store);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'seller-secondary';
@@ -97,8 +122,26 @@ function openCart() {
     row.append(details, price, remove);
     host.append(row);
   });
-  // Cart account actions are bound once when the dialog is created above.
+  if (cartItems.length) {
+    const totals = new Map();
+    cartItems.forEach(item => totals.set(item.currency, (totals.get(item.currency) || 0) + item.price * item.quantity));
+    const summary = document.createElement('div');
+    summary.className = 'cart-summary';
+    const heading = document.createElement('b');
+    heading.textContent = 'Estimated item subtotal';
+    summary.append(heading);
+    totals.forEach((amount, currency) => {
+      const line = document.createElement('p');
+      line.textContent = formatPrice(amount, currency);
+      summary.append(line);
+    });
+    const note = document.createElement('small');
+    note.textContent = 'Estimates only. Seller prices and stock must be checked again before an order. Checkout and payment are not enabled.';
+    summary.append(note);
+    host.append(summary);
+  }
   overlay.hidden = false;
+  overlay.querySelector('.detail-close')?.focus();
 }
 
 
@@ -131,13 +174,21 @@ function makeProductCard(product) {
 
   const image = document.createElement('div');
   image.className = 'product-image image-home';
-  if (Array.isArray(product.images) && product.images[0]) {
-    const url = String(product.images[0]);
-    if (/^https:\/\//i.test(url)) {
-      image.style.backgroundImage = 'linear-gradient(180deg,transparent,rgba(0,0,0,.2)),url("' + url.replace(/["\\]/g, '') + '")';
-      image.style.backgroundSize = 'cover';
-      image.style.backgroundPosition = 'center';
-    }
+  const imageUrl = Array.isArray(product.images) ? product.images[0] : '';
+  let safeImageUrl = '';
+  try {
+    const parsedImageUrl = new URL(String(imageUrl || ''));
+    if (parsedImageUrl.protocol === 'https:') safeImageUrl = parsedImageUrl.href;
+  } catch {}
+  if (safeImageUrl) {
+    const photo = document.createElement('img');
+    photo.className = 'product-image-photo';
+    photo.src = safeImageUrl;
+    photo.alt = String(product.name || 'Product image').slice(0, 180);
+    photo.loading = 'lazy';
+    photo.referrerPolicy = 'no-referrer';
+    photo.addEventListener('error', () => photo.remove(), { once: true });
+    image.appendChild(photo);
   } else {
     const visual = document.createElement('div');
     visual.className = 'product-visual';
@@ -173,9 +224,22 @@ function makeProductCard(product) {
   const addButton = document.createElement('button');
   addButton.type = 'button';
   addButton.className = 'product-add-btn';
-  addButton.textContent = 'Add to UNI-CO cart +';
-  addButton.disabled = !(Number(product.stock_quantity) > 0);
-  addButton.addEventListener('click', () => addToCart(product));
+  if (product.is_external_partner === true) {
+    let partnerUrl = '';
+    try {
+      const parsed = new URL(String(product.partner_product_url || ''));
+      if (parsed.protocol === 'https:') partnerUrl = parsed.href;
+    } catch {}
+    addButton.textContent = partnerUrl ? 'View partner listing ↗' : 'Partner link unavailable';
+    addButton.disabled = !partnerUrl;
+    addButton.addEventListener('click', () => {
+      if (partnerUrl) window.open(partnerUrl, '_blank', 'noopener,noreferrer');
+    });
+  } else {
+    addButton.textContent = 'Add to UNI-CO cart +';
+    addButton.disabled = !(Number(product.stock_quantity) > 0);
+    addButton.addEventListener('click', () => addToCart(product));
+  }
   info.appendChild(addButton);
 
   card.append(image, info);
@@ -206,13 +270,11 @@ function renderProducts() {
 search.addEventListener('input', renderProducts);
 sort.addEventListener('change', renderProducts);
 
-const searchToggle = document.querySelector('.search-toggle');
-if (searchToggle) searchToggle.addEventListener('click', () => {
+document.querySelector('.search-toggle').addEventListener('click', () => {
   search.focus();
   document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 });
-const cartButton = document.getElementById('cartBtn');
-if (cartButton) cartButton.addEventListener('click', openCart);
+document.getElementById('cartBtn').addEventListener('click', openCart);
 saveCart();
 
 
@@ -239,10 +301,6 @@ async function loadCatalogue() {
     partnerProducts = Array.isArray(partnerInfo.products) ? partnerInfo.products : [];
   }
   products = [...ownProducts, ...partnerProducts];
-  for (let i = products.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [products[i], products[j]] = [products[j], products[i]];
-  }
   renderProducts();
   const connected = Number(partnerInfo?.configured_partners || 0);
   if (!ownReady && !partnerInfo) {

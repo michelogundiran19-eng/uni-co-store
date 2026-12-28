@@ -56,7 +56,7 @@ The current website is not yet a production marketplace. Do not enter real payme
 
 ## Authorized partner feed format
 
-Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appropriate) to a JSON array. Also set `UNICO_PARTNER_ALLOWED_HOSTS` to a comma-separated allowlist of the exact partner feed hostnames (for example, `catalog.partner.example,feeds.second-partner.example`). Subdomains of an allowed hostname are accepted; redirects are rejected. Example feed configuration:
+Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appropriate) to a JSON array. Also set `UNICO_PARTNER_ALLOWED_HOSTS` to a comma-separated allowlist of the exact partner feed hostnames (for example, `catalog.partner.example,feeds.second-partner.example`). Subdomains of an allowed hostname are accepted; redirects are rejected, JSON responses are limited to 2 MB, and non-JSON content types are ignored. Example feed configuration:
 
 ```json
 [

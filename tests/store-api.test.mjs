@@ -117,3 +117,10 @@ test('store creation rejects unexpected methods', async () => {
   assert.equal(res.statusCode, 405);
   assert.equal(res.headers.Allow, 'POST');
 });
+
+
+test('seller workspace uses the dedicated create-store route', async () => {
+  const sellerSource = await readFile(new URL('../seller.js', import.meta.url), 'utf8');
+  assert.match(sellerSource, /api\(['"]\/api\/create-store['"],\s*\{\s*method:\s*['"]POST['"]/);
+  assert.doesNotMatch(sellerSource, /api\(['"]\/api\/stores['"],\s*\{\s*method:\s*['"]POST['"]/);
+});

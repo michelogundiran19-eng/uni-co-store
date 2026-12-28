@@ -1,4 +1,4 @@
-(() => {
+(() => {
   const main = document.querySelector('main');
   const products = document.getElementById('products');
   const header = document.querySelector('.site-header');
@@ -85,7 +85,7 @@
   };
 
   const cart = () => {
-    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR SHOPPING BAG</span><h1>Global cart</h1><p>Keep track of items you have added from the UNI-CO catalogue.</p></section><section class="market-empty"><div class="market-empty-icon">◇</div><h2>Your cart is ready</h2><p>Open your cart to review or remove items. Checkout and payment collection are not enabled yet.</p><button class="primary-btn" id="openGlobalCart" type="button">View cart <span>→</span></button></section>';
+    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR SHOPPING BAG</span><h1>Global cart</h1><p>Keep track of items you have added from the UNI-CO catalogue.</p></section><section class="market-empty"><div class="market-empty-icon">◇</div><h2>Your cart is ready</h2><p>Open your cart to review or remove items. Checkout and payment collection are not enabled yet.</p><button class="primary-btn" id="openGlobalCart" type="button">View cart <span>→</span></button></section>';
     document.getElementById('openGlobalCart')?.addEventListener('click', () => document.getElementById('cartBtn')?.click());
   };
 
@@ -123,4 +123,4 @@
   document.querySelector('.brand')?.setAttribute('href', '#/home');
   document.querySelector('footer .brand')?.setAttribute('href', '#/home');
   render();
-})(); 
+})();

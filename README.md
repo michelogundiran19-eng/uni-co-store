@@ -72,7 +72,7 @@ Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appr
 
 The remote HTTPS feed must return a JSON object containing a `products` array (or a JSON array directly). Each product needs a stable `id` or `sku`, `name` or `title`, numeric `price`, ISO 4217 `currency`, HTTPS `image_url` and HTTPS `url`. Optional fields include `description`, `category`, `stock_quantity` and `in_stock`. Invalid or incomplete items are omitted. The feed URL must be provided by the retailer/authorized seller; do not scrape public storefront pages.
 
-The feed adapter only imports display data. It does not claim to reserve inventory, accept payment, create a partner order, or provide partner delivery tracking. Those functions require a separate approved order API integration.
+The feed adapter only imports display data. Each partner feed hostname must be explicitly allowlisted with `UNICO_PARTNER_ALLOWED_HOSTS`; redirects are rejected to reduce server-side request forgery risk. Partner listings link out to the partner site and are not added to the UNI-CO cart. The feed adapter does not claim to reserve inventory, accept payment, create a partner order, or provide partner delivery tracking. Those functions require a separate approved order API integration.
 
 
 ## UNI-CO AI internet search

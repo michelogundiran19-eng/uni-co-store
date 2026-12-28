@@ -91,7 +91,7 @@ begin
     'token_purchase',
     v_attempt.token_amount,
     v_balance,
-    'completed',
+    'posted',
     v_attempt.reference,
     'Verified UNI-CO token pack purchase'
   );

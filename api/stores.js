@@ -1,7 +1,20 @@
-// Public worldwide directory of all published UNI-CO stores.
+import { handleTokenCheckout, handlePaystackWebhook } from '../lib/token-payment-routes.js';
+
+export const config = { api: { bodyParser: false } };
+
+// Public store directory and the shared payment multiplexer. Reusing this
+// existing Vercel function keeps the Hobby deployment under its 12-function cap.
 export default async function handler(req, res) {
+  const action = String(req.query?.action || '');
+  if (req.method === 'POST' && action === 'token-checkout') {
+    return handleTokenCheckout(req, res);
+  }
+  if (req.method === 'POST' && action === 'paystack-webhook') {
+    return handlePaystackWebhook(req, res);
+  }
+
   if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
   const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');

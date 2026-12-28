@@ -2,7 +2,7 @@ name: UNI-CO quality gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/passwordless-account-access]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -40,6 +40,9 @@ jobs:
             -not -path './.git/*' \
             -not -path './node_modules/*' \
             -print0)
+
+      - name: Run API and integration tests
+        run: node --test tests/*.test.mjs
 
       - name: Verify required project documentation
         run: |

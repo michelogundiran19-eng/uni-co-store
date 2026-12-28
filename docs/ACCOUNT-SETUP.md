@@ -1,44 +1,50 @@
-# UNI-CO STORE — Account registration setup
+# UNI-CO STORE — Password-free account setup
 
-This document records the account setup for the existing UNI-CO STORE frontend and Supabase project. It does not replace provider-side configuration or a real signup test.
+This document records the current account implementation and the checks still required before public release. It does not replace provider-side verification or a real mailbox test.
 
-## Already present in the repository
+## Current implementation
 
-- Seller workspace includes email/password registration and sign-in.
-- Password recovery, confirmation resend, magic-link sign-in, sign-out and session refresh are implemented.
-- OAuth buttons are discovered from Supabase Auth settings; a provider appears only when it is enabled.
-- The browser uses the public Supabase publishable/anon key. No service-role key belongs in browser code.
-- The frontend creates/uses the existing profile record through the existing database trigger and seller API flow.
-- The frontend expects the canonical site URL: `https://uni-co-store.vercel.app`.
+- Seller registration and sign-in use Supabase email one-time links; the frontend does not ask users to create or enter a password.
+- Signup uses Supabase's `shouldCreateUser` option only in Create account mode. Sign-in mode does not silently create an account.
+- Email-link callbacks use the implicit flow and short-lived browser session storage. Social OAuth, when configured later, uses a separate PKCE client.
+- The frontend uses the public Supabase publishable/anon key only. A service-role key must never be placed in browser code.
+- Existing Supabase Auth user IDs and marketplace ownership/RLS remain the source of truth. OMEGA ID is not yet integrated or account-linked.
 
-## Verified deployment configuration
+## Observed production Auth settings (28 December 2026)
 
-- Vercel project: `uni-co-store`.
-- The production environment has `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured.
-- The live public configuration endpoint reports Supabase as configured.
-- The Supabase project URL matches the existing UNI-CO STORE database project.
+The public Supabase Auth settings endpoint reported:
 
-## Required Supabase dashboard actions
+- Email provider: enabled.
+- New signup: enabled.
+- Email auto-confirm: disabled.
+- Passkeys: disabled.
+- External OAuth providers: none enabled; email is the only enabled provider shown.
 
-These steps require the project owner's Supabase dashboard access; they cannot safely be completed by committing code.
+These settings confirm that the email provider is enabled, not that email messages are reliably delivered. Custom SMTP configuration and end-to-end mailbox delivery have not been verified. The preview deployment is protected by Vercel SSO, so preview browser callbacks could not be tested publicly.
 
-1. In **Authentication → URL Configuration**, set the Site URL to `https://uni-co-store.vercel.app`.
-2. Add `https://uni-co-store.vercel.app/**` to the Redirect URLs allow list. Add only specific preview URLs if preview OAuth is intentionally needed.
-3. In **Authentication → Providers**, enable Email and keep email confirmation required.
-4. Configure a reliable custom SMTP provider under **Authentication → SMTP Settings** before public launch. Supabase's default email service is rate-limited and is not intended for production traffic.
-5. Enable Google only after configuring the Google OAuth client ID and client secret in Supabase. Use the callback URL shown by Supabase for the Google OAuth client. Do not put the Google client secret in GitHub or frontend code.
-6. Save the settings and test with a dedicated test mailbox before inviting real users.
+## Required project-owner checks
+
+1. In Supabase Authentication URL Configuration, set the Site URL to `https://uni-co-store.vercel.app`.
+2. Add the exact production callback origin (`https://uni-co-store.vercel.app`) to the Redirect URLs allowlist. Add preview origins only when they are intentionally needed and protected.
+3. Configure an authorised SMTP service and suitable sender identity before public signup. Never put SMTP credentials in the repository or frontend.
+4. Send a test signup link to a mailbox controlled by the project owner; open it on the intended device and verify the callback completes.
+5. Repeat with an existing account in Sign in mode, then test an expired/used link, session refresh, sign-out, and access to only that seller's store records.
+6. Configure Google or another social provider only after its owner-managed OAuth credentials and callback allowlist are ready. The UI displays only providers enabled by Supabase.
 
 ## Test checklist
 
-- New email/password signup returns a confirmation-required state and sends an email.
-- The confirmation link returns to the canonical UNI-CO STORE URL.
-- An unconfirmed account cannot access the seller workspace.
-- Confirmed account can sign in, refresh its session, load only its own seller data, and sign out.
-- Password reset returns to the canonical URL and allows a new password.
-- Google sign-in button appears only after Google is enabled; OAuth returns to the canonical URL.
-- RLS prevents one seller from reading or changing another seller's private records.
+- New signup returns a neutral confirmation message and the provider sends a one-time link.
+- A valid email link returns to the intended UNI-CO origin and creates a seller session.
+- An expired or reused link does not create an authenticated session.
+- Sign-in for a nonexistent email does not create an account.
+- A confirmed existing user can sign in, refresh the session, access only their own seller data and sign out.
+- OAuth buttons appear only after a provider is configured; OAuth uses PKCE and returns to an allowlisted URL.
+- Database RLS prevents a seller from reading or changing another seller's private records.
 
-## Current release status
+## Recovery and OMEGA ID decision
 
-The frontend auth flows and Vercel Supabase connection are present. This does **not** prove that email delivery, Google OAuth, or a complete signup/login journey is working. Provider dashboard configuration and an end-to-end test with a test mailbox are still required. Do not collect real payment or sensitive identity data until the remaining production release gates in `SECURITY.md` are passed.
+There is no four-word login key, password reset, or independent OMEGA ID recovery flow in the current implementation. Do not use a short phrase as the only account secret or recovery method. OMEGA ID must not be linked to a marketplace account based only on matching email addresses; future linking needs proof of control of both accounts and a server-side identity bridge.
+
+## Release status
+
+Password-free email-link code and the Supabase connection are present. A real mailbox callback and complete seller journey still need to be tested by the authorised project owner. No production checkout, payment collection, wallet payout or refund flow is enabled. Do not collect sensitive financial or identity information in a preview.

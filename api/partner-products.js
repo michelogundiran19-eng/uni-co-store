@@ -2,14 +2,62 @@
 // Configure UNICO_PARTNER_FEEDS as a JSON array of:
 // [{ "id":"partner-id", "name":"Partner Store", "feed_url":"https://partner.example/catalogue.json", "country_code":"NG", "currency":"NGN" }]
 // Each feed must be supplied/approved by its owner and return { "products": [...] }.
+// Set UNICO_PARTNER_ALLOWED_HOSTS to comma-separated partner domains.
 // Never scrape storefront pages or accept feed URLs from public requests.
 function validHttpsUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' &&
-      !['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(url.hostname) &&
-      !/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname);
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+    const isIpAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
+    return url.protocol === 'https:' && !url.username && !url.password &&
+      !isIpAddress && host !== 'localhost' && !host.endsWith('.localhost') && !host.endsWith('.local') && !host.endsWith('.internal');
   } catch { return false; }
+}
+
+function isAllowedFeedUrl(value, allowedHosts) {
+  if (!validHttpsUrl(value) || !allowedHosts.length) return false;
+  try {
+    const host = new URL(value).hostname.toLowerCase().replace(/\.$/, '');
+    return allowedHosts.some(allowed => host === allowed || host.endsWith('.' + allowed));
+  } catch { return false; }
+}
+
+async function readPartnerFeed(response, maxBytes = 2_000_000) {
+  const declaredLength = Number(response.headers?.get?.('content-length') || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error('Partner feed exceeds the maximum response size.');
+  }
+  if (response.body && typeof response.body.getReader === 'function') {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error('Partner feed exceeds the maximum response size.');
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  const payload = await response.json();
+  if (JSON.stringify(payload).length > maxBytes) {
+    throw new Error('Partner feed exceeds the maximum response size.');
+  }
+  return payload;
 }
 
 function normalizeProduct(item, partner) {
@@ -58,18 +106,26 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Partner catalogue configuration is invalid.' });
   }
 
+  const allowedHosts = String(process.env.UNICO_PARTNER_ALLOWED_HOSTS || '')
+    .split(',').map(host => host.trim().toLowerCase().replace(/^\.+|\.+$/g, ''))
+    .filter(host => host && /^[a-z0-9.-]{3,253}$/.test(host) && !host.startsWith('-') && !host.endsWith('-'));
   const configured = partners.filter(p =>
     p && /^[a-z0-9_-]{2,40}$/i.test(String(p.id || '')) &&
-    String(p.name || '').trim() && validHttpsUrl(p.feed_url)
+    String(p.name || '').trim() && isAllowedFeedUrl(p.feed_url, allowedHosts)
   );
   const results = await Promise.all(configured.map(async partner => {
     try {
       const response = await fetch(partner.feed_url, {
         headers: { Accept: 'application/json' },
+        redirect: 'error',
         signal: AbortSignal.timeout(8000)
       });
       if (!response.ok) throw new Error('Feed returned HTTP ' + response.status);
-      const payload = await response.json();
+      const contentType = response.headers?.get?.('content-type');
+      if (contentType && !/(?:application\/(?:[a-z0-9.+-]*\+)?json)(?:;|$)/i.test(contentType)) {
+        throw new Error('Feed response must use a JSON content type.');
+      }
+      const payload = await readPartnerFeed(response);
       const rows = Array.isArray(payload) ? payload : payload.products;
       if (!Array.isArray(rows)) throw new Error('Feed must contain a products array.');
       return {

@@ -81,7 +81,7 @@
   };
   const isGreeting = q => /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|what's up|whats up)[!.?\s]*$/i.test(String(q || '').trim());
   const isThanks = q => /^(thanks|thank you|thx|thank u)[!.?\s]*$/i.test(String(q || '').trim());
-  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search the web|search online|on the internet|look up)\b/i.test(q);
+  const needsWebSearch = q => /\b(latest|today|right now|currently|this week|this month|news|recent|current price|exchange rate|weather|who is the current|what happened|search|find online|internet|web sources|look up|research|verify|fact check)\b/i.test(q);
   const askAI = async (query, context) => {
     const response = await fetchWithTimeout('/api/ai-answer', {
       method: 'POST',
@@ -122,9 +122,24 @@
       localItems = matching.slice(0, 3);
     }
 
+        const liveSearchRequested = needsWebSearch(q);
     let web = null;
+    if (liveSearchRequested) {
+      try {
+        web = await searchWeb(q);
+        if (!web.answer && !(Array.isArray(web.results) && web.results.length)) {
+          throw new Error('No public web sources were returned.');
+        }
+      } catch {
+        const extra = localItems.length
+          ? '\n\nI can still show these UNI-CO listings, but I cannot verify current web information right now.'
+          : '';
+        addMessage('Live internet search is temporarily unavailable, so I will not guess about current information. Please try again shortly.' + extra, 'assistant', localItems);
+        return;
+      }
+    }
+
     try {
-      if (needsWebSearch(q)) web = await searchWeb(q);
       const productContext = localItems.map(p => ({
         name: p.name, price: money(p), category: p.category || '',
         description: String(p.description || '').slice(0, 240),
@@ -137,28 +152,16 @@
         }))
       } : null;
       const answer = await askAI(q, { products: productContext, web: webContext });
-      addMessage(answer || 'I couldn’t prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
-    } catch (error) {
-      const detail = error.name === 'AbortError' ? 'The request took too long.' : (error.message || 'UNI-CO AI is temporarily unavailable.');
-      // Never turn a general help question into an unrelated public-web search.
-      // Only run web search when the user explicitly asks for current information.
-      let fallbackWeb = web;
-      if (!fallbackWeb && needsWebSearch(q)) {
-        try { fallbackWeb = await searchWeb(q); } catch { fallbackWeb = null; }
-      }
-      const providerMissing = /not connected yet|not connected to an AI provider|provider key|not configured/i.test(detail);
-      if (fallbackWeb?.answer || fallbackWeb?.results?.length) {
-        const note = providerMissing
-          ? 'The full conversational AI engine is not connected yet. Here is the public-web research for your current-information request:'
-          : 'Here are the public-web research results:';
-        addMessage([note, fallbackWeb.answer || 'I found source links, but no short summary was returned.'].join('\n\n'), 'assistant', localItems, fallbackWeb.results || []);
+      addMessage(answer || 'I could not prepare a clear answer. Please try asking in a different way.', 'assistant', localItems, web?.results || []);
+    } catch {
+      if (web) {
+        const summary = web.answer || 'I found current public-web sources, but the AI summary is temporarily unavailable. Open the source links to check the details.';
+        addMessage(summary, 'assistant', localItems, web.results || []);
       } else if (localItems.length) {
         const summary = localItems.slice(0, 5).map(p => p.name + ' — ' + money(p)).join('\n');
-        addMessage('The conversational AI engine is not connected yet, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);
-      } else if (/what can you help|what do you do|how can you help|your capabilities/i.test(q)) {
-        addMessage('I can help you find products listed on UNI-CO STORE, compare their displayed prices, check listing details, explain marketplace features, and search the public web for current information. Full open-ended AI conversations are not enabled until an AI provider is connected.', 'assistant');
+        addMessage('UNI-CO AI is temporarily unavailable, but I found these matching UNI-CO listings:\n' + summary + '\nPlease check each listing for its current stock and details.', 'assistant', localItems);
       } else {
-        addMessage('I can help with UNI-CO product discovery and public-web research, but the full conversational AI provider is not connected yet. I have not searched unrelated websites for this question. Please try a product search or a current-information question.', 'assistant');
+        addMessage('UNI-CO AI is temporarily unavailable right now. Please try again shortly.', 'assistant');
       }
     }
   };

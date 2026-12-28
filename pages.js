@@ -90,7 +90,9 @@
   };
 
   const account = () => {
-    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR UNI-CO PROFILE</span><h1>Your account</h1><p>Account access and marketplace services are being brought into one customer workspace.</p></section><section class="market-empty"><div class="market-empty-icon">◉</div><h2>Customer account centre is not live yet</h2><p>The current sign-in workspace is for sellers. Customer profiles, saved addresses, order history and account settings still need to be implemented before this page can manage them.</p><a class="outline-btn" href="#/discover">Continue shopping <span>→</span></a></section>';
+    routeHost.innerHTML = '<section class="market-page-heading"><span class="eyebrow">YOUR UNI-CO IDENTITY</span><h1>Your account</h1><p>Use one UNI-CO account to shop and manage a store.</p></section><section class="market-ai-card"><div class="market-ai-symbol">◇</div><h2>Sign in or create your account</h2><p>Use the same account for shopping and selling. Existing members can sign in with their email and password, or request a one-time email link from the sign-in panel.</p><div class="market-hero-actions"><button class="primary-btn" id="accountCreateButton" type="button">Create account <span>→</span></button><button class="outline-btn" id="accountSignInButton" type="button">Sign in</button></div><p class="key-account-footnote">Your secure account sign-in is available here. Order history, saved addresses and live checkout will appear when those marketplace services are released.</p></section>';
+    document.getElementById('accountCreateButton')?.addEventListener('click', () => window.openUniCoAccount?.('signup'));
+    document.getElementById('accountSignInButton')?.addEventListener('click', () => window.openUniCoAccount?.('login'));
   };
 
   const seller = () => {

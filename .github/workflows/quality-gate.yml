@@ -2,7 +2,7 @@ name: UNI-CO quality gate
 
 on:
   push:
-    branches: [main, feat/passwordless-account-access]
+    branches: [main, feat/passwordless-account-access, 'fix/**']
   pull_request:
     branches: [main]
   workflow_dispatch:

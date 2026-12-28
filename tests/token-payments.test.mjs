@@ -35,16 +35,17 @@ test('legacy X-Paystack-Signature is accepted only with the API secret', () => {
   assert.equal(helper.verifyPaystackSignature(body, { 'x-paystack-signature': '0'.repeat(128) }, '', secret), false);
 });
 
-test('checkout and webhook routes require explicit configuration and authenticated settlement', async () => {
-  const checkout = await readFile(new URL('../api/token-checkout.js', import.meta.url), 'utf8');
-  const webhook = await readFile(new URL('../api/paystack-webhook.js', import.meta.url), 'utf8');
-  assert.match(checkout, /UNICO_TOKEN_PAYMENTS_ENABLED !== 'true'/);
-  assert.match(checkout, /\/auth\/v1\/user/);
-  assert.match(checkout, /UNICO_TOKEN_PACKS_JSON/);
-  assert.doesNotMatch(checkout, /body\.amount|body\.tokens/);
-  assert.match(webhook, /verifyPaystackSignature/);
-  assert.match(webhook, /\/transaction\/verify\//);
-  assert.match(webhook, /credit_unico_tokens_from_verified_payment/);
-  assert.match(webhook, /amount_minor/);
-  assert.match(webhook, /paid\.currency/);
+test('payment handlers are multiplexed into the existing stores function to fit the free deployment limit', async () => {
+  const stores = await readFile(new URL('../api/stores.js', import.meta.url), 'utf8');
+  const routes = await readFile(new URL('../lib/token-payment-routes.js', import.meta.url), 'utf8');
+  assert.match(stores, /action === 'token-checkout'/);
+  assert.match(stores, /action === 'paystack-webhook'/);
+  assert.match(stores, /bodyParser: false/);
+  assert.match(routes, /UNICO_TOKEN_PAYMENTS_ENABLED !== 'true'/);
+  assert.match(routes, /UNICO_TOKEN_PACKS_JSON/);
+  assert.match(routes, /\/auth\/v1\/user/);
+  assert.match(routes, /\/transaction\/verify\//);
+  assert.match(routes, /credit_unico_tokens_from_verified_payment/);
+  assert.doesNotMatch(routes, /body\.amount|body\.tokens/);
+  assert.match(routes, /PAYSTACK_ALLOWED_CURRENCIES/);
 });

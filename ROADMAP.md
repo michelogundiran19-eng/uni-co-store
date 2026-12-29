@@ -1,15 +1,15 @@
 # UNI-CO STORE implementation roadmap
 
-Last verified: 28 December 2026. Code being deployed, backend foundations, and fully operational customer services are reported separately.
+Last verified: 29 December 2026. Code being deployed, backend foundations, and fully operational customer services are reported separately.
 
 ## Verified production baseline
 
 - Production domain: https://uni-co-store.vercel.app/
 - Latest production deployment for the current main commit is READY.
 - Supabase project is ACTIVE_HEALTHY in the Mumbai region.
-- The production account page now has Create account and Sign in entry points that open the existing Supabase account workspace.
-- Supabase email authentication is enabled, but auto-confirm remains off. A real custom SMTP provider and a real mailbox/callback test are still required before public signup can be called complete. No external OAuth provider is currently enabled.
-- Supabase Auth leaked-password protection is still disabled; this is the remaining security-advisor warning.
+- The production account page now presents Google-only sign-in. Email/password, email-link and other social methods are removed from the visible account flow.
+- Google OAuth is not enabled in Supabase Auth yet. The Google sign-in button remains disabled until the project owner configures the Google Web OAuth client and Supabase provider settings. A real sign-in round trip has not passed.
+- Supabase Auth leaked-password protection is still disabled. The security advisor also reports that the server-only token-payment-attempts table has RLS enabled with no policies; it is intentionally inaccessible to public/authenticated roles and used only through service_role. Review this private-table warning during the security release review.
 - The production database currently has one confirmed auth user and one wallet, but zero published stores, active products, orders, seller orders and wallet-ledger entries.
 - Public store and product APIs respond, but the catalogue is correctly empty until real sellers publish products.
 
@@ -29,7 +29,7 @@ Last verified: 28 December 2026. Code being deployed, backend foundations, and f
 - Explicit seller permission for cross-store product placement; original seller retains product ownership, pricing and stock authority.
 - Partner feed adapter with explicit hostname allowlisting, redirect rejection, response-size limits and safe external listing handling.
 - Cart input validation and multi-currency subtotal estimates. It is not yet a checkout or order record.
-- Customer account page wired to the existing signup/sign-in panel; passwordless-only auth was not released because public email delivery is not configured.
+- Customer account page wired to Google-only sign-in. Google provider configuration remains outstanding; no email/password or magic-link method is offered.
 
 ## Token top-up backend — implemented, not activated
 
@@ -44,8 +44,7 @@ Last verified: 28 December 2026. Code being deployed, backend foundations, and f
 ## Release blockers
 
 ### Authentication and account security
-- Configure production custom SMTP using a verified sender and perform signup, confirmation, sign-in, sign-out, refresh and recovery tests with a real mailbox.
-- Configure social login only after the provider and redirect settings are verified.
+- Configure Google Web OAuth credentials and enable only the Google provider in Supabase. Verify the callback and production redirect allow list, then test sign-in, first-time account creation, sign-out and session restoration.
 - Enable leaked-password protection in Supabase Auth.
 - Keep recovery and session controls rate-limited and test seller row-level access.
 

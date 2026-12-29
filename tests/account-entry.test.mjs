@@ -14,7 +14,8 @@ test('customer account page presents Google-only sign-in', () => {
   assert.match(accountRoute, /Google account sign-in only/);
   assert.match(accountRoute, /window\.openUniCoAccount\?\.\('login'\)/);
   assert.doesNotMatch(accountRoute, /accountCreateButton|accountSignInButton/);
-  assert.doesNotMatch(accountRoute, /email link|email and password|Facebook|magic link/i);
+  assert.doesNotMatch(accountRoute, /id="(?:accountEmail|accountPassword|accountCreateButton|accountSignInButton)"/i);
+  assert.doesNotMatch(accountRoute, /Facebook login|email sign-in form|magic-link button/i);
   assert.match(accountRoute, /checkout, payment collection, seller payouts and order history are not active yet/i);
 });
 

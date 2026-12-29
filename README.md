@@ -22,7 +22,7 @@ A lightweight, responsive 2D worldwide marketplace frontend with a staged backen
 - The partner feed format is documented below. Feed products can be displayed in UNI-CO, but partner checkout/order placement remains disabled until a commercial and technical order integration is approved and implemented.
 - Jumia seller APIs are intended for authorized sellers' own catalogues, not an unrestricted copy of every Jumia listing. Amazon product data access requires approved Amazon Creators API/Associates access. Konga has no documented open product-catalogue API at this time.
 
-The current website is not yet a production marketplace. Do not enter real payment or identity information into the preview. Authentication and seller publishing are connected to the staged Supabase backend; checkout, payment collection, wallet balances, payouts, partner order placement, messaging, delivery tracking, refunds and live AI actions still require production implementation and testing.
+The production website is deployed, but UNI-CO is not yet a production marketplace. Google-only sign-in is the selected flow; Google OAuth is not enabled in Supabase yet, so account sign-in cannot complete. The production Supabase catalogue currently contains zero published stores and zero active products. Do not enter payment or sensitive identity information. Product checkout, payment collection, paid token top-ups, seller payouts, refunds, partner order placement and delivery tracking are not active. The token payment backend is present but deliberately disabled because merchant secrets, approved currency settings and published token-pack prices are not configured.
 
 ## Repository structure
 
@@ -38,7 +38,7 @@ The current website is not yet a production marketplace. Do not enter real payme
 
 1. Create the Supabase project in the user's chosen organization and supported region.
 2. Review and apply SQL migrations in timestamp order.
-3. Configure Supabase authentication and redirect URLs.
+3. Configure Google OAuth only in Supabase Auth and allow the canonical production redirect URL. Email/password and email-link sign-in are not part of the selected frontend account flow.
 4. Add only the Supabase project URL and public anon/publishable key to Vercel for the public catalogue. Keep service-role credentials server-side only.
 5. Test row-level security, original-seller ownership, explicit cross-store grants and store-owner assignment.
 6. Implement trusted server-side seller publishing, checkout, payment webhooks, delivery acceptance, membership administration, audit logs and rate limits.

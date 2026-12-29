@@ -87,12 +87,13 @@
     authMode=mode;
     const signup=mode==='signup';
     $('sellerAuthTitle').textContent=signup?'Create your account':'Sign in';
-    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Use the email and password from your existing UNI-CO account. Four-word account keys are not active yet.';
+    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Use your UNI-CO email address and password to access your seller workspace.';
     $('sellerAuthSubmit').textContent=signup?'Create account':'Sign in';
     $('sellerPassword').autocomplete=signup?'new-password':'current-password';
     // Password length rules apply to new registrations, never to existing-account login.
     $('sellerPassword').minLength=signup?8:0;
     $('sellerForgotPassword').hidden=signup;
+    $('sellerResendConfirmation').hidden=true;
     $('sellerAuthSwitch').replaceChildren();
     const lead=document.createTextNode(signup?'Already have an account? ':'New to UNI-CO? ');
     const link=document.createElement('button');link.type='button';link.dataset.auth=signup?'login':'signup';link.textContent=signup?'Sign in':'Create an account';
@@ -136,6 +137,13 @@
   async function loadSocialProviders(){
     const host=$('sellerSocialProviders');
     if(!host)return;
+    const divider=host.nextElementSibling;
+    const hideSocial=()=>{
+      host.replaceChildren();
+      host.hidden=true;
+      if(divider?.classList.contains('seller-auth-divider'))divider.hidden=true;
+    };
+    hideSocial();
     try{
       const c=await getConfig();
       const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/settings',{
@@ -144,14 +152,9 @@
       const settings=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error('Social sign-in settings could not be checked.');
       const available=getEnabledSocialProviders(settings.external||{});
-      host.replaceChildren();
-      if(!available.length){
-        const note=document.createElement('p');
-        note.className='seller-social-empty';
-        note.textContent='Social sign-in is not configured yet. Email sign-in is available; social buttons appear here after each provider is enabled in Supabase.';
-        host.append(note);
-        return;
-      }
+      if(!available.length)return;
+      host.hidden=false;
+      if(divider?.classList.contains('seller-auth-divider'))divider.hidden=false;
       available.forEach(({id:provider,name,mark})=>{
         const button=document.createElement('button');
         button.type='button';button.className='seller-auth-provider';button.dataset.provider=provider;
@@ -162,10 +165,7 @@
         host.append(button);
       });
     }catch(error){
-      host.replaceChildren();
-      const note=document.createElement('p');note.className='seller-social-empty';
-      note.textContent='Could not check social sign-in right now. You can still use email and password.';
-      host.append(note);
+      hideSocial();
     }
   }
   async function startSocialSignIn(provider,button){
@@ -252,14 +252,18 @@
           message('sellerAuthMessage','An account already exists for this email. Sign in with your existing password, or use Forgot password if you need to reset it.');
           return;
         }
-        message('sellerAuthMessage','Account request received. Check your inbox and spam folder for the confirmation email. Do not create another account while waiting.');
+        $('sellerResendConfirmation').hidden=false;
+        message('sellerAuthMessage','Account request received. Check your inbox and spam folder for the confirmation email. You can request another confirmation email here if needed.');
         return;
       }
       saveSession(data);
       $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
       $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
       await refreshDashboard();
-    }catch(err){message('sellerAuthMessage',authError(err));}
+    }catch(err){
+      message('sellerAuthMessage',authError(err));
+      $('sellerResendConfirmation').hidden=!/email not confirmed|confirmation required/i.test(String(err?.message||''));
+    }
     finally{$('sellerAuthSubmit').disabled=false;}
   });
   $('sellerSignOut').addEventListener('click',async()=>{

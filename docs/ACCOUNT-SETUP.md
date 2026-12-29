@@ -1,44 +1,45 @@
-# UNI-CO STORE — Account registration setup
+# UNI-CO STORE — Google-only account setup
 
-This document records the account setup for the existing UNI-CO STORE frontend and Supabase project. It does not replace provider-side configuration or a real signup test.
+This document records the selected account experience and the remaining provider-side setup. The storefront uses one UNI-CO identity for shopping and selling.
 
-## Already present in the repository
+## Selected account experience
 
-- Seller workspace includes email/password registration and sign-in.
-- Password recovery, confirmation resend, magic-link sign-in, sign-out and session refresh are implemented.
-- OAuth buttons are discovered from Supabase Auth settings; a provider appears only when it is enabled.
-- The browser uses the public Supabase publishable/anon key. No service-role key belongs in browser code.
-- The frontend creates/uses the existing profile record through the existing database trigger and seller API flow.
-- The frontend expects the canonical site URL: `https://uni-co-store.vercel.app`.
+- Google account sign-in only.
+- No email/password form, email magic link, Facebook login or other social provider is offered in the UNI-CO interface.
+- The browser checks Supabase Auth settings before enabling the Google sign-in button.
+- The browser uses only the public Supabase publishable/anon key. A Supabase service-role key and Google client secret must never be sent to the browser.
+- The canonical production site is `https://uni-co-store.vercel.app`.
 
-## Verified deployment configuration
+## Verified application configuration
 
 - Vercel project: `uni-co-store`.
-- The production environment has `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured.
-- The live public configuration endpoint reports Supabase as configured.
-- The Supabase project URL matches the existing UNI-CO STORE database project.
+- Production environment has `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured.
+- The production `/api/stores?config=1` endpoint returns the expected Supabase project URL.
+- Supabase project `caiaqpeygshmxlmgaugo` is ACTIVE_HEALTHY.
+- Google OAuth is not enabled in Supabase Auth. The app therefore keeps the Google button disabled and explains the blocker rather than pretending login works.
 
-## Required Supabase dashboard actions
+## Required owner-controlled Google setup
 
-These steps require the project owner's Supabase dashboard access; they cannot safely be completed by committing code.
+These actions require the authorised owner of the Google and Supabase projects. They cannot be completed by changing website code alone.
 
-1. In **Authentication → URL Configuration**, set the Site URL to `https://uni-co-store.vercel.app`.
-2. Add `https://uni-co-store.vercel.app/**` to the Redirect URLs allow list. Add only specific preview URLs if preview OAuth is intentionally needed.
-3. In **Authentication → Providers**, enable Email and keep email confirmation required.
-4. Configure a reliable custom SMTP provider under **Authentication → SMTP Settings** before public launch. Supabase's default email service is rate-limited and is not intended for production traffic.
-5. Enable Google only after configuring the Google OAuth client ID and client secret in Supabase. Use the callback URL shown by Supabase for the Google OAuth client. Do not put the Google client secret in GitHub or frontend code.
-6. Save the settings and test with a dedicated test mailbox before inviting real users.
+1. Create or select a Google Cloud project and configure its OAuth consent screen.
+2. Create a Web application OAuth client.
+3. In the Google client, add the exact callback URL displayed in the Supabase project's Google provider settings. It will be the Supabase Auth callback, not the UNI-CO website URL.
+4. In Supabase Dashboard → Authentication → Providers → Google, enable Google and enter the Web client ID and client secret.
+5. In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to `https://uni-co-store.vercel.app` and add that exact production URL to the redirect allow list.
+6. Save the settings, then verify the public Auth settings response reports `external.google: true`.
+7. Test sign-in and account creation with an approved test Google account, including sign-out and session restoration.
 
-## Test checklist
+Never put a Google client secret, Supabase service-role key, OTP or password in GitHub, frontend JavaScript or chat.
 
-- New email/password signup returns a confirmation-required state and sends an email.
-- The confirmation link returns to the canonical UNI-CO STORE URL.
-- An unconfirmed account cannot access the seller workspace.
-- Confirmed account can sign in, refresh its session, load only its own seller data, and sign out.
-- Password reset returns to the canonical URL and allows a new password.
-- Google sign-in button appears only after Google is enabled; OAuth returns to the canonical URL.
-- RLS prevents one seller from reading or changing another seller's private records.
+## Security and release checks
+
+- Review Supabase Auth security settings and enable leaked-password protection where supported.
+- Confirm production redirect URLs are exact and HTTPS.
+- Verify the seller API enforces ownership through server-side session validation and database RLS.
+- Test that a signed-in seller can only see and manage their own stores and products.
+- Do not announce account access as operational until the real Google OAuth round trip succeeds.
 
 ## Current release status
 
-The frontend auth flows and Vercel Supabase connection are present. This does **not** prove that email delivery, Google OAuth, or a complete signup/login journey is working. Provider dashboard configuration and an end-to-end test with a test mailbox are still required. Do not collect real payment or sensitive identity data until the remaining production release gates in `SECURITY.md` are passed.
+The Google-only user interface is deployed. Google OAuth itself is not yet configured, and a full live sign-in test has not passed. Do not collect payment details or sensitive identity information until the production release gates in `SECURITY.md` are passed.

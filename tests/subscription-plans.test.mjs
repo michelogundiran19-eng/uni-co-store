@@ -7,6 +7,12 @@ const styles = await readFile(new URL('../plans.css', import.meta.url), 'utf8');
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const roadmap = await readFile(new URL('../ROADMAP.md', import.meta.url), 'utf8');
 
+test('Google-only account messaging does not imply UNI-CO password login', () => {
+  assert.match(index, /Google sign-in is being checked/);
+  assert.match(index, /will never ask for your Google password or verification codes/);
+  assert.doesNotMatch(index, /Never share your password or verification codes/);
+});
+
 test('subscription plans are registered in the production page', () => {
   assert.match(index, /plans\.css/);
   assert.match(index, /subscription-plans\.js/);

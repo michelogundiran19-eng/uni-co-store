@@ -2,7 +2,7 @@
 .plans-heading h1 em{color:var(--gold2)}
 .plans-wrap,.plans-extra,.plans-faq{max-width:1240px;margin:0 auto;padding:12px 7.2% 55px}
 .plans-billing-switch{display:flex;justify-content:center;gap:5px;width:max-content;max-width:100%;margin:0 auto 25px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#12110f}
-.plans-billing-switch button{border:0;border-radius:8px;padding:10px 14px;background:transparent;color:var(--muted);font:600 11px inherit;cursor:pointer}
+.plans-billing-switch button{border:0;border-radius:8px;padding:10px 14px;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
 .plans-billing-switch button.is-active{background:linear-gradient(120deg,#e5c982,#bd9650);color:#17120a}
 .plans-billing-switch button span{font-size:9px;margin-left:5px}
 .plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}
@@ -17,7 +17,7 @@
 .plan-card ul{display:grid;gap:11px;list-style:none;margin:0 0 22px;padding:0;flex:1}
 .plan-card li{position:relative;padding-left:16px;color:#d2cbbb;font-size:10px;line-height:1.5}
 .plan-card li:before{content:"✓";position:absolute;left:0;color:var(--gold2)}
-.plan-action{display:flex;align-items:center;justify-content:center;min-height:42px;width:100%;padding:10px;border:1px solid rgba(240,217,158,.42);border-radius:8px;background:rgba(215,181,109,.1);color:var(--gold2);font:700 10px inherit;text-align:center;text-decoration:none}
+.plan-action{display:flex;align-items:center;justify-content:center;min-height:42px;width:100%;padding:10px;border:1px solid rgba(240,217,158,.42);border-radius:8px;background:rgba(215,181,109,.1);color:var(--gold2);font-family:inherit;font-size:10px;font-weight:700;text-align:center;text-decoration:none}
 .plan-action-primary{background:linear-gradient(120deg,#e5c982,#bd9650);color:#17120a}
 .plan-action-secondary{background:transparent}
 .plan-action:disabled{opacity:.68;cursor:not-allowed}

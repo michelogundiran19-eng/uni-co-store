@@ -1,0 +1,39 @@
+/* UNI-CO subscription and monetization page */
+.plans-heading h1 em{color:var(--gold2)}
+.plans-wrap,.plans-extra,.plans-faq{max-width:1240px;margin:0 auto;padding:12px 7.2% 55px}
+.plans-billing-switch{display:flex;justify-content:center;gap:5px;width:max-content;max-width:100%;margin:0 auto 25px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#12110f}
+.plans-billing-switch button{border:0;border-radius:8px;padding:10px 14px;background:transparent;color:var(--muted);font:600 11px inherit;cursor:pointer}
+.plans-billing-switch button.is-active{background:linear-gradient(120deg,#e5c982,#bd9650);color:#17120a}
+.plans-billing-switch button span{font-size:9px;margin-left:5px}
+.plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}
+.plan-card{display:flex;flex-direction:column;min-width:0;padding:22px 18px;border:1px solid rgba(240,217,158,.19);border-radius:14px;background:linear-gradient(145deg,rgba(35,31,23,.84),rgba(13,13,12,.98));box-shadow:0 14px 35px rgba(0,0,0,.2)}
+.plan-card-featured{border-color:rgba(240,217,158,.58);box-shadow:0 15px 45px rgba(215,181,109,.09),inset 0 1px rgba(255,255,255,.06)}
+.plan-kicker{color:var(--gold2);font-size:8px;font-weight:800;letter-spacing:.14em}
+.plan-card h2{margin:12px 0 6px;font-family:var(--display);font-size:24px}
+.plan-summary{min-height:55px;color:var(--muted);font-size:10px;line-height:1.65}
+.plan-price{display:flex;align-items:baseline;gap:6px;margin:14px 0 18px}
+.plan-price strong{font-family:var(--display);font-size:30px;letter-spacing:-.05em;color:var(--text)}
+.plan-price small,.plan-foot{color:var(--muted);font-size:9px}
+.plan-card ul{display:grid;gap:11px;list-style:none;margin:0 0 22px;padding:0;flex:1}
+.plan-card li{position:relative;padding-left:16px;color:#d2cbbb;font-size:10px;line-height:1.5}
+.plan-card li:before{content:"✓";position:absolute;left:0;color:var(--gold2)}
+.plan-action{display:flex;align-items:center;justify-content:center;min-height:42px;width:100%;padding:10px;border:1px solid rgba(240,217,158,.42);border-radius:8px;background:rgba(215,181,109,.1);color:var(--gold2);font:700 10px inherit;text-align:center;text-decoration:none}
+.plan-action-primary{background:linear-gradient(120deg,#e5c982,#bd9650);color:#17120a}
+.plan-action-secondary{background:transparent}
+.plan-action:disabled{opacity:.68;cursor:not-allowed}
+.plan-foot{display:block;margin-top:12px;line-height:1.55}
+.plans-disclaimer{max-width:900px;margin:22px auto 0;color:#9c9487;font-size:10px;line-height:1.7;text-align:center}
+.plans-extra{display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;align-items:start;padding-top:45px;border-top:1px solid rgba(240,217,158,.12)}
+.plans-extra h2,.plans-faq h2{font-family:var(--display);font-size:clamp(25px,3vw,36px);margin:12px 0}
+.plans-extra>div>p{color:var(--muted);font-size:11px;line-height:1.8}
+.plans-extra-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plans-extra-grid article{padding:17px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.plans-extra-grid b{font-size:11px;color:var(--text)}
+.plans-extra-grid p{color:var(--muted);font-size:10px;line-height:1.7}
+.plans-extra-grid small{color:var(--gold2);font-size:8px}
+.plans-faq{padding-top:15px;padding-bottom:75px}
+.plans-faq details{padding:15px 0;border-bottom:1px solid rgba(240,217,158,.13)}
+.plans-faq summary{cursor:pointer;color:var(--text);font-size:11px;font-weight:700}
+.plans-faq details p{max-width:780px;color:var(--muted);font-size:10px;line-height:1.8}
+@media(max-width:1000px){.plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.plans-wrap,.plans-extra,.plans-faq{padding-left:5%;padding-right:5%}.plans-grid{grid-template-columns:1fr}.plan-summary{min-height:0}.plans-extra{grid-template-columns:1fr;gap:16px}.plans-extra-grid{grid-template-columns:1fr}.plans-billing-switch{margin-bottom:18px}}

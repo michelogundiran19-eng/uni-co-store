@@ -21,12 +21,9 @@
   function authError(err){
     if(err?.name==='AbortError')return 'The connection took too long. Check your internet and try again.';
     const detail=String(err?.message||'');
-    if(/invalid login credentials|otp_expired|token has expired/i.test(detail))return 'That sign-in link is invalid or has expired. Request a fresh link and open the newest email.';
-    if(/email not confirmed/i.test(detail))return 'Open the latest UNI-CO email link to verify your email address and finish signing in.';
-    if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
-    if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';
+    if(/provider.*disabled|unsupported provider|google.*not enabled/i.test(detail))return 'Google sign-in has not been enabled for UNI-CO yet. The Google OAuth setup must be completed first.';
     if(/networkerror|failed to fetch/i.test(detail))return 'Could not reach the sign-in service. Check your connection and try again.';
-    return detail||'Sign-in could not be completed. Please try again.';
+    return detail||'Google sign-in could not be completed. Please try again.';
   }
   async function getConfig(){
     if(config)return config;
@@ -81,75 +78,32 @@
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 
-  function setAuthMode(mode='login'){
-    authMode=mode==='signup'?'signup':'login';
-    const signup=authMode==='signup';
-    $('sellerAuthTitle').textContent=signup?'Create your UNI-CO account':'Passwordless sign in';
-    $('sellerAuthSubtitle').textContent=signup
-      ? 'Enter your email and we will send you a secure link to create your account.'
-      : 'Enter your email and we will send you a secure, one-time sign-in link. No password needed.';
-    $('sellerAuthSubmit').textContent='Email me a secure sign-in link';
-    message('sellerAuthMessage','Your sign-in link will work once and return you to UNI-CO STORE.');
+  function setAuthMode(){
+    $('sellerAuthTitle').textContent='Sign in with Google';
+    $('sellerAuthSubtitle').textContent='Use your Google account to securely access your UNI-CO seller workspace.';
   }
-  setAuthMode('login');
-  // Discover every built-in Supabase OAuth provider enabled for this project.
-  // Credentials are configured by the project owner in Supabase; never fabricate them.
-  const SOCIAL_PROVIDER_NAMES = {
-    apple:'Apple', azure:'Microsoft', bitbucket:'Bitbucket', discord:'Discord',
-    facebook:'Facebook', figma:'Figma', github:'GitHub', gitlab:'GitLab',
-    google:'Google', kakao:'Kakao', keycloak:'Keycloak', linkedin_oidc:'LinkedIn',
-    notion:'Notion', slack_oidc:'Slack', spotify:'Spotify', twitch:'Twitch',
-    twitter:'X / Twitter', workos:'WorkOS', zoom:'Zoom'
-  };
-  const SOCIAL_PROVIDER_MARKS = {
-    apple:'A', azure:'M', bitbucket:'B', discord:'D', facebook:'f',
-    figma:'F', github:'GH', gitlab:'GL', google:'G', kakao:'K',
-    keycloak:'K', linkedin_oidc:'in', notion:'N', slack_oidc:'S',
-    spotify:'S', twitch:'T', twitter:'X', workos:'W', zoom:'Z'
-  };
-  function getEnabledSocialProviders(external){
-    if(!external || typeof external!=='object')return [];
-    return Object.entries(external)
-      .filter(([id,enabled])=>enabled===true && (SOCIAL_PROVIDER_NAMES[id] || id.startsWith('custom:')))
-      .map(([id])=>({
-        id,
-        name:SOCIAL_PROVIDER_NAMES[id] || id.slice(7).replace(/[-_]+/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase()),
-        mark:SOCIAL_PROVIDER_MARKS[id] || '↗'
-      }))
-      .sort((a,b)=>a.name.localeCompare(b.name));
-  }
+  setAuthMode();
   async function loadSocialProviders(){
-    const host=$('sellerSocialProviders');
-    if(!host)return;
-    const divider=host.nextElementSibling;
-    const hideSocial=()=>{
-      host.replaceChildren();
-      host.hidden=true;
-      if(divider?.classList.contains('seller-auth-divider'))divider.hidden=true;
-    };
-    hideSocial();
+    const button=$('sellerGoogleButton');
+    const status=$('sellerAuthMessage');
+    if(!button)return;
+    button.disabled=true;
+    status.textContent='Checking Google sign-in availability…';
     try{
       const c=await getConfig();
       const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/settings',{
         headers:{apikey:c.anonKey,Accept:'application/json'},cache:'no-store'
       },9000);
       const settings=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error('Social sign-in settings could not be checked.');
-      const available=getEnabledSocialProviders(settings.external||{});
-      if(!available.length)return;
-      host.hidden=false;
-      if(divider?.classList.contains('seller-auth-divider'))divider.hidden=false;
-      available.forEach(({id:provider,name,mark})=>{
-        const button=document.createElement('button');
-        button.type='button';button.className='seller-auth-provider';button.dataset.provider=provider;
-        button.setAttribute('aria-label','Continue with '+name);
-        const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=mark;
-        button.append(icon,document.createTextNode('Continue with '+name));
-        button.addEventListener('click',()=>startSocialSignIn(provider,button));
-        host.append(button);
-      });
+      if(!r.ok)throw new Error('Google sign-in availability could not be checked.');
+      const enabled=settings.external?.google===true;
+      button.disabled=!enabled;
+      status.textContent=enabled
+        ? 'Continue with your Google account. No email link or password is needed.'
+        : 'Google sign-in is selected, but it is not enabled in the UNI-CO authentication project yet. Google OAuth credentials must be added before sign-in can work.';
     }catch(error){
-      hideSocial();
+      button.disabled=true;
+      status.textContent='Google sign-in setup could not be checked. Please try again later.';
     }
   }
   async function startSocialSignIn(provider,button){
@@ -164,44 +118,8 @@
     }
   }
   loadSocialProviders();
-  $('sellerAuthForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    const email=$('sellerEmail').value.trim().toLowerCase();
-    if(!email||!$('sellerEmail').checkValidity()){
-      message('sellerAuthMessage','Enter a valid email address to receive your secure sign-in link.');
-      $('sellerEmail').focus();
-      return;
-    }
-    const button=$('sellerAuthSubmit');
-    button.disabled=true;
-    message('sellerAuthMessage','Sending your secure sign-in link…');
-    try{
-      const c=await getConfig();
-      const redirect=encodeURIComponent(SITE_URL);
-      const r=await fetchWithTimeout(
-        c.url.replace(/\/$/,'')+'/auth/v1/otp?redirect_to='+redirect,
-        {
-          method:'POST',
-          headers:{apikey:c.anonKey,'Content-Type':'application/json'},
-          body:JSON.stringify({email,create_user:true})
-        },
-        15000
-      );
-      const data=await r.json().catch(()=>({}));
-      if(!r.ok){
-        const detail=data.msg||data.message||data.error_description||'A sign-in email could not be sent. Please try again.';
-        if(r.status===429||/rate limit|too many requests|over_email_send_rate_limit/i.test(String(detail))){
-          throw new Error('Email sending is temporarily limited. Check your inbox for a recent UNI-CO link, then try again later.');
-        }
-        throw new Error(detail);
-      }
-      $('sellerEmail').value=email;
-      message('sellerAuthMessage','Check '+email+' for your UNI-CO sign-in link. Open it on this device to sign in. The link is one-time use. Check your spam folder too.');
-    }catch(err){
-      message('sellerAuthMessage',authError(err));
-    }finally{
-      button.disabled=false;
-    }
+  $('sellerGoogleButton').addEventListener('click',()=>{
+    if(!$('sellerGoogleButton').disabled)startSocialSignIn('google',$('sellerGoogleButton'));
   });
   $('sellerSignOut').addEventListener('click',async()=>{
     const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];

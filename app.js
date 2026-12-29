@@ -170,13 +170,30 @@ function makeProductCard(product) {
     info.appendChild(stock);
   }
 
-  const addButton = document.createElement('button');
-  addButton.type = 'button';
-  addButton.className = 'product-add-btn';
-  addButton.textContent = 'Add to UNI-CO cart +';
-  addButton.disabled = !(Number(product.stock_quantity) > 0);
-  addButton.addEventListener('click', () => addToCart(product));
-  info.appendChild(addButton);
+  if (product.is_external_partner === true) {
+    const partnerLink = document.createElement('a');
+    partnerLink.className = 'product-add-btn';
+    partnerLink.textContent = 'View at partner store ↗';
+    partnerLink.href = /^https:\/\//i.test(String(product.partner_product_url || ''))
+      ? product.partner_product_url
+      : '#';
+    partnerLink.target = '_blank';
+    partnerLink.rel = 'noopener noreferrer';
+    partnerLink.setAttribute('aria-label', 'View ' + (product.name || 'product') + ' at ' + (product.partner_name || 'the partner store'));
+    if (partnerLink.href === '#') {
+      partnerLink.setAttribute('aria-disabled', 'true');
+      partnerLink.addEventListener('click', event => event.preventDefault());
+    }
+    info.appendChild(partnerLink);
+  } else {
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.className = 'product-add-btn';
+    addButton.textContent = 'Add to UNI-CO cart +';
+    addButton.disabled = !(Number(product.stock_quantity) > 0);
+    addButton.addEventListener('click', () => addToCart(product));
+    info.appendChild(addButton);
+  }
 
   card.append(image, info);
   return card;

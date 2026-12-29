@@ -237,3 +237,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .seller-form-panel,.seller-auth-form *{transition:none!important}
 }
+
+
+/* Passwordless email sign-in helper text. */
+.seller-passwordless-note{
+  margin:0;
+  padding:10px 12px;
+  border-radius:9px;
+  background:#f5f8fd;
+  color:#5d6f87;
+  font-size:11px;
+  line-height:1.55;
+  text-align:center;
+}
+.seller-auth-card #sellerAuthMessage{
+  color:#334a6b;
+  background:#f3f7fd;
+  border:1px solid #dce6f4;
+  border-radius:9px;
+  padding:12px;
+  overflow-wrap:anywhere;
+}

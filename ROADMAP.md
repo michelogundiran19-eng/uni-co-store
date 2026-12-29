@@ -31,6 +31,15 @@ Last verified: 29 December 2026. Code being deployed, backend foundations, and f
 - Cart input validation and multi-currency subtotal estimates. It is not yet a checkout or order record.
 - Customer account page wired to Google-only sign-in. Google provider configuration remains outstanding; no email/password or magic-link method is offered.
 
+## Subscription and platform revenue page — published in code, billing not activated
+
+- Added a public Plans route with Free, Plus, Business and Enterprise tiers.
+- Proposed planning prices: Plus $4.99/month or $49.99/year; Business $9.99/month or $99.99/year. These are indicative USD prices, not final localized prices or a live offer.
+- Free customer access and basic seller stores remain available by design; ordinary marketplace sales have no compulsory commission.
+- The page describes optional future revenue streams: clearly labelled promoted discovery, approved business integrations and enterprise services.
+- Paid-plan purchase buttons remain disabled. No recurring subscription charge, entitlement or renewal is claimed.
+- Before enabling billing, implement a server-authoritative subscription provider integration, signed webhook verification, idempotent event handling, plan entitlements, proration rules, cancellation, refunds, invoices/receipts, failed-payment recovery, customer support and country/tax eligibility checks. Test the complete lifecycle in provider sandbox and production with the authorized merchant account owner.
+
 ## Token top-up backend — implemented, not activated
 
 - Paystack token top-up server code is merged into main and deployed through the existing Vercel function to stay within the free Hobby plan's 12-function limit.

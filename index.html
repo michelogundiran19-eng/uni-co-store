@@ -14,13 +14,12 @@
 <section class="seller-overlay" id="sellerOverlay" hidden aria-label="Seller workspace"><div class="seller-form-panel">
 <button class="seller-form-close" id="sellerClose" type="button" aria-label="Close">×</button><div class="eyebrow">UNI-CO SELLER WORKSPACE</div><h2>Manage your stores</h2><p class="seller-form-intro">Sign in to create a store, publish products and request placement in other participating stores.</p>
 <div id="sellerAuth" class="seller-auth-card"><div class="seller-auth-brand"><span class="brand-mark">U</span><span>Welcome to UNI-CO STORE</span></div><h3 id="sellerAuthTitle">Create your account</h3><p class="seller-auth-subtitle" id="sellerAuthSubtitle">Register in seconds to open your store and start selling.</p>
-<form id="sellerAuthForm" class="seller-auth-form">
-<div id="sellerSocialProviders" class="seller-social-grid" aria-label="Available social sign-in options" hidden></div>
-<div class="seller-auth-divider" hidden><span>or continue with email</span></div>
-<label>Email address<input id="sellerEmail" type="email" autocomplete="email" placeholder="you@example.com" inputmode="email" required></label>
-<button class="primary-btn seller-submit" type="submit" id="sellerAuthSubmit">Email me a secure sign-in link</button>
-<p class="seller-passwordless-note">No password. No password reset. Just a secure one-time link sent to your email.</p>
-</form>
+<div class="seller-auth-form">
+<button class="primary-btn seller-submit seller-google-button" type="button" id="sellerGoogleButton" disabled>
+<span class="seller-google-mark" aria-hidden="true">G</span> Continue with Google
+</button>
+<p class="seller-passwordless-note">Google account sign-in only. No password or email-link sign-in.</p>
+</div>
 
 <p class="seller-form-warning" id="sellerAuthMessage" role="status" aria-live="polite">Your account is protected. Never share your password or verification codes.</p></div>
 <div id="sellerDashboard" hidden><div class="seller-dashboard-head"><span id="sellerSignedIn"></span><button type="button" id="sellerSignOut" class="seller-secondary">Sign out</button></div>

@@ -7,54 +7,68 @@ A lightweight, responsive 2D worldwide marketplace frontend with a staged backen
 - Responsive storefront, navigation, category filters, search and price sorting.
 - A same-origin read-only catalogue endpoint at `/api/products` for UNI-CO seller listings.
 - An authorized partner-feed adapter at `/api/partner-products` that merges approved external product feeds into the same central catalogue. Feed URLs are server-configured only; public visitors cannot submit arbitrary URLs.
-- One central product grid for UNI-CO sellers and connected partner feeds; the retailer directory shows connection status rather than sending shoppers away to another site.
+- A central product grid for UNI-CO sellers and connected partner feeds. External partner listings link to the partner source; they are not falsely presented as UNI-CO checkout inventory.
 - Catalogue code that reads real active, in-stock products from Supabase when configured.
-- Cross-store placement logic that keeps the original product, seller, price and stock as the source of truth. A product appears in another published store only when the original seller has granted a share.
+- Cross-store placement logic that preserves the original product, seller, price and stock as the source of truth. A product appears in another published store only when the original seller has granted a share.
 - No fabricated sample products are rendered by the current catalogue client.
-- Initial SQL schema with row-level security for profiles, stores, products, cross-store shares, orders, delivery agreements and messaging.
+- Database schema and row-level security foundations for profiles, stores, memberships, products, cross-store shares, orders, delivery agreements, messaging and wallets.
+- Google-only account UI and seller session handling. The Google button remains disabled until Google OAuth is configured and tested in Supabase.
 
-## Current status and blockers
+## Verified production status and blockers
 
-- The Supabase project exists and the marketplace schema/migrations have been applied.
-- Vercel has the Supabase project URL and public anon key configured for the public catalogue.
-- The database currently has no published seller products, so the UNI-CO seller catalogue will be empty until sellers publish real listings.
-- External retailer products are NOT automatically accessible. Add an approved partner feed to the Vercel environment variable `UNICO_PARTNER_FEEDS` (JSON array) only after the retailer or authorized seller grants feed access.
-- The partner feed format is documented below. Feed products can be displayed in UNI-CO, but partner checkout/order placement remains disabled until a commercial and technical order integration is approved and implemented.
-- Jumia seller APIs are intended for authorized sellers' own catalogues, not an unrestricted copy of every Jumia listing. Amazon product data access requires approved Amazon Creators API/Associates access. Konga has no documented open product-catalogue API at this time.
-
-The production website is deployed, but UNI-CO is not yet a production marketplace. Google-only sign-in is the selected flow; Google OAuth is not enabled in Supabase yet, so account sign-in cannot complete. The production Supabase catalogue currently contains zero published stores and zero active products. Do not enter payment or sensitive identity information. Product checkout, payment collection, paid token top-ups, seller payouts, refunds, partner order placement and delivery tracking are not active. The token payment backend is present but deliberately disabled because merchant secrets, approved currency settings and published token-pack prices are not configured.
+- Production website: https://uni-co-store.vercel.app/
+- The latest verified Vercel production deployment is READY; GitHub quality-gate, JavaScript checks and deployment workflows passed for the latest audited commit.
+- Supabase is ACTIVE_HEALTHY. At the latest audit, the database had one auth user and one wallet, but zero published stores, products, orders or seller orders.
+- The public product and store APIs respond successfully, but the catalogue is empty until real sellers publish genuine listings.
+- Google OAuth is not enabled in Supabase yet. The UI offers Google only; no successful Google sign-in round trip has been demonstrated.
+- UNI-CO AI's `/api/ai-answer` endpoint calls a private Cloudflare Workers AI gateway using server-side `UNICO_AI_GATEWAY_URL` and `UNICO_AI_GATEWAY_TOKEN` settings. The gateway call and a full live AI conversation still require end-to-end verification.
+- `/api/ai-search` calls Tavily server-side. It supports a configured `TAVILY_API_KEY` or rate-limited keyless mode; availability and rate limits are controlled by Tavily.
+- The cart is client-side only. It does not create an order or collect payment.
+- Paystack token top-up code is present but deliberately disabled pending approved merchant configuration, published packs/prices, webhook setup and end-to-end testing.
+- Marketplace product checkout, seller payouts, refunds, chargebacks, delivery booking/tracking and partner order placement are not active. Do not enter payment or sensitive identity information into the site while these release gates remain open.
+- Supabase's leaked-password protection warning remains to be reviewed before launch. The server-only payment-attempt table intentionally has no public/authenticated RLS policies.
 
 ## Repository structure
 
-- `index.html` — storefront markup
-- `styles.css` — responsive black-and-gold visual system
-- `app.js` — catalogue client and frontend interactions
-- `api/products.js` — public read-only Supabase catalogue API\n- `api/ai-search.js` — server-side public internet search for UNI-CO AI (Tavily provider; API key stays server-side)
+- `index.html` — storefront and seller workspace markup
+- `styles.css` and theme stylesheets — responsive visual system
+- `app.js` — catalogue client and cart interactions
+- `seller.js` — Google-only account UI and seller workspace
+- `api/products.js` — public read-only Supabase catalogue API
+- `api/stores.js` — public store directory and token-payment webhook multiplexer
+- `api/partner-products.js` — approved partner-feed adapter
+- `api/ai-search.js` — server-side Tavily public-web search
+- `api/ai-answer.js` — private Cloudflare Workers AI gateway client
 - `supabase/migrations/` — database schema and row-level security
 - `SECURITY.md` — production security release gates
 - `ROADMAP.md` — staged implementation plan
 
-## Backend setup
+## Required administrator setup
 
-1. Create the Supabase project in the user's chosen organization and supported region.
-2. Review and apply SQL migrations in timestamp order.
-3. Configure Google OAuth only in Supabase Auth and allow the canonical production redirect URL. Email/password and email-link sign-in are not part of the selected frontend account flow.
-4. Add only the Supabase project URL and public anon/publishable key to Vercel for the public catalogue. Keep service-role credentials server-side only.
-5. Test row-level security, original-seller ownership, explicit cross-store grants and store-owner assignment.
-6. Implement trusted server-side seller publishing, checkout, payment webhooks, delivery acceptance, membership administration, audit logs and rate limits.
-7. Add automated unit, integration, RLS and security tests before enabling real users.
+1. Configure an authorised Google Web OAuth client and enable only Google in Supabase Auth.
+2. Add the exact production callback/redirect URLs to the Google OAuth client and Supabase Auth allowlist. Keep OAuth secrets in provider/Supabase secret settings, never in GitHub or browser code.
+3. Verify first-time Google sign-in, returning sign-in, sign-out, refresh and session restoration on mobile.
+4. Review Supabase security-advisor findings and enable leaked-password protection where applicable.
+5. Keep Supabase service-role credentials and all payment/provider secrets server-side only. The public catalogue uses only the publishable/anon key.
+6. For AI, verify the Cloudflare Worker binding and Vercel `UNICO_AI_GATEWAY_URL` / `UNICO_AI_GATEWAY_TOKEN` settings. Test actual answers, source links, rate limits and timeouts.
+7. Add an approved partner feed to `UNICO_PARTNER_FEEDS` only after the retailer or authorised seller grants access. Never scrape public storefront pages or imply that a feed grants checkout rights.
+8. Complete marketplace order creation, stock reservation, seller order splitting, payment collection, refunds, settlement and reconciliation as separate server-authoritative workflows before enabling product checkout.
+9. Add delivery integrations only through approved provider APIs and verify each provider's country/service coverage.
+10. Run automated, integration, RLS and security tests before enabling real customers.
+
+Payment-provider onboarding, financial account ownership, identity/compliance checks and settlement details must be completed by the eligible, authorised business owner through the provider's official dashboard. Never send credentials, OTPs, bank details or identity numbers in chat.
 
 ## Product principles
 
 - No compulsory marketplace commission.
-- Basic stores are free; optional premium plans must be clearly priced.
+- Basic stores and customer access are free; optional premium plans must be clearly priced before activation.
 - Original sellers retain product ownership, authoritative price and inventory.
-- Cross-store placements require explicit authorization from the original seller.
-- Shared delivery is proposed as 50/50 by default, but the buyer and seller must both accept the final split.
-- Never describe a feature as live until its real provider/backend integration is implemented and tested.
+- Cross-store placements require explicit authorisation from the original seller.
+- Shared delivery is a proposed 50/50 starting point, configurable only when both buyer and seller accept the final split.
+- External partner feeds are display-only unless a separate approved order integration is implemented.
+- Never describe a feature as live until its real provider/backend integration has been configured, exercised end-to-end and verified.
 
-
-## Authorized partner feed format
+## Authorised partner feed format
 
 Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appropriate) to a JSON array. Example shape:
 
@@ -70,38 +84,14 @@ Set `UNICO_PARTNER_FEEDS` in Vercel (Production, Preview and Development as appr
 ]
 ```
 
-The remote HTTPS feed must return a JSON object containing a `products` array (or a JSON array directly). Each product needs a stable `id` or `sku`, `name` or `title`, numeric `price`, ISO 4217 `currency`, HTTPS `image_url` and HTTPS `url`. Optional fields include `description`, `category`, `stock_quantity` and `in_stock`. Invalid or incomplete items are omitted. The feed URL must be provided by the retailer/authorized seller; do not scrape public storefront pages.
+The remote HTTPS feed must return a JSON object containing a `products` array (or a JSON array directly). Each product needs a stable `id` or `sku`, `name` or `title`, numeric `price`, ISO 4217 `currency`, HTTPS `image_url` and HTTPS `url`. Optional fields include `description`, `category`, `stock_quantity` and `in_stock`. Invalid or incomplete items are omitted. The feed URL must be provided by the retailer/authorised seller; do not scrape public storefront pages.
 
-The feed adapter only imports display data. It does not claim to reserve inventory, accept payment, create a partner order, or provide partner delivery tracking. Those functions require a separate approved order API integration.
+The feed adapter imports display data only. It does not reserve inventory, accept payment, create a partner order or provide partner delivery tracking. Those functions require a separate approved order API integration.
 
+## UNI-CO AI
 
-## UNI-CO AI internet search
+The AI interface combines UNI-CO catalogue context with public-web research. The server-side `/api/ai-search` endpoint calls Tavily and returns HTTPS source links. It prefers a configured `TAVILY_API_KEY`; without one it attempts rate-limited keyless access. Keyless access is not guaranteed unlimited or continuously available.
 
-UNI-CO AI searches the live UNI-CO marketplace catalogue and can also search public webpages through the server-side `/api/ai-search` endpoint. Search results include source links so shoppers can inspect the original webpages. Marketplace listings and external web research are shown separately; external prices or availability are not treated as UNI-CO stock or checkout offers.
+The answer endpoint, `/api/ai-answer`, sends the user's question and bounded context to a private Cloudflare Workers AI gateway. It requires the server-side Vercel variables `UNICO_AI_GATEWAY_URL` and `UNICO_AI_GATEWAY_TOKEN`. The browser never receives the gateway token. The endpoint returns a clear not-connected/unavailable response if the gateway is not configured or fails.
 
-Public internet search works in rate-limited Tavily keyless mode when no API key is configured. For higher or more predictable usage, add a Tavily API key:
-1. Create a Tavily API key from the provider's official website.
-2. In the Vercel project connected to this repository, add `TAVILY_API_KEY` as an encrypted environment variable for Preview and Production (and Development if needed).
-3. Redeploy the project so the serverless function receives the variable.
-4. Test a general web query and a product comparison. Confirm that results show clickable source links.
-5. Never put the key in frontend JavaScript, HTML, or a public repository file.
-
-The server-side endpoint automatically prefers authenticated Tavily access when the key exists and otherwise uses Tavily's rate-limited keyless Search access. Search results are informational; users should verify prices, seller legitimacy, shipping, and availability on the source website. The assistant does not scrape websites or place orders on external sites.
-
-
-## UNI-CO AI model routing
-
-The answer endpoint is a single-answer model router:
-- If an authorised administrator configures `OPENAI_API_KEY` and explicitly sets `UNICO_AI_ALLOW_PAID_PROVIDERS=true`, ordinary questions use `gpt-6.2-sol` by default and clearly complex reasoning/coding/architecture questions use `gpt-6.3-astra`.
-- Model IDs can be overridden with `OPENAI_FAST_MODEL` and `OPENAI_REASONING_MODEL` after checking current provider availability.
-- The router calls one OpenAI model per request; it does not fan out to several paid models, helping limit unnecessary usage.
-- If paid OpenAI usage is not enabled, the endpoint uses `GEMINI_API_KEY` with `GEMINI_MODEL` (default `gemini-2.5-flash`) when configured.
-- If neither provider key is configured, the endpoint returns a clear not-connected message. No model-generated answer is claimed.
-- All keys stay in encrypted server-side Vercel environment variables. Never put keys in browser JavaScript, HTML, chat, or GitHub.
-- Paid OpenAI usage remains disabled until an authorised project administrator explicitly enables it. Set provider budget/usage alerts before activation.
-- Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to third-party AI APIs.
-
-The AI router code is implemented, but the model service is not active until a valid provider key is configured and a deployment is tested. A code change alone does not activate an AI provider.
-
-For current model IDs and prices, check the [OpenAI model documentation](https://platform.openai.com/docs/models) and [API pricing](https://platform.openai.com/pricing). The Responses API is used for new integrations: [Responses API](https://platform.openai.com/docs/api-reference/responses).
-
+Do not add paid AI providers or enable paid usage without explicit approval from the authorised project owner. Never put provider keys in frontend JavaScript, HTML, chat or repository files. Do not send passwords, OTPs, bank details, payment credentials, identity numbers or confidential information to third-party AI APIs.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const plans = await readFile(new URL('../subscription-plans.js', import.meta.url), 'utf8');
+const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../plans.css', import.meta.url), 'utf8');
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const roadmap = await readFile(new URL('../ROADMAP.md', import.meta.url), 'utf8');
@@ -47,4 +48,12 @@ test('yearly and monthly price controls update accessible state', () => {
 test('the business model does not introduce compulsory marketplace commission', () => {
   assert.match(plans, /No compulsory marketplace commission/);
   assert.match(roadmap, /no compulsory.*commission/i);
+});
+
+test('partner catalogue products go to the partner checkout, not the UNI-CO cart', () => {
+  assert.match(app, /if \(product\.is_external_partner === true\)/);
+  assert.match(app, /View at partner store/);
+  assert.match(app, /partner_product_url/);
+  assert.match(app, /noopener noreferrer/);
+  assert.match(app, /Add to UNI-CO cart/);
 });

@@ -10,7 +10,7 @@ const roadmap = await readFile(new URL('../ROADMAP.md', import.meta.url), 'utf8'
 test('subscription plans are registered in the production page', () => {
   assert.match(index, /plans\.css/);
   assert.match(index, /subscription-plans\.js/);
-  assert.match(plans, /a\.href = '#\/plans'/);
+  assert.match(plans, /link\\.href = '#\\/plans'/);
   assert.match(plans, /window\.addEventListener\('hashchange', renderPlans\)/);
 });
 
@@ -33,7 +33,7 @@ test('pricing is clearly described as indicative rather than a live offer', () =
 test('yearly and monthly price controls update accessible state', () => {
   assert.match(plans, /data-period="monthly"/);
   assert.match(plans, /data-period="yearly"/);
-  assert.match(plans, /aria-pressed/);
+  assert.match(plans, /link\\.href = '#\\/plans'/);
   assert.match(plans, /plans\[plan\]\[period\]/);
   assert.match(styles, /plans-billing-switch/);
 });

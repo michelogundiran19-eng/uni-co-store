@@ -21,12 +21,10 @@
   function authError(err){
     if(err?.name==='AbortError')return 'The connection took too long. Check your internet and try again.';
     const detail=String(err?.message||'');
-    if(/invalid login credentials/i.test(detail))return 'Email or password is incorrect. Check the email spelling and password, then try Sign in again. If you cannot remember the password, use Forgot password.';
-    if(/email not confirmed/i.test(detail))return 'Please open the confirmation link sent to your email before signing in.';
+    if(/invalid login credentials|otp_expired|token has expired/i.test(detail))return 'That sign-in link is invalid or has expired. Request a fresh link and open the newest email.';
+    if(/email not confirmed/i.test(detail))return 'Open the latest UNI-CO email link to verify your email address and finish signing in.';
     if(/over_email_send_rate_limit|email rate limit|too many requests/i.test(detail))return 'Email requests are temporarily limited. Check your inbox and spam folder, then wait before requesting another email.';
     if(/signup_disabled/i.test(detail))return 'New account creation is currently disabled by the authentication provider. Existing users can still try signing in.';
-    if(/weak_password/i.test(detail))return 'Choose a stronger password that meets the account security requirements.';
-    if(/user_already_exists/i.test(detail))return 'An account already exists for this email. Switch to Sign in or use Forgot password.';
     if(/networkerror|failed to fetch/i.test(detail))return 'Could not reach the sign-in service. Check your connection and try again.';
     return detail||'Sign-in could not be completed. Please try again.';
   }
@@ -83,31 +81,17 @@
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 
-  function setAuthMode(mode){
-    authMode=mode;
-    const signup=mode==='signup';
-    $('sellerAuthTitle').textContent=signup?'Create your account':'Sign in';
-    $('sellerAuthSubtitle').textContent=signup?'Create an account to open your store and start selling.':'Use your UNI-CO email address and password to access your seller workspace.';
-    $('sellerAuthSubmit').textContent=signup?'Create account':'Sign in';
-    $('sellerPassword').autocomplete=signup?'new-password':'current-password';
-    // Password length rules apply to new registrations, never to existing-account login.
-    $('sellerPassword').minLength=signup?8:0;
-    $('sellerForgotPassword').hidden=signup;
-    $('sellerResendConfirmation').hidden=true;
-    $('sellerAuthSwitch').replaceChildren();
-    const lead=document.createTextNode(signup?'Already have an account? ':'New to UNI-CO? ');
-    const link=document.createElement('button');link.type='button';link.dataset.auth=signup?'login':'signup';link.textContent=signup?'Sign in':'Create an account';
-    $('sellerAuthSwitch').append(lead,link);
-    message('sellerAuthMessage',signup?'Use an email address you can access. Email confirmation may be required.':'Sign in with your existing email and password. If you cannot remember the password, use Forgot password.');
+  function setAuthMode(mode='login'){
+    authMode=mode==='signup'?'signup':'login';
+    const signup=authMode==='signup';
+    $('sellerAuthTitle').textContent=signup?'Create your UNI-CO account':'Passwordless sign in';
+    $('sellerAuthSubtitle').textContent=signup
+      ? 'Enter your email and we will send you a secure link to create your account.'
+      : 'Enter your email and we will send you a secure, one-time sign-in link. No password needed.';
+    $('sellerAuthSubmit').textContent='Email me a secure sign-in link';
+    message('sellerAuthMessage','Your sign-in link will work once and return you to UNI-CO STORE.');
   }
-  $('sellerAuthSwitch').addEventListener('click',e=>{if(e.target.matches('[data-auth]'))setAuthMode(e.target.dataset.auth);});
   setAuthMode('login');
-  $('sellerPasswordToggle').addEventListener('click',()=>{
-    const show=$('sellerPassword').type==='password';
-    $('sellerPassword').type=show?'text':'password';
-    $('sellerPasswordToggle').textContent=show?'Hide':'Show';
-    $('sellerPasswordToggle').setAttribute('aria-label',show?'Hide password':'Show password');
-  });
   // Discover every built-in Supabase OAuth provider enabled for this project.
   // Credentials are configured by the project owner in Supabase; never fabricate them.
   const SOCIAL_PROVIDER_NAMES = {
@@ -180,91 +164,44 @@
     }
   }
   loadSocialProviders();
-  $('sellerMagicLink').addEventListener('click',async()=>{
-    const email=$('sellerEmail').value.trim();
-    if(!email){message('sellerAuthMessage','Enter your email address first.');$('sellerEmail').focus();return;}
-    const button=$('sellerMagicLink');button.disabled=true;
-    try{
-      const c=await getConfig();
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/otp',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{emailRedirectTo:SITE_URL}})},12000);
-      const data=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(data.msg||data.message||'Could not send a sign-in link. Try again shortly.');
-      message('sellerAuthMessage','If an account exists for that email, a sign-in link has been sent. Check your inbox and spam folder.');
-    }catch(err){message('sellerAuthMessage',authError(err));}
-    finally{button.disabled=false;}
-  });
-  $('sellerResendConfirmation').addEventListener('click',async()=>{
-    const email=$('sellerEmail').value.trim();
-    if(!email){message('sellerAuthMessage','Enter your email address first, then tap Resend confirmation.');$('sellerEmail').focus();return;}
-    const remaining=Math.ceil((resendCooldownUntil-Date.now())/1000);
-    if(remaining>0){message('sellerAuthMessage','Please wait '+remaining+' seconds before requesting another email.');return;}
-    const button=$('sellerResendConfirmation');button.disabled=true;
-    try{
-      const c=await getConfig();
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/resend',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,options:{emailRedirectTo:SITE_URL}})},12000);
-      const data=await r.json().catch(()=>({}));
-      if(!r.ok){
-        const detail=data.msg||data.message||data.error_description||'Could not resend the confirmation email.';
-        if(r.status===429||/rate limit|too many/i.test(String(detail)))throw new Error('Email limit reached. Please wait before trying again, and check your inbox and spam folder.');
-        throw new Error(detail);
-      }
-      resendCooldownUntil=Date.now()+60000;
-      message('sellerAuthMessage','If this account still needs confirmation, a new email has been requested. Check your inbox and spam folder.');
-    }catch(err){message('sellerAuthMessage',err.message);}
-    finally{button.disabled=false;}
-  });
-  $('sellerForgotPassword').addEventListener('click',async()=>{
-    const email=$('sellerEmail').value.trim();
-    if(!email){message('sellerAuthMessage','Enter your email address first, then tap Forgot password again.');$('sellerEmail').focus();return;}
-    $('sellerForgotPassword').disabled=true;
-    try{
-      const c=await getConfig();
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email})},12000);
-      const data=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(data.msg||data.message||'Password reset could not be requested.');
-      message('sellerAuthMessage','If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.');
-    }catch(err){message('sellerAuthMessage',err.message);}
-    finally{$('sellerForgotPassword').disabled=false;}
-  });
   $('sellerAuthForm').addEventListener('submit',async e=>{
-    e.preventDefault();$('sellerAuthSubmit').disabled=true;
+    e.preventDefault();
+    const email=$('sellerEmail').value.trim().toLowerCase();
+    if(!email||!$('sellerEmail').checkValidity()){
+      message('sellerAuthMessage','Enter a valid email address to receive your secure sign-in link.');
+      $('sellerEmail').focus();
+      return;
+    }
+    const button=$('sellerAuthSubmit');
+    button.disabled=true;
+    message('sellerAuthMessage','Sending your secure sign-in link…');
     try{
       const c=await getConfig();
-      const path=authMode==='login'
-        ? '/auth/v1/token?grant_type=password'
-        : '/auth/v1/signup?redirect_to='+encodeURIComponent(SITE_URL);
-      const r=await fetchWithTimeout(c.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('sellerEmail').value.trim(),password:$('sellerPassword').value})},15000);
+      const redirect=encodeURIComponent(SITE_URL);
+      const r=await fetchWithTimeout(
+        c.url.replace(/\/$/,'')+'/auth/v1/otp?redirect_to='+redirect,
+        {
+          method:'POST',
+          headers:{apikey:c.anonKey,'Content-Type':'application/json'},
+          body:JSON.stringify({email,create_user:true})
+        },
+        15000
+      );
       const data=await r.json().catch(()=>({}));
       if(!r.ok){
-        const detail=data.msg||data.message||data.error_description||'Authentication failed. Check your details and try again.';
-        if(r.status===429||/over_email_send_rate_limit|email rate limit|only request this after/i.test(String(detail))){
-          message('sellerAuthMessage','Supabase has temporarily rate-limited confirmation emails. Check your inbox and spam folder for the existing link, and avoid repeated signup attempts. If no email arrives, the site owner needs to configure a reliable custom SMTP provider in Supabase Auth before retrying. If you already created an account, switch to Sign in.');
-          return;
+        const detail=data.msg||data.message||data.error_description||'A sign-in email could not be sent. Please try again.';
+        if(r.status===429||/rate limit|too many requests|over_email_send_rate_limit/i.test(String(detail))){
+          throw new Error('Email sending is temporarily limited. Check your inbox for a recent UNI-CO link, then try again later.');
         }
         throw new Error(detail);
       }
-      if(!data.access_token){
-        const identities=data.user?.identities;
-        if(Array.isArray(identities)&&identities.length===0){
-          setAuthMode('login');
-          $('sellerEmail').value=$('sellerEmail').value.trim();
-          $('sellerPassword').focus();
-          message('sellerAuthMessage','An account already exists for this email. Sign in with your existing password, or use Forgot password if you need to reset it.');
-          return;
-        }
-        $('sellerResendConfirmation').hidden=false;
-        message('sellerAuthMessage','Account request received. Check your inbox and spam folder for the confirmation email. You can request another confirmation email here if needed.');
-        return;
-      }
-      saveSession(data);
-      $('sellerAuth').hidden=true;$('sellerDashboard').hidden=false;
-      $('sellerSignedIn').textContent='Signed in as '+$('sellerEmail').value.trim();
-      await refreshDashboard();
+      $('sellerEmail').value=email;
+      message('sellerAuthMessage','Check '+email+' for your UNI-CO sign-in link. Open it on this device to sign in. The link is one-time use. Check your spam folder too.');
     }catch(err){
       message('sellerAuthMessage',authError(err));
-      $('sellerResendConfirmation').hidden=!/email not confirmed|confirmation required/i.test(String(err?.message||''));
+    }finally{
+      button.disabled=false;
     }
-    finally{$('sellerAuthSubmit').disabled=false;}
   });
   $('sellerSignOut').addEventListener('click',async()=>{
     const token=accessToken;clearSession();ownedStores=[];ownedProducts=[];

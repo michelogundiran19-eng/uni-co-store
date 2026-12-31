@@ -18,7 +18,7 @@ This document distinguishes deployed foundations from customer-facing features t
 
 ## Implemented foundations — not a launch claim
 
-- Responsive 2D black-and-gold marketplace interface and customer/seller routes.
+- Responsive 2D white, deep-navy and electric-blue marketplace interface and customer/seller routes.
 - Supabase-backed store and product directory endpoints.
 - Google-only account UI and seller session handling, guarded until Google OAuth is configured.
 - Seller-authorized store/product creation and seller data retrieval, subject to production integration tests.

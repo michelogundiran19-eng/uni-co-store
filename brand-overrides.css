@@ -1,232 +1,85 @@
-/* UNI-CO STORE brand restoration: premium black-and-gold glass, 2D and mobile-first.
-   Loaded after legacy refresh styles so one palette is used across every route. */
-:root {
-  color-scheme: dark;
-  --bg: #090909;
-  --panel: #111110;
-  --panel2: #171613;
-  --gold: #d7b56d;
-  --gold2: #f0d99e;
-  --text: #f4f0e7;
-  --muted: #a39d90;
-  --line: rgba(215,181,109,.22);
-  --accent-lime: #f0d99e;
-  --shadow: 0 18px 55px rgba(0,0,0,.42);
+/* UNI-CO STORE visual system: white, deep navy and electric blue. 2D, responsive, no gold/black palette. */
+:root{
+  color-scheme:light;
+  --bg:#f5f7fc;--panel:#ffffff;--panel2:#edf2fa;
+  --gold:#2563eb;--gold2:#1749b5;--text:#17243b;--muted:#64748b;
+  --line:rgba(16,42,86,.14);--uc-navy:#102a56;--uc-blue:#2563eb;
+  --uc-blue-soft:#eaf1ff;--shadow:0 14px 42px rgba(16,42,86,.09);
 }
-html, body { background: #090909 !important; color: var(--text) !important; }
-body {
-  background:
-    radial-gradient(ellipse at 80% 4%, rgba(145,106,42,.11), transparent 30%),
-    radial-gradient(ellipse at 12% 45%, rgba(215,181,109,.035), transparent 34%),
-    #090909 !important;
+html,body{background:#f5f7fc!important;color:#17243b!important}
+body{background:radial-gradient(ellipse at 82% 0%,rgba(37,99,235,.07),transparent 30%),#f5f7fc!important}
+h1,h2,h3,h4,p{color:inherit}
+h1 em,h2 em{color:#2563eb!important}
+.site-header,footer{background:rgba(255,255,255,.96)!important;color:#17243b!important;border-color:rgba(16,42,86,.1)!important;box-shadow:0 5px 20px rgba(16,42,86,.045)!important}
+.brand,footer .brand{color:#17243b!important}.brand small{color:#2563eb!important}
+.brand-mark{background:#102a56!important;border:1px solid #102a56!important;color:#fff!important;box-shadow:none!important}
+.header-open-store,.seller-open-btn,.primary-btn,.unico-home-primary{
+  background:linear-gradient(115deg,#2563eb,#1749b5)!important;color:#fff!important;
+  border:1px solid #2563eb!important;border-radius:9px!important;
+  box-shadow:0 8px 22px rgba(37,99,235,.16)!important
 }
-h1, h2, h3, h4, p { color: inherit; }
-h1 em, h2 em { color: var(--gold2) !important; }
-.site-header {
-  background: rgba(9,9,9,.88) !important;
-  border-bottom: 1px solid rgba(240,217,158,.18) !important;
-  box-shadow: 0 12px 40px rgba(0,0,0,.28) !important;
-  backdrop-filter: blur(18px);
+.market-nav{background:rgba(255,255,255,.97)!important;border-color:rgba(16,42,86,.1)!important}
+.market-nav a{color:#52627c!important}.market-nav a:hover,.market-nav a.active{color:#2563eb!important}
+.eyebrow,.market-page-heading .eyebrow,.unico-home-eyebrow,.store-name{color:#2563eb!important}
+.market-hero-copy h1,.market-page-heading h1,.unico-home-copy h1,.section-heading h1,.section-heading h2,.products-section h1{color:#142746!important}
+.market-hero-copy>p,.market-page-heading p,.unico-home-lead,.muted,.empty-state{color:#64748b!important}
+.unico-home,.section{color:#17243b!important}
+.unico-home-hero:before{background:radial-gradient(ellipse at 12% 42%,rgba(37,99,235,.08),transparent 62%)!important}
+.unico-home-panel,.unico-home-cta,.store-banner{
+  background:linear-gradient(145deg,#163b77,#102a56 68%,#0b1d3a)!important;
+  border:1px solid rgba(37,99,235,.2)!important;color:#fff!important;
+  box-shadow:0 20px 55px rgba(16,42,86,.16)!important
 }
-.brand { color: var(--text) !important; }
-.brand small { color: var(--gold) !important; }
-.brand-mark {
-  border: 1px solid var(--gold) !important;
-  background: rgba(215,181,109,.09) !important;
-  color: var(--gold2) !important;
-  box-shadow: 0 0 22px rgba(215,181,109,.1) !important;
+.unico-home-panel-brand,.unico-home-cta h2,.store-banner h2{color:#fff!important}
+.unico-home-panel-brand em,.unico-home-cta h2 em{color:#8db8ff!important}
+.unico-home-panel-top,.unico-home-panel-bottom,.unico-home-cta .unico-home-eyebrow{color:#c5d8fa!important}
+.unico-home-ring,.unico-home-ring-two,.orbit,.banner-ring{border-color:rgba(37,99,235,.17)!important}
+.unico-home-float,.float-card{background:rgba(255,255,255,.97)!important;color:#17243b!important;border:1px solid rgba(16,42,86,.12)!important;box-shadow:0 12px 32px rgba(16,42,86,.1)!important}
+.unico-home-float b,.float-card b{color:#17243b!important}.unico-home-float small,.float-card small{color:#64748b!important}
+.unico-home-card,.market-connect-grid article,.company-directory-card,.market-empty,.market-ai-card,.market-note,.product-card{
+  background:#fff!important;color:#17243b!important;border:1px solid rgba(16,42,86,.11)!important;
+  border-radius:14px!important;box-shadow:0 8px 24px rgba(16,42,86,.055)!important
 }
-.header-open-store, .seller-open-btn {
-  border: 1px solid rgba(240,217,158,.5) !important;
-  border-radius: 9px !important;
-  background: linear-gradient(120deg,#e5c982,#bd9650) !important;
-  color: #17120a !important;
-  box-shadow: 0 8px 24px rgba(192,151,74,.13) !important;
+.unico-home-card h3,.unico-home-card b,.market-connect-grid h2,.company-directory-card h2,.product-info h3,.product-bottom b{color:#172b4a!important}
+.unico-home-card p,.market-connect-grid p,.company-directory-card p,.product-description,.product-bottom span{color:#64748b!important}
+.unico-home-card-icon,.company-directory-mark,.market-empty-icon,.market-ai-symbol{background:#eef4ff!important;color:#2563eb!important}
+.product-image,.product-image.image-home,.image-sneaker,.image-headphones,.image-watch,.image-home{
+  background:linear-gradient(145deg,#edf3fb,#e3ebf7)!important
 }
-.market-nav {
-  background: rgba(10,10,9,.9) !important;
-  border-bottom-color: rgba(240,217,158,.16) !important;
+.product-tag{background:#102a56!important;color:#fff!important;border:0!important}
+.quick-add,.product-add-btn,.unico-ai-form button{background:#2563eb!important;color:#fff!important;border:0!important}
+.search-box,.product-tools select,.company-directory-search{
+  background:#fff!important;border:1px solid rgba(16,42,86,.16)!important;color:#2563eb!important
 }
-.market-nav a { color: #aaa294 !important; }
-.market-nav a:hover, .market-nav a.active { color: var(--gold2) !important; }
-.market-hero-copy h1, .market-page-heading h1 { color: var(--text) !important; }
-.market-hero-copy h1 em, .market-page-heading h1 em { color: var(--gold2) !important; }
-.market-hero-copy > p, .market-page-heading p,
-.market-section-heading p, .market-empty p, .market-ai-card p,
-.market-connect-grid p, .market-note p { color: var(--muted) !important; }
-.market-glass-card {
-  border-color: rgba(240,217,158,.4) !important;
-  background: linear-gradient(145deg,rgba(99,77,39,.66),rgba(18,17,14,.96) 66%) !important;
-  color: var(--text) !important;
+.search-box input,.company-directory-search input{color:#17243b!important}
+.search-box input::placeholder{color:#92a0b5!important}
+.seller-overlay,.detail-overlay,.saved-overlay,.bag-overlay{background:rgba(16,42,86,.35)!important;backdrop-filter:blur(8px)!important}
+.seller-form-panel,.detail-panel,.bag-panel,.saved-panel,.unico-ai-panel{
+  background:#fff!important;color:#17243b!important;border:1px solid #dbe4f1!important;
+  box-shadow:0 24px 70px rgba(16,42,86,.2)!important
 }
-.market-glass-card small, .market-glass-card span,
-.market-float { color: var(--gold2) !important; }
-.market-float {
-  background: rgba(22,21,17,.94) !important;
-  border-color: rgba(215,181,109,.28) !important;
+.seller-form-panel h2,.seller-work-section h3,.seller-auth-card h3,.detail-panel h2,.bag-head h2,.saved-head h2,.unico-ai-head h2{color:#172b4a!important}
+.seller-auth-card,.seller-work-section,.seller-inline-form,.seller-destinations{background:#f8faff!important;border-color:#dce5f2!important;color:#17243b!important}
+.seller-form-intro,.seller-form-warning,.seller-auth-subtitle,.seller-auth-switch,.detail-description,.detail-disclaimer,.bag-footer p,.unico-ai-head p,.unico-ai-footnote{color:#64748b!important}
+#sellerAuthForm input,#sellerProductForm input,#sellerProductForm select,#sellerProductForm textarea,.seller-inline-form input,.seller-inline-form textarea,#sellerStoreSearch,.seller-auth-form input,.seller-auth-form select,.seller-auth-form textarea{
+  background:#fff!important;color:#17243b!important;border:1px solid #cbd6e5!important
 }
-.market-float span { color: #c9c1b3 !important; }
-.market-benefits { background: rgba(255,255,255,.018) !important; }
-.market-benefits div { color: #bdb5a7 !important; }
-.market-feature-grid a, .market-connect-grid article,
-.company-directory-card, .market-empty, .market-ai-card, .market-note {
-  color: var(--text) !important;
-  border-color: rgba(240,217,158,.2) !important;
-  background: linear-gradient(145deg,rgba(35,31,23,.82),rgba(13,13,12,.97)) !important;
-  box-shadow: 0 12px 36px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.035) !important;
+.seller-secondary,.seller-tab,.seller-auth-provider,.seller-magic-link{background:#eef4ff!important;color:#1749b5!important;border:1px solid #d6e4fb!important}
+.seller-password-toggle,.seller-text-link,.seller-auth-switch button,.seller-auth-provider:hover{color:#2563eb!important}
+.unico-ai-launch{background:linear-gradient(115deg,#2563eb,#1749b5)!important;color:#fff!important;border:1px solid #2563eb!important;box-shadow:0 10px 28px rgba(37,99,235,.2)!important}
+.unico-ai-panel{border-radius:16px!important}.unico-ai-head{border-color:#dce5f2!important}
+.unico-ai-message.assistant{background:#eef4ff!important;color:#17243b!important}
+.unico-ai-message.user{background:#102a56!important;color:#fff!important}
+.unico-ai-suggestions button{background:#f3f6fc!important;color:#1749b5!important;border:1px solid #dbe5f3!important}
+.unico-ai-form input{background:#fff!important;color:#17243b!important;border:1px solid #cbd6e5!important}
+footer .footer-copy{color:#7b8aa1!important}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #8b98ad!important;outline-offset:2px!important;box-shadow:none!important
 }
-.market-feature-grid a b, .market-connect-grid h2,
-.company-directory-card h2, .market-empty h2, .market-ai-card h2,
-.market-section-heading h2 { color: var(--text) !important; }
-.market-feature-grid a > span, .market-connect-grid article > span,
-.company-directory-mark, .company-directory-card small,
-.company-directory-slug { color: var(--gold2) !important; }
-.company-directory-mark {
-  border: 1px solid rgba(215,181,109,.38) !important;
-  background: rgba(215,181,109,.09) !important;
-}
-.company-directory-card p { color: var(--muted) !important; }
-.primary-btn, .outline-btn {
-  border-radius: 8px !important;
-  background: linear-gradient(120deg,#e5c982,#bd9650) !important;
-  border: 1px solid rgba(240,217,158,.35) !important;
-  color: #17120a !important;
-  box-shadow: 0 8px 28px rgba(192,151,74,.13) !important;
-}
-.outline-btn {
-  background: transparent !important;
-  color: var(--gold2) !important;
-  border-color: rgba(215,181,109,.55) !important;
-  box-shadow: none !important;
-}
-.product-card {
-  border: 1px solid rgba(240,217,158,.15) !important;
-  border-radius: 14px !important;
-  background: linear-gradient(145deg,rgba(31,28,22,.88),rgba(13,13,12,.98)) !important;
-  box-shadow: 0 12px 35px rgba(0,0,0,.24) !important;
-}
-.product-card:hover { border-color: rgba(240,217,158,.38) !important; }
-.product-image {
-  background-color: #211e17 !important;
-  border: 0 !important;
-}
-.product-image.image-home, .image-sneaker, .image-headphones, .image-watch {
-  background-color: #211e17 !important;
-  background-image: radial-gradient(circle at 50% 45%,#514735,#1a1916 78%) !important;
-}
-.product-info h3, .product-bottom b { color: var(--text) !important; }
-.product-description, .product-bottom span { color: var(--muted) !important; }
-.product-add-btn {
-  background: rgba(215,181,109,.1) !important;
-  border: 1px solid rgba(240,217,158,.36) !important;
-  border-radius: 8px !important;
-  color: var(--gold2) !important;
-}
-.product-add-btn:hover { background: rgba(215,181,109,.18) !important; }
-.search-box, .product-tools select {
-  background: #151410 !important;
-  border-color: var(--line) !important;
-  color: var(--gold2) !important;
-}
-.search-box input { color: var(--text) !important; }
-.search-box input::placeholder { color: #827b70 !important; }
-.product-tools select option { background: #151410; color: var(--text); }
-.empty-state, .demo-note, .muted { color: var(--muted) !important; }
-footer {
-  background: rgba(9,9,9,.94) !important;
-  border-top: 1px solid rgba(240,217,158,.16) !important;
-}
-.footer-copy, footer p { color: #827b70 !important; }
-.seller-overlay, .detail-overlay, .saved-overlay, .bag-overlay {
-  background: rgba(0,0,0,.78) !important;
-  backdrop-filter: blur(8px) !important;
-}
-.seller-form-panel, .detail-panel, .bag-panel, .saved-panel {
-  background: linear-gradient(145deg,rgba(24,22,18,.99),rgba(9,9,8,.99)) !important;
-  color: var(--text) !important;
-  border: 1px solid rgba(240,217,158,.24) !important;
-  box-shadow: 0 28px 90px rgba(0,0,0,.7) !important;
-}
-.seller-form-panel h2, .seller-work-section h3, .seller-auth-card h3,
-.detail-panel h2, .bag-head h2, .saved-head h2 { color: var(--text) !important; }
-.seller-form-intro, .seller-form-warning, .seller-auth-subtitle,
-.seller-auth-switch, .detail-description, .detail-disclaimer,
-.bag-footer p { color: var(--muted) !important; }
-.seller-auth-card, .seller-work-section {
-  background: rgba(255,255,255,.025) !important;
-  border-color: rgba(240,217,158,.18) !important;
-  color: var(--text) !important;
-}
-#sellerAuthForm label, #sellerProductForm label, .seller-inline-form label { color: #d8d0c0 !important; }
-#sellerAuthForm input, #sellerProductForm input, #sellerProductForm select,
-#sellerProductForm textarea, .seller-inline-form input,
-.seller-inline-form textarea, #sellerStoreSearch {
-  background: #12110e !important;
-  color: var(--text) !important;
-  border: 1px solid rgba(215,181,109,.24) !important;
-}
-.seller-password-toggle, .seller-text-link, .seller-magic-link,
-.seller-auth-switch button { color: var(--gold2) !important; }
-.seller-secondary, .seller-tab {
-  background: rgba(215,181,109,.08) !important;
-  color: var(--gold2) !important;
-  border: 1px solid rgba(215,181,109,.28) !important;
-}
-.seller-inline-form, .seller-destinations,
-.seller-owned-row, .seller-request-row {
-  background: rgba(255,255,255,.025) !important;
-  border-color: rgba(215,181,109,.18) !important;
-  color: var(--text) !important;
-}
-.seller-owned-row b { color: var(--gold2) !important; }
-.seller-auth-provider {
-  background: #171613 !important;
-  color: var(--text) !important;
-  border: 1px solid var(--line) !important;
-}
-.seller-auth-provider:hover { background: #211e17 !important; border-color: var(--gold) !important; }
-.seller-auth-divider:before, .seller-auth-divider:after { background: var(--line) !important; }
-.seller-auth-divider span { color: var(--muted) !important; }
-.seller-auth-card .seller-form-warning { color: var(--muted) !important; }
-.unico-ai-launch {
-  background: linear-gradient(120deg,#e5c982,#bd9650) !important;
-  color: #17120a !important;
-  border: 1px solid rgba(240,217,158,.55) !important;
-  box-shadow: 0 12px 36px rgba(0,0,0,.48),0 0 24px rgba(215,181,109,.12) !important;
-}
-.unico-ai-launch .ai-orbit { color: #17120a !important; }
-.unico-ai-panel {
-  background: linear-gradient(145deg,rgba(27,25,20,.99),rgba(10,10,9,.995)) !important;
-  color: var(--text) !important;
-  border: 1px solid rgba(240,217,158,.34) !important;
-  box-shadow: 0 25px 90px rgba(0,0,0,.76) !important;
-}
-.unico-ai-head { border-color: var(--line) !important; }
-.unico-ai-head h2 { color: var(--text) !important; }
-.unico-ai-head p, .unico-ai-footnote { color: var(--muted) !important; }
-.unico-ai-message.assistant { background: #201d16 !important; color: var(--text) !important; }
-.unico-ai-suggestions button {
-  background: #171613 !important; color: var(--gold2) !important;
-  border: 1px solid var(--line) !important;
-}
-.unico-ai-form input {
-  background: #12110e !important; color: var(--text) !important;
-  border: 1px solid var(--line) !important;
-}
-.unico-ai-form button { background: var(--gold) !important; color: #17120a !important; }
-.toast { background: var(--gold2) !important; color: #17120a !important; }
-:where(button,a,input,select,textarea,[role="button"]) { -webkit-tap-highlight-color: transparent; accent-color: var(--gold); }
-:where(button,a,[role="button"]):focus { outline: none; }
-:where(button,a,[role="button"]):focus-visible {
-  outline: 1px solid rgba(240,217,158,.68);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px rgba(215,181,109,.1);
-}
-@media (max-width:760px) {
-  .site-header { height:70px; padding-inline:5%; }
-  .market-nav { top:70px; }
-  .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+@media(max-width:700px){
+  .site-header{padding-inline:18px!important}.market-nav{gap:12px;padding:11px 12px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .product-image{height:170px!important}.section{padding:48px 5%!important}
+  .unico-home{padding-inline:5%!important}.unico-home-hero{min-height:0;padding:45px 0!important}
 }

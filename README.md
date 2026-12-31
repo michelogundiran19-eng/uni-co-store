@@ -1,6 +1,6 @@
 # UNI-CO STORE
 
-A lightweight, responsive 2D worldwide marketplace frontend with a staged backend foundation. The visual system uses the approved black-and-gold glass-inspired style.
+A lightweight, responsive 2D worldwide marketplace frontend with a staged backend foundation. The visual system uses a clean white marketplace layout, deep-navy feature panels and electric-blue accents.
 
 ## Current implementation
 
@@ -12,7 +12,7 @@ A lightweight, responsive 2D worldwide marketplace frontend with a staged backen
 - Cross-store placement logic that preserves the original product, seller, price and stock as the source of truth. A product appears in another published store only when the original seller has granted a share.
 - No fabricated sample products are rendered by the current catalogue client.
 - Database schema and row-level security foundations for profiles, stores, memberships, products, cross-store shares, orders, delivery agreements, messaging and wallets.
-- Google-only account UI and seller session handling. The Google button remains disabled until Google OAuth is configured and tested in Supabase.
+- Google-only account UI and seller session handling (additional social providers are not yet implemented). The Google button remains disabled until Google OAuth is configured and tested in Supabase. Other social providers are not yet implemented or configured.
 
 ## Verified production status and blockers
 
